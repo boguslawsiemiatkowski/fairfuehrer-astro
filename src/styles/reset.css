@@ -1,0 +1,402 @@
+/* Enhanced reset.css with iPhone Safari optimizations */
+
+html {
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+
+  /* iPhone Safari: Use CSS custom property for viewport height */
+  height: 100%;
+  height: calc(var(--vh, 1vh) * 100);
+
+  /* Prevent iOS zoom on orientation change */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  font-size: 100%;
+  vertical-align: baseline;
+  overflow-x: hidden;
+
+  /* Tło body = kolor panelu — eliminuje pasek przy przewijaniu do końca treści */
+  background-color: #ffffff;
+
+  /* iPhone Safari: Prevent overscroll bounce */
+  overscroll-behavior: none;
+
+  /* Better text rendering on iOS */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+*,
+*:before,
+*:after {
+  box-sizing: inherit;
+}
+
+/* Base reset for all elements */
+html,
+body,
+div,
+span,
+object,
+iframe,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+blockquote,
+pre,
+abbr,
+address,
+cite,
+code,
+del,
+dfn,
+em,
+img,
+ins,
+kbd,
+q,
+samp,
+small,
+strong,
+sub,
+sup,
+var,
+b,
+i,
+dl,
+dt,
+dd,
+ol,
+ul,
+li,
+fieldset,
+form,
+label,
+legend,
+table,
+caption,
+tbody,
+tfoot,
+thead,
+tr,
+th,
+td,
+article,
+aside,
+canvas,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+menu,
+nav,
+section,
+summary,
+time,
+mark,
+audio,
+video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  font-size: 100%;
+  vertical-align: baseline;
+}
+
+article,
+aside,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+menu,
+nav,
+section {
+  display: block;
+}
+
+ul {
+  text-align: left;
+}
+
+blockquote,
+q {
+  quotes: none;
+}
+
+blockquote:before,
+blockquote:after,
+q:before,
+q:after {
+  content: "";
+  content: none;
+}
+
+/* iPhone Safari: Enhanced link styling */
+a {
+  margin: 0;
+  padding: 0;
+  font-size: 100%;
+  vertical-align: baseline;
+  background: transparent;
+  text-decoration: none;
+
+  /* Remove iOS link highlighting */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+a:hover,
+a:focus {
+  outline: none;
+}
+
+ins {
+  background-color: #ff9;
+  color: #000;
+  text-decoration: none;
+}
+
+mark {
+  background-color: #ff9;
+  color: #000;
+  font-style: italic;
+  font-weight: bold;
+}
+
+del {
+  text-decoration: line-through;
+}
+
+abbr[title],
+dfn[title] {
+  border-bottom: 1px dotted;
+  cursor: help;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+hr {
+  display: block;
+  height: 1px;
+  border: 0;
+  border-top: 1px solid black;
+  margin: 1em 0;
+  padding: 0;
+  width: 60%;
+}
+
+/* iPhone Safari: Enhanced form element styling */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  vertical-align: middle;
+
+  /* Prevent zoom on focus - CRITICAL for iPhone */
+  font-size: max(16px, 1rem);
+
+  /* Remove iOS styling */
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+
+  /* Better touch response */
+  touch-action: manipulation;
+}
+
+/* Checkboxes and radios keep native appearance but get accent color */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: #fc6c14;
+  cursor: pointer;
+}
+
+/* iPhone Safari: Enhanced button styling */
+html input[type="button"],
+input[type="reset"],
+input[type="submit"] {
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+
+  /* Prevent zoom on focus */
+  font-size: max(16px, 1rem);
+
+  /* Ensure minimum touch target */
+  min-height: 44px;
+  min-width: 44px;
+
+  /* Remove iOS highlights and styling */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+
+  /* Better touch response */
+  touch-action: manipulation;
+}
+
+button {
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+/* iPhone Safari: Media element optimizations */
+img,
+svg,
+video {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* iPhone Safari: Range input styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+/* iPhone Safari: Progress bar styling */
+progress {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* iPhone Safari: Select styling */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+
+/* iPhone Safari: Audio/Video controls */
+audio,
+video {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Utility classes */
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* iPhone Safari: Scrollable container class */
+.scrollable {
+  overscroll-behavior: contain;
+}
+
+/* iPhone Safari: Hardware acceleration helper class */
+.gpu-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* iPhone Safari: Touch-optimized class */
+.touch-optimized {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* Gallery modal - prevent body scroll when gallery is open */
+html.gallery-open {
+  overflow: hidden;
+}
+
+html.gallery-open body {
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+}
+
+/* Global scrollbar styling */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(252, 108, 20, 0.6) rgba(0, 0, 0, 0.05);
+}
+
+/* Webkit scrollbar styling (Chrome, Edge, Safari) */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 5px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(252, 108, 20, 0.6);
+  border-radius: 5px;
+  transition: background 0.2s ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(252, 108, 20, 0.8);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background: rgba(252, 108, 20, 1);
+}
+
+/* Scrollbar corner (when both scrollbars are present) */
+*::-webkit-scrollbar-corner {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* ===== Mapbox popup category badges (global — poza drzewem React) ===== */
+.popup-category-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+  justify-content: flex-start;
+}
+
+.popup-category-badge {
+  background-color: #999;
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  line-height: 1.4;
+  font-family: var(--font-fira);
+}

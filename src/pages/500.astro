@@ -1,0 +1,21 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ErrorScreen from "@/components/ErrorScreen.astro";
+
+Astro.response.status = 500;
+---
+
+<BaseLayout
+  title="Ein Fehler ist aufgetreten"
+  description="Beim Laden der Seite ist ein unerwarteter Fehler aufgetreten."
+  noindex={true}
+>
+  <ErrorScreen
+    title="Ein Fehler ist aufgetreten"
+    message="Beim Laden dieser Seite ist ein unerwarteter Fehler aufgetreten."
+    hint="Bitte versuchen Sie es in einem Moment erneut oder kehren Sie zur Startseite zurück."
+  >
+    <a href="/" class="btn-primary">Zur Startseite</a>
+    <a href="/karte" class="btn-secondary">Zur Karte</a>
+  </ErrorScreen>
+</BaseLayout>

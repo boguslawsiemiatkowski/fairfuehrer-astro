@@ -1,0 +1,73 @@
+---
+// src/pages/liste/index.astro
+// Durchsuchbarer Katalog aller veröffentlichten Audiopins.
+// Daten kommen auf dem Server (Cloudflare CDN Cache + Cache-Tags),
+// das Filtern läuft im Browser ohne Nachladen.
+
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import OrteListe from "@/components/liste/OrteListe";
+import { cityToSegment, fetchCategories, fetchPlacesForMap } from "@/lib/orte";
+import type { Category, Place } from "@/types";
+
+Astro.cache.set({
+  maxAge: 86400,
+  swr: 86400,
+  tags: ["orte", "kategorien"],
+});
+
+let places: Place[] = [];
+let categories: Category[] = [];
+
+try {
+  [places, categories] = await Promise.all([
+    fetchPlacesForMap(),
+    fetchCategories(),
+  ]);
+} catch (error) {
+  console.error(
+    JSON.stringify({
+      message: "Error loading /liste catalog data",
+      error: error instanceof Error ? error.message : String(error),
+    }),
+  );
+}
+
+const cityCount = new Set(
+  places.map((p) => cityToSegment(p.Stadt)).filter(Boolean),
+).size;
+---
+
+<BaseLayout
+  title="Alle Orte in der Übersicht"
+  description="Alle nachhaltigen Orte am Bodensee und im Allgäu auf einen Blick — mit Audioguides, nach Stadt und Kategorie filterbar."
+  canonical="https://www.fairfuehrer.guide/liste"
+>
+  <div class="liste-page">
+    <h1 class="sr-only">
+      Alle Orte — {places.length} nachhaltige Orte in {cityCount} Städten am
+      Bodensee und im Allgäu
+    </h1>
+
+    <OrteListe client:load places={places} categories={categories} />
+  </div>
+</BaseLayout>
+
+<style>
+  .liste-page {
+    font-family: var(--font-fira);
+    background-color: #f8f8ff;
+    color: #18222f;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

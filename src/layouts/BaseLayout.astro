@@ -1,0 +1,192 @@
+---
+// src/layouts/BaseLayout.astro
+import { Font } from "astro:assets";
+import { PUBLIC_GOOGLE_TAG_ID } from "astro:env/client";
+import "../styles/reset.css";
+import "../styles/ios-safari-fixes.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import ScrollToTop from "../components/ScrollToTop.astro";
+import CookieBanner from "../components/CookieBanner";
+import AppPromoModal from "../components/AppPromoModal";
+
+export interface Props {
+  title?: string;
+  description?: string;
+  keywords?: string[];
+  canonical?: string;
+  ogType?: "website" | "article";
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = "Der Reiseführer für nachhaltiges Leben & Reisen Am Bodensee Und Im Allgäu",
+  keywords = [
+    "nachhaltiges reisen",
+    "Bodensee",
+    "Allgäu",
+    "öko tourismus",
+    "nachhaltiger tourismus",
+    "umweltfreundlich reisen",
+    "Bayern",
+    "Baden-Württemberg",
+  ],
+  canonical,
+  ogType = "website",
+  ogImage,
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} | FAIRFÜHRER` : "FAIRFÜHRER";
+const gaId = PUBLIC_GOOGLE_TAG_ID ?? null;
+
+const organizationJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "FairFührer Guide",
+  description: "Der Reiseführer für nachhaltiges Leben & Reisen",
+  url: "https://www.fairfuehrer.guide",
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer service",
+    availableLanguage: "German",
+  },
+}).replace(/</g, "\\u003c");
+---
+
+<!doctype html>
+<html lang="de" data-scroll-behavior="smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {keywords.length > 0 && <meta name="keywords" content={keywords.join(", ")} />}
+    <meta name="author" content="Seenergien GmbH" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title ?? "FAIRFÜHRER"} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="Fairführer" />
+    <meta property="og:locale" content="de_DE" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+
+    <!-- Icons & PWA Manifest -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/icon.png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Astro 7 Self-Hosted Fonts API (RODO/GDPR compliant) -->
+    <Font cssVariable="--font-anton" preload />
+    <Font cssVariable="--font-fira" />
+
+    <!-- Structured Data: Organization -->
+    <script type="application/ld+json" is:inline set:html={organizationJsonLd} />
+
+    <!-- GA Consent Mode v2 — domyślnie denied, aktualizowane po zgodzie użytkownika -->
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      gtag("consent", "default", {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        functionality_storage: "denied",
+        personalization_storage: "denied",
+        wait_for_update: 2000,
+      });
+    </script>
+
+    {
+      gaId && (
+        <>
+          <script
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`}
+          />
+          <script is:inline define:vars={{ gaId }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              window.dataLayer.push(arguments);
+            }
+            gtag("js", new Date());
+            gtag("config", gaId);
+          </script>
+        </>
+      )
+    }
+
+    <slot name="head" />
+  </head>
+  <body>
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+    <ScrollToTop />
+    <CookieBanner client:load />
+    <AppPromoModal client:idle />
+
+    <!-- Enhanced viewport height fix for iPhone Safari -->
+    <script is:inline>
+      (function () {
+        function setRealViewportHeight() {
+          var vh = window.innerHeight * 0.01;
+          document.documentElement.style.setProperty("--vh", vh + "px");
+        }
+        setRealViewportHeight();
+        window.addEventListener("resize", setRealViewportHeight);
+        window.addEventListener("orientationchange", function () {
+          setTimeout(setRealViewportHeight, 100);
+        });
+        window.addEventListener("load", setRealViewportHeight);
+        if (window.screen && window.screen.orientation) {
+          window.screen.orientation.addEventListener("change", function () {
+            setTimeout(setRealViewportHeight, 150);
+          });
+        }
+      })();
+    </script>
+
+    <!-- iPhone Safari audio context enabler -->
+    <script is:inline>
+      (function () {
+        function enableIOSAudio() {
+          try {
+            var AudioCtx = window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
+            if (AudioCtx) {
+              var ctx = new AudioCtx();
+              if (ctx.state === "suspended") {
+                ctx.resume();
+              }
+            }
+          } catch (_e) {
+            // AudioContext niedostępny
+          }
+        }
+        var events = ["touchstart", "touchend", "mousedown", "keydown"];
+        function onFirstInteraction() {
+          enableIOSAudio();
+          events.forEach(function (ev) {
+            document.removeEventListener(ev, onFirstInteraction);
+          });
+        }
+        events.forEach(function (ev) {
+          document.addEventListener(ev, onFirstInteraction, { once: true });
+        });
+      })();
+    </script>
+  </body>
+</html>

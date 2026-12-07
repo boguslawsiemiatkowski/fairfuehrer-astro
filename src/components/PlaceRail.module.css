@@ -1,0 +1,102 @@
+/* src/components/PlaceRail.module.css
+   Waagerecht scrollbares Kartenband, Maße aus dem Liste-Tab der App:
+   CARD_GAP 12px, CARD_PEEK 44px, MAX_CARD_WIDTH 420px.
+*/
+
+.wrapper {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+.rail {
+  display: flex;
+  gap: 12px;
+  padding: 0 14px;
+  scroll-padding-left: 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+.dragging a {
+  pointer-events: none;
+}
+
+.item {
+  flex: 0 0 auto;
+  width: min(calc(100vw - 28px - 44px), 420px);
+  aspect-ratio: 1 / 1.25;
+  max-height: 52vh;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 600px) {
+  .item {
+    --card-height: min(calc((100vw - 72px) * 1.25), 52vh);
+    height: var(--card-height);
+    width: calc(var(--card-height) / 1.25);
+    aspect-ratio: auto;
+    max-height: none;
+  }
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 10px rgba(24, 34, 47, 0.25);
+  color: #18222f;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.arrow:hover,
+.arrow:focus-visible {
+  background-color: #fc6c14;
+  color: #fff;
+}
+
+.arrowLeft {
+  left: 0.75rem;
+}
+
+.arrowRight {
+  right: 0.75rem;
+}
+
+.arrowHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: none) {
+  .arrow {
+    display: none;
+  }
+}

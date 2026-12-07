@@ -1,0 +1,259 @@
+---
+// src/pages/register/index.astro
+import AuthLayout from "@/layouts/AuthLayout.astro";
+import { getRegisterPageContent } from "@/lib/directus";
+import type { RegisterPageContent } from "@/types/cms";
+
+function getSafeRedirectPath(value: string | null): string | null {
+  if (
+    !value ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.startsWith("/\\")
+  ) {
+    return null;
+  }
+  return value;
+}
+
+let content: RegisterPageContent | null = null;
+try {
+  content = await getRegisterPageContent();
+} catch (error) {
+  console.error(
+    JSON.stringify({
+      message: "Error fetching register page content",
+      error: error instanceof Error ? error.message : String(error),
+    }),
+  );
+}
+
+const safeRedirect = getSafeRedirectPath(Astro.url.searchParams.get("redirect"));
+const redirectQuery = safeRedirect
+  ? `?redirect=${encodeURIComponent(safeRedirect)}`
+  : "";
+
+const t = {
+  title: content?.title || "Konto erstellen",
+  subtitle:
+    content?.subtitle || "Wählen Sie aus, wie Sie Fairführer nutzen möchten.",
+  reisender_title: content?.reisender_title || "Als Reisende*r",
+  reisender_desc:
+    content?.reisender_desc ||
+    "Entdecken Sie nachhaltige Orte, folgen Sie Partnern und kommunizieren Sie mit der Community.",
+  reisender_cta: content?.reisender_cta || "Weiter →",
+  partner_title: content?.partner_title || "Als Partner*in",
+  partner_desc:
+    content?.partner_desc ||
+    "Präsentieren Sie Ihr nachhaltiges Unternehmen, teilen Sie Neuigkeiten und erreichen Sie unsere Community.",
+  partner_cta: content?.partner_cta || "Weiter →",
+  login_prompt: content?.login_prompt || "Bereits registriert?",
+  login_link_text: content?.login_link_text || "Anmelden",
+};
+---
+
+<AuthLayout title="Registrieren" description={t.subtitle}>
+  <div class="wrapper">
+    <h1 class="title">{t.title}</h1>
+    <p class="subtitle">{t.subtitle}</p>
+    <div class="cards">
+      <a href={`/register/consumer${redirectQuery}`} class="card">
+        <div class="card-icon">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <h2 class="card-title">{t.reisender_title}</h2>
+        <p class="card-desc">{t.reisender_desc}</p>
+        <span class="card-cta">{t.reisender_cta}</span>
+      </a>
+
+      <a href={`/register/partner${redirectQuery}`} class="card">
+        <div class="card-icon">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m11 17 2 2a1 1 0 1 0 3-3"></path>
+            <path
+              d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"
+            ></path>
+            <path d="m21 3 1 11h-2"></path>
+            <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"></path>
+            <path d="M3 4h8"></path>
+          </svg>
+        </div>
+        <h2 class="card-title">{t.partner_title}</h2>
+        <p class="card-desc">{t.partner_desc}</p>
+        <span class="card-cta">{t.partner_cta}</span>
+      </a>
+    </div>
+
+    <p class="login-link">
+      {t.login_prompt}{" "}
+      <a href={`/login${redirectQuery}`} class="link">{t.login_link_text}</a>
+    </p>
+  </div>
+</AuthLayout>
+
+<style>
+  .wrapper {
+    width: 100%;
+    max-width: 720px;
+    text-align: center;
+  }
+
+  .title {
+    font-family: var(--font-anton);
+    font-weight: 400;
+    font-size: 2.35rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #18222f;
+    margin: 0 0 0.5rem;
+  }
+
+  .subtitle {
+    font-family: var(--font-fira);
+    font-size: 1rem;
+    color: #5c6672;
+    margin: 0 0 2.25rem;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.75rem;
+    margin-bottom: 2.25rem;
+  }
+
+  @media (max-width: 600px) {
+    .cards {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #ffffff;
+    border: 2px solid #18222f;
+    box-shadow: 5px 5px 0 #18222f;
+    padding: 2.25rem 1.75rem;
+    text-decoration: none;
+    transition:
+      box-shadow 0.15s,
+      transform 0.15s,
+      border-color 0.15s;
+    cursor: pointer;
+  }
+
+  .card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 #fc6c14;
+  }
+
+  .card-icon {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #18222f;
+    color: #fc6c14;
+    border: 2px solid #18222f;
+    box-shadow: 3px 3px 0 #fc6c14;
+    margin-bottom: 1.35rem;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  .card:hover .card-icon {
+    background-color: #fc6c14;
+    color: #ffffff;
+    box-shadow: 3px 3px 0 #18222f;
+  }
+
+  .card-title {
+    font-family: var(--font-anton);
+    font-weight: 400;
+    font-size: 1.55rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #18222f;
+    margin: 0 0 0.75rem;
+  }
+
+  .card-desc {
+    font-family: var(--font-fira);
+    font-size: 0.92rem;
+    color: #5c6672;
+    line-height: 1.55;
+    margin: 0 0 1.5rem;
+    flex: 1;
+  }
+
+  .card-cta {
+    display: inline-block;
+    padding: 0.55rem 1.15rem;
+    background: #18222f;
+    color: #fc6c14;
+    border: 1.5px solid #18222f;
+    box-shadow: 2px 2px 0 #fc6c14;
+    font-family: var(--font-fira);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  .card:hover .card-cta {
+    background: #fc6c14;
+    color: #ffffff;
+    box-shadow: 2px 2px 0 #18222f;
+  }
+
+  .login-link {
+    font-family: var(--font-fira);
+    font-size: 0.92rem;
+    color: #18222f;
+  }
+
+  .link {
+    color: #fc6c14;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .link:hover {
+    text-decoration: underline;
+  }
+</style>

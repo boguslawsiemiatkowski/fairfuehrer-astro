@@ -1,0 +1,231 @@
+---
+// src/components/CategoryCards.astro
+// Fünf Kategorien als Karten — 0 KB JS, scoped <style>.
+import type { Category } from "@/types";
+import { cityToSegment, htmlToPlainText } from "@/lib/orte-shared";
+import { getCategoryIconPaths, DEFAULT_ICON_PATHS } from "@/lib/categoryIcons";
+import { categoryColorFor } from "@/components/CategoryIcon";
+
+export interface Props {
+  categories: Category[];
+  counts: Record<number, number>;
+}
+
+const { categories, counts } = Astro.props;
+---
+
+<div class="grid">
+  {
+    categories.map((cat) => {
+      const iconPaths = getCategoryIconPaths(cat.id) ?? DEFAULT_ICON_PATHS;
+      const color = categoryColorFor(cat);
+      const text = htmlToPlainText(cat.description).trim();
+      const href = `/liste?kategorie=${encodeURIComponent(cityToSegment(cat.name))}`;
+      const count = counts[cat.id];
+
+      return (
+        <a href={href} class="card" style={`background-color: ${color}`}>
+          <span class="icon-ring" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 24 24" focusable="false">
+              <g
+                fill="none"
+                stroke={color}
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                set:html={iconPaths}
+              />
+            </svg>
+          </span>
+
+          <h3 class="name">{cat.name}</h3>
+
+          {text && <p class="text">{text}</p>}
+
+          <span class="footer">
+            {typeof count === "number" && (
+              <span class="count">
+                <strong>{count}</strong> {count === 1 ? "Ort" : "Orte"}
+              </span>
+            )}
+            <span class="arrow" aria-hidden="true">
+              →
+            </span>
+          </span>
+        </a>
+      );
+    })
+  }
+</div>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.3rem;
+    width: 100%;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.55rem;
+    padding: 1.6rem 1.2rem 1.2rem;
+    color: #fff;
+    border-style: solid;
+    border-width: 2px;
+    border-color: #18222f;
+    border-bottom-left-radius: 15px 255px;
+    border-bottom-right-radius: 225px 15px;
+    border-top-left-radius: 255px 15px;
+    border-top-right-radius: 15px 225px;
+    box-shadow:
+      rgba(0, 0, 0, 0.4) 0px 2px 4px,
+      rgba(0, 0, 0, 0.3) 0px 7px 13px -3px,
+      rgba(0, 0, 0, 0.2) 0px -3px 0px inset;
+    text-decoration: none;
+    transition:
+      transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 1s ease;
+  }
+
+  .card:hover,
+  .card:focus-visible {
+    transform: translateY(-3px);
+    box-shadow:
+      rgba(0, 0, 0, 0.4) 0px 4px 8px,
+      rgba(0, 0, 0, 0.3) 0px 12px 20px -3px,
+      rgba(0, 0, 0, 0.2) 0px -3px 0px inset;
+  }
+
+  .card:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .icon-ring {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.95);
+    flex-shrink: 0;
+  }
+
+  .name {
+    font-family: var(--font-anton), sans-serif;
+    font-weight: 400;
+    font-size: 1.18rem;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    margin: 0;
+    color: #fff;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+    min-height: 2.4em;
+    display: flex;
+    align-items: center;
+  }
+
+  .text {
+    font-family: var(--font-fira), sans-serif;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.95);
+    margin: 0;
+    flex: 1;
+  }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+    width: 100%;
+    font-family: var(--font-fira), sans-serif;
+    font-size: 0.86rem;
+    color: #fff;
+  }
+
+  .count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count strong {
+    font-weight: 700;
+  }
+
+  .arrow {
+    font-weight: 700;
+    transition: transform 1s;
+  }
+
+  .card:hover .arrow,
+  .card:focus-visible .arrow {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .card {
+      padding: 1.1rem;
+      gap: 0.9rem;
+      text-align: left;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        "icon name"
+        "icon text"
+        "icon footer";
+      align-items: center;
+      box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .icon-ring {
+      grid-area: icon;
+      width: 58px;
+      height: 58px;
+    }
+
+    .name {
+      grid-area: name;
+      min-height: 0;
+      font-size: 1.05rem;
+    }
+
+    .text {
+      grid-area: text;
+      font-size: 0.84rem;
+    }
+
+    .footer {
+      grid-area: footer;
+      justify-content: flex-start;
+      margin-top: 0.3rem;
+      padding-top: 0.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .arrow {
+      transition-duration: 1ms;
+    }
+  }
+</style>

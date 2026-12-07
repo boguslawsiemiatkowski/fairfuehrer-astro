@@ -1,0 +1,40 @@
+# Lokalne zmienne dla `workerd` (astro dev / astro preview).
+# W codziennej pracy pobieraj z Dopplera:
+#   doppler secrets download --no-file --format env > .dev.vars
+# NIGDY nie commituj prawdziwego pliku `.dev.vars`!
+
+# --- Publiczne (dostępne w przeglądarce i na serwerze przez astro:env/client) ---
+PUBLIC_DIRECTUS_URL=https://cms.fairfuehrer.guide
+PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+PUBLIC_MAPBOX_TOKEN=pk....
+PUBLIC_TURNSTILE_SITE_KEY=0x...
+PUBLIC_SITE_URL=http://localhost:4321
+PUBLIC_GOOGLE_TAG_ID=
+
+# --- Directus CMS (serwer) ---
+DIRECTUS_URL=https://cms.fairfuehrer.guide
+DIRECTUS_TOKEN=
+
+# --- Supabase (serwer — klucz administracyjny) ---
+SUPABASE_SECRET_KEY=sb_secret_...
+
+# --- PayPal (serwer) ---
+PAYPAL_CLIENT_ID=
+PAYPAL_CLIENT_SECRET=
+PAYPAL_MODE=sandbox
+PAYPAL_SUBSCRIPTION_WEBHOOK_ID=
+PAYPAL_PLAN_ID_NONPROFIT=
+PAYPAL_PLAN_ID_MICRO=
+PAYPAL_PLAN_ID_SMALL=
+PAYPAL_PLAN_ID_MEDIUM=
+PAYPAL_PLAN_ID_NONPROFIT_BRUTTO=
+PAYPAL_PLAN_ID_MICRO_BRUTTO=
+PAYPAL_PLAN_ID_SMALL_BRUTTO=
+PAYPAL_PLAN_ID_MEDIUM_BRUTTO=
+
+# --- Pozostałe sekrety serwerowe ---
+SITE_URL=http://localhost:4321
+TURNSTILE_SECRET_KEY=
+REVALIDATE_SECRET_TOKEN=
+REVENUECAT_WEBHOOK_SECRET=

@@ -1,0 +1,21 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ErrorScreen from "@/components/ErrorScreen.astro";
+
+Astro.response.status = 404;
+---
+
+<BaseLayout
+  title="Seite nicht gefunden"
+  description="Die aufgerufene Seite existiert nicht."
+  noindex={true}
+>
+  <ErrorScreen
+    title="Seite nicht gefunden"
+    message="Die aufgerufene Seite existiert nicht oder wurde verschoben."
+    hint="Vielleicht finden Sie über die Karte oder die Startseite, wonach Sie suchen."
+  >
+    <a href="/" class="btn-primary">Zur Startseite</a>
+    <a href="/karte" class="btn-secondary">Zur Karte</a>
+  </ErrorScreen>
+</BaseLayout>

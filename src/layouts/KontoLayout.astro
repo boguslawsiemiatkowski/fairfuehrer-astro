@@ -1,0 +1,301 @@
+---
+// src/layouts/KontoLayout.astro
+// Wspólny layout dla strefy zalogowanego użytkownika (/konto/partner/* i /konto/reisender/*).
+import BaseLayout from "./BaseLayout.astro";
+import { isPremiumActiveForDates, type AuthUser } from "@/types/auth";
+
+export interface Props {
+  user: AuthUser;
+  title?: string;
+}
+
+const { user, title } = Astro.props;
+
+const isPartner = user.profile?.role === "partner";
+const isPremium = isPremiumActiveForDates(
+  user.profile?.premium_until,
+  user.partnerProfile?.premium_until,
+);
+
+const fullName = [user.profile?.first_name, user.profile?.last_name]
+  .filter(Boolean)
+  .join(" ");
+
+const displayName = isPartner
+  ? user.partnerProfile?.company_name || fullName || user.email || "Partner*in"
+  : user.profile?.username || fullName || user.email || "Reisende*r";
+
+const pathname = Astro.url.pathname.replace(/\/$/, "");
+const confirmed = Astro.url.searchParams.get("confirmed") === "1";
+
+interface NavLink {
+  href: string;
+  label: string;
+  badge?: string;
+}
+
+const partnerLinks: NavLink[] = [
+  {
+    href: "/konto/partner/audiopin",
+    label: isPremium ? "Studio+" : "Studio",
+  },
+  { href: "/konto/partner/profil", label: "Profil" },
+  {
+    href: "/konto/partner/premium",
+    label: isPremium ? "Partner-Pin Abo" : "Upgrade",
+  },
+  { href: "/konto/partner/einstellungen", label: "Einstellungen" },
+  { href: "/konto/partner/hilfe", label: "Hilfe" },
+];
+
+const reisenderLinks: NavLink[] = [
+  { href: "/konto/reisender/profil", label: "Profil" },
+  { href: "/konto/reisender/einstellungen", label: "Einstellungen" },
+  { href: "/konto/reisender/redaktion", label: "PIN erstellen" },
+  {
+    href: "/konto/reisender/premium",
+    label: "Fairführer+",
+    badge: isPremium ? "Aktiv" : undefined,
+  },
+  { href: "/konto/reisender/hilfe", label: "Hilfe" },
+];
+
+const navLinks = isPartner ? partnerLinks : reisenderLinks;
+const pageTitle = title ? `${title} — Konto` : "Mein Konto";
+---
+
+<BaseLayout title={pageTitle} noindex={true}>
+  <div class="main">
+    <div class="header">
+      <div class="headerWelcome">
+        <div class="roleBadges">
+          <span class="role">{isPartner ? "Partner*in" : "Reisende*r"}</span>
+          <span class={isPremium ? "roleBadgePremium" : "roleBadgeStandard"}>
+            {
+              isPartner
+                ? isPremium
+                  ? "★ Partner-Pin Aktiv"
+                  : "Basis-Konto"
+                : isPremium
+                  ? "★ Fairführer+ Aktiv"
+                  : "Basis-Konto"
+            }
+          </span>
+        </div>
+        <h1 class="greeting">Willkommen {displayName}!</h1>
+      </div>
+    </div>
+
+    {
+      confirmed && (
+        <div class="bannerSuccess" role="status">
+          <p>
+            Deine E-Mail-Adresse wurde erfolgreich bestätigt. Willkommen bei
+            Fairführer!
+          </p>
+        </div>
+      )
+    }
+
+    <nav
+      class="nav"
+      aria-label={isPartner
+        ? "Partnerkonto-Navigation"
+        : "Reisendenkonto-Navigation"}
+    >
+      {
+        navLinks.map((link) => {
+          const isActive = pathname === link.href;
+          return (
+            <a
+              href={link.href}
+              class:list={["navItem", { navItemActive: isActive }]}
+              aria-current={isActive ? "page" : undefined}
+            >
+              {link.label}
+              {link.badge && <span class="navBadge">{link.badge}</span>}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="content">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .main {
+    width: 100%;
+    min-height: 80dvh;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+    background-color: #fff;
+  }
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .headerWelcome {
+    text-align: center;
+  }
+
+  .greeting {
+    font-family: var(--font-anton);
+    font-size: clamp(2.4rem, 5.5vw, 4.4rem);
+    font-weight: 400;
+    color: #18222f;
+    margin: 0;
+    line-height: 1.08;
+  }
+
+  .roleBadges {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .role {
+    display: inline-block;
+    background-color: #18222f;
+    color: #fff;
+    font-family: var(--font-fira);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.22rem 0.75rem;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .roleBadgePremium {
+    display: inline-block;
+    background-color: #2e7d32;
+    color: #fff;
+    font-family: var(--font-fira);
+    border: 1px solid #18222f;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.17rem 0.75rem 0.2rem;
+    border-radius: 100px;
+    letter-spacing: 0.04em;
+  }
+
+  .roleBadgeStandard {
+    display: inline-block;
+    background-color: #f5ebd0;
+    color: #18222f;
+    border: 1px solid #18222f;
+    font-family: var(--font-fira);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.2rem 0.75rem;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .bannerSuccess {
+    max-width: 960px;
+    margin: 0 auto 1.5rem;
+    background: #f0fff4;
+    border: 1.5px solid #27ae60;
+    padding: 1rem 1.25rem;
+  }
+
+  .bannerSuccess p {
+    font-family: var(--font-fira);
+    font-size: 0.9rem;
+    color: #27ae60;
+    margin: 0;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0.5rem;
+    background-color: #ff6815;
+    border: 2px solid #18222f;
+    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  }
+
+  .navItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-fira);
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #18222f;
+    text-decoration: none;
+    padding: 0.6rem 1.05rem;
+    border: 1.5px solid transparent;
+    background-color: transparent;
+    transition:
+      color 0.15s,
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+
+  .navItem:hover {
+    color: #fc6c14;
+    background-color: #ffffff;
+    border-color: #18222f;
+  }
+
+  .navItemActive {
+    color: #ffffff;
+    background-color: #18222f;
+    border-color: #18222f;
+  }
+
+  .navItemActive:hover {
+    color: #ffffff;
+    background-color: #18222f;
+    border-color: #18222f;
+  }
+
+  .navBadge {
+    display: inline-block;
+    padding: 0.2rem 0.5rem 0.1rem;
+    font-family: var(--font-fira);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background-color: #2e7d32;
+    color: #fff;
+    border-radius: 100px;
+    border: 0.5px solid #000;
+    line-height: 1.2;
+  }
+
+  .content {
+    margin-top: 2.25rem;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+  }
+</style>

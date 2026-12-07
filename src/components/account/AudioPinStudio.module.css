@@ -1,0 +1,2475 @@
+/* app/(protected)/konto/partner/audiopin/audiopin.module.css
+ * Stylizacja interaktywnego Partner-Pin Live-Studio (podgląd na żywo Panelu Mapy + Strony Audiopinu).
+ */
+
+.studioWrapper {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  font-family: var(--font-fira);
+  color: #18222f;
+}
+
+.loadingState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 4rem 1.5rem;
+  font-size: 1rem;
+  color: #444;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #e0e0e0;
+  border-top-color: #2e7d32;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Przycisk ponowienia na ekranie błędu wczytywania pina */
+.retryBtn {
+  padding: 0.5rem 1.1rem;
+  background: #fdf6e3;
+  border: 1px solid #18222f;
+  color: #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.86rem;
+  font-weight: 700;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.retryBtn:hover {
+  background: #f5ebd0;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+/* ─── 1. Pasek nagłówka Studio ───────────────────────────────────────────── */
+
+.studioTopBar {
+  position: relative; /* punkt odniesienia dla .studioInfoBtn */
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 1.5rem 1.75rem;
+  background: #faebd7;
+  border: 2px solid #18222f;
+  box-shadow: 0 4px 16px rgba(24, 34, 47, 0.06);
+}
+
+/*
+ * Ikona „i" otwierająca wyjaśnienie Studia.
+ * `position: absolute`, żeby nie wchodziła w układ flexowy paska —
+ * inaczej przestawiałaby badge'y i nagłówek.
+ */
+.studioInfoBtn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: #fdf6e3;
+  border: 1.5px solid #18222f;
+  border-radius: 50%;
+  color: #18222f;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.studioInfoBtn:hover {
+  background: #f5ebd0;
+  transform: scale(1.06);
+}
+
+.studioInfoBtn:focus-visible {
+  outline: 2px solid #18222f;
+  outline-offset: 2px;
+}
+
+/*
+ * Na wąskich ekranach ikona wychodzi z `absolute` i staje się zwykłym
+ * elementem paska: `order: -1` stawia ją nad resztą, a pełna szerokość
+ * z `margin: auto` wyśrodkowuje ją i spycha treść pod spód. Nad rogiem
+ * nagłówka byłoby za ciasno — tekst podchodziłby jej pod sam okrąg.
+ */
+@media (max-width: 440px) {
+  .studioInfoBtn {
+    position: static;
+    order: -1;
+    width: 100%;
+    background: transparent;
+    border: none;
+  }
+
+  /*
+   * Okrąg zostaje wokół samej ikony, nie wokół całej szerokości paska.
+   * `box-sizing: content-box` daje te same 34px co w wersji szerokiej:
+   * 20px ikony (`size={20}` w page.tsx) + 2 × 6px paddingu + obwódka.
+   */
+  .studioInfoBtn > svg {
+    box-sizing: content-box;
+    flex-shrink: 0;
+    padding: 6px;
+    background: #fdf6e3;
+    border: 1.5px solid #18222f;
+    border-radius: 50%;
+  }
+
+  .studioInfoBtn:hover {
+    background: transparent;
+    transform: none;
+  }
+
+  .studioInfoBtn:hover > svg {
+    background: #f5ebd0;
+  }
+}
+
+.studioTopLeft {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 780px;
+}
+
+.studioStatusRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.badgePartnerPin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  background-color: #2e7d32;
+  border: 1px solid #18222f;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: 999px;
+  text-align: center;
+}
+
+.badgeFreePin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  background-color: #e9ecef;
+  border: 1px solid #18222f;
+  color: #18222f;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: 999px;
+  text-align: center;
+}
+
+.statusPublished {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1b5e20;
+  background: #e8f5e9;
+  border: 1px solid #a5d6a7;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+}
+
+.statusPending {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #8a5300;
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+}
+
+/*
+ * Szkic — spokojny granat zamiast ostrzegawczej żółci. Nic złego się
+ * nie dzieje: partner po prostu jeszcze nie skończył.
+ */
+.statusDraft {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #18222f;
+  background: #fdf6e3;
+  border: 1px solid #18222f;
+  padding: 0.22rem 0.75rem 0.25rem;
+  border-radius: 999px;
+}
+
+/* Zapewnienie pod przyciskiem publikacji, że praca nie zginie */
+.draftHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #2e7d32;
+  line-height: 1.45;
+}
+
+.publicPageLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fc6c14;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.studioHeading {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-anton);
+  font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: #18222f;
+  text-align: center;
+}
+
+.studioSubheading {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #3a4654;
+  text-align: center;
+}
+
+/* Drugi akapit (wskazówka o ikonach pomocy) stoi nieco luźniej */
+.studioSubheading + .studioSubheading {
+  margin-top: 0.6rem;
+}
+
+/*
+ * Ikony lucide wplecione w zdanie. `vertical-align` wyrównuje je do tekstu —
+ * domyślna linia bazowa SVG stawia je za nisko.
+ */
+.inlineHintIcon {
+  display: inline;
+  vertical-align: -0.16em;
+  color: #18222f;
+}
+
+/* Przełącznik trybu podglądu */
+.viewModeGroup {
+  display: inline-flex;
+  justify-content: space-evenly;
+  background: #fff;
+  border: 1.5px solid #18222f;
+  padding: 0.2rem;
+  gap: 0.2rem;
+  align-self: center;
+  flex-wrap: wrap;
+}
+
+.viewModeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.9rem;
+  border: none;
+  background: transparent;
+  color: #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.viewModeBtn:hover {
+  background: #f2f4f7;
+}
+
+.viewModeBtnActive {
+  background: #18222f;
+  color: #fff;
+}
+
+.viewModeBtnActive:hover {
+  background: #18222f;
+  color: #fff;
+}
+
+/* ─── Baner Upsell dla konta bezpłatnego ─────────────────────────────────── */
+
+.upsellBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 1.35rem;
+  background: linear-gradient(90deg, #fff8f2 0%, #f1f8e9 100%);
+  border: 1.5px solid #fc6c14;
+}
+
+.upsellBannerText {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #18222f;
+  max-width: 880px;
+}
+
+.upsellBannerCta {
+  display: inline-flex;
+  align-items: center;
+  /* Odstęp dla ikony strzałki obok tekstu */
+  gap: 0.45rem;
+  padding: 0.6rem 1.1rem;
+  background: #fc6c14;
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+
+.upsellBannerCta:hover {
+  background: #d95608;
+}
+
+/* ─── Pasek klocków (Module Chips) ───────────────────────────────────────── */
+
+/* ─── Pasek postępu (tryb prowadzenia „Bauanleitung") ────────────────────── */
+
+.progressBar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 1.25rem;
+  background: #fdf6e3;
+  border: 2px solid #18222f;
+  box-shadow: 0 4px 16px rgba(24, 34, 47, 0.06);
+}
+
+.progressTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.progressLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-fira);
+  font-size: 0.95rem;
+  color: #18222f;
+}
+
+.progressLabel strong {
+  font-weight: 700;
+}
+
+.progressStartBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.1rem;
+  background: #18222f;
+  color: #fff;
+  border: 2px solid #18222f;
+  box-shadow: 3px 3px 0 #fc6c14;
+  font-family: var(--font-fira);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.progressStartBtn:hover {
+  background: #fc6c14;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #18222f;
+}
+
+.progressStartBtn:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 3px;
+}
+
+.progressStartBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #18222f;
+}
+
+.progressTrack {
+  height: 10px;
+  background: #fff;
+  border: 1.5px solid #18222f;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: #2e7d32;
+  transition: width 0.35s ease;
+}
+
+/* Kto wyłączył animacje w systemie, nie powinien widzieć przesuwania paska */
+@media (prefers-reduced-motion: reduce) {
+  .progressFill {
+    transition: none;
+  }
+}
+
+/* ─── Nawigacja krok po kroku w stopce edytora ───────────────────────────── */
+
+.stepNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #eceff3;
+}
+
+.stepNavCounter {
+  font-family: var(--font-fira);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #5c6672;
+  /* Licznik na środku niezależnie od szerokości przycisków po bokach */
+  flex: 1;
+  text-align: center;
+}
+
+.stepNavBtn,
+.stepNavBtnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.05rem;
+  border: 2px solid #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.stepNavBtn {
+  background: #fff;
+  color: #18222f;
+  box-shadow: 3px 3px 0 #18222f;
+}
+
+.stepNavBtn:hover:not(:disabled) {
+  background: #fdf6e3;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #18222f;
+}
+
+.stepNavBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Strzałka „wstecz" to ta sama ikona obrócona — bez dokładania importu */
+.stepNavIconBack {
+  transform: rotate(180deg);
+}
+
+.stepNavBtnPrimary {
+  background: #2e7d32;
+  color: #fff;
+  box-shadow: 3px 3px 0 #18222f;
+}
+
+.stepNavBtnPrimary:hover {
+  background: #1b5e20;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #18222f;
+}
+
+.stepNavBtn:focus-visible,
+.stepNavBtnPrimary:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 3px;
+}
+
+.stepNavBtn:active:not(:disabled),
+.stepNavBtnPrimary:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #18222f;
+}
+
+.moduleBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.moduleChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.48rem 0.85rem;
+  background: #fff;
+  border: 1.5px solid #181818;
+  color: #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    transform 0.1s;
+}
+
+.moduleChip:hover {
+  border-color: #fc6c14;
+  background: #fffaf6;
+}
+
+.moduleChipFilled {
+  border-color: #81c784;
+  background: #f4fbf5;
+}
+
+/*
+ * Klocek płatnej opcji — złote tło, czarna obwódka i czarna czcionka.
+ * Odróżnia je od zwykłych bez kłódki, która brzmiała jak zakaz.
+ * ⚠ Musi stać PO `.moduleChip`, żeby nadpisać jego białe tło.
+ */
+.moduleChipUpgrade {
+  background: #f5d98a;
+  border-color: #18222f;
+  color: #18222f;
+}
+
+.moduleChipUpgrade:hover {
+  background: #f0cd6a;
+}
+
+.moduleChipActive {
+  border-color: #fc6c14;
+  background: #18222f;
+  color: #fff;
+}
+
+.moduleChipActive:hover {
+  background: #18222f;
+  color: #fff;
+}
+
+.chipIconCheck {
+  color: #2e7d32;
+}
+
+.moduleChipActive .chipIconCheck,
+.moduleChipActive .chipIconEdit,
+.moduleChipActive .chipIconLock {
+  color: #fc6c14;
+}
+
+.chipIconEdit {
+  color: #fc6c14;
+}
+
+/*
+ * Znacznik płatnej opcji — jedna nazwa w całym Studiu: „Upgrade".
+ * Kolor firmowy, czarna obwódka, biała czcionka. Zastąpił dawne
+ * `chipPartnerTag` (PRO), `chipIconLock` i `lockIcon`: kłódka i znacznik
+ * mówiły to samo dwa razy, a nazwy były niespójne (PRO / Partner-Pin).
+ */
+.upgradeTag {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0.1rem 0.45rem;
+  background: #fc6c14;
+  color: #fff;
+  border: 1.5px solid #18222f;
+  border-radius: 4px;
+  font-family: var(--font-fira);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* ─── Powiadomienie o zapisie ────────────────────────────────────────────── */
+
+.savedNotification {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  background: #e8f5e9;
+  border: 1.5px solid #2e7d32;
+  color: #1b5e20;
+  font-size: 0.88rem;
+  font-weight: 700;
+  align-self: flex-start;
+}
+
+/* ─── Szuflada edytora wybranej sekcji (Inline Studio Drawer) ───────────── */
+
+.editorDrawer {
+  background: #ffffff;
+  border: 2px solid #fc6c14;
+  box-shadow: 0 8px 28px rgba(24, 34, 47, 0.12);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.editorDrawerHeader {
+  display: flex;
+  align-items: center;
+  /*
+   * ⛔ NIE `space-between` — nagłówek ma trzy elementy (tytuł, żarówka,
+   * „Fertig"), więc rozsuwałby żarówkę na środek. Zamiast tego wszystko
+   * stoi od lewej, a przycisk odpycha się w prawo `margin-left: auto`.
+   */
+  justify-content: flex-start;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #eceff3;
+  /* Pozwala żarówce przenieść się nad cały nagłówek poniżej 670px
+     (patrz `.wrap` w StudioTipps.module.css) */
+  flex-wrap: wrap;
+  /* Kontekst nakładania dla dymka porad, by wychodził ponad pola
+     formularza poniżej */
+  position: relative;
+  z-index: 5;
+}
+
+/*
+ * Żarówka stoi w DOM-ie przed grupą tytułu (bo poniżej 670px musi trafić
+ * nad cały nagłówek), więc `order` przywraca czytaną kolejność:
+ * tytuł → żarówka → „Fertig". Sama żarówka ma `order: 2` w swoim module.
+ */
+.editorDrawerHeader > .closeEditorBtn {
+  order: 3;
+  margin-left: auto;
+}
+
+.editorTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #18222f;
+  /* Żarówka siedzi w nagłówku obok tej grupy, nie w środku — `order`
+     ustawia ją za tytułem (patrz `.editorDrawerHeader` wyżej) */
+  order: 1;
+}
+
+.editorDrawerTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+
+.closeEditorBtn {
+  padding: 0.35rem 0.85rem;
+  background: #fdf6e3;
+  border: 1px solid #18222f;
+  color: #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.closeEditorBtn:hover {
+  background: #f5ebd0;
+}
+
+.editorBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.editorActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+
+/*
+ * Wspólny schemat przycisków strefy konta: granatowa obwódka 2px,
+ * twardy cień i przesunięcie przy hoverze (patrz einstellungen.module.css).
+ * ⚠ Dotyczy przycisków interfejsu — atrapy `mock*` w podglądzie mają
+ * własne cienie, bo odwzorowują publiczną stronę.
+ */
+.saveSectionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.35rem;
+  background: #2e7d32;
+  color: #fff;
+  border: 2px solid #18222f;
+  box-shadow: 3px 3px 0 #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.saveSectionBtn:hover:not(:disabled) {
+  background: #1b5e20;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #18222f;
+}
+
+.saveSectionBtn:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 3px;
+}
+
+.saveSectionBtn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #18222f;
+}
+
+.saveSectionBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.upsellText {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #333;
+}
+
+.upgradeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.3rem;
+  background: #2e7d32;
+  color: #fff;
+  border: 2px solid #18222f;
+  box-shadow: 3px 3px 0 #18222f;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.upgradeBtn:hover {
+  background: #1b5e20;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #18222f;
+}
+
+.upgradeBtn:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 3px;
+}
+
+.upgradeBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #18222f;
+}
+
+/* ─── Pola formularza wewnątrz szuflady edytora ──────────────────────────── */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.fieldRowTriple {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.9fr;
+  gap: 0.85rem;
+}
+
+@media (max-width: 720px) {
+  .fieldRow,
+  .fieldRowTriple {
+    grid-template-columns: 1fr;
+  }
+}
+
+.label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #18222f;
+}
+
+.input {
+  width: 100%;
+  padding: 0.7rem 0.95rem;
+  border: 1.5px solid #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.96rem;
+  color: #18222f;
+  background-color: #f9fffb;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #fc6c14;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(252, 108, 20, 0.14);
+}
+
+.textarea {
+  width: 100%;
+  padding: 0.75rem 0.95rem;
+  border: 1.5px solid #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: #18222f;
+  background-color: #f9fffb;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: #fc6c14;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(252, 108, 20, 0.14);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.83rem;
+  color: #4a5568;
+  line-height: 1.5;
+}
+
+.coordHint {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #2e7d32;
+}
+
+.fieldError,
+.uploadError {
+  margin: 0;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #b71c1c;
+}
+
+.charCounterRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.charCounter {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #555;
+}
+
+.charCounterMax {
+  color: #b71c1c;
+}
+
+/* Wybór kategorii w edytorze */
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.65rem;
+}
+
+.categoryChoiceBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.85rem;
+  background: #fff;
+  border: 1.5px solid #d0d7de;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-fira);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #18222f;
+  transition:
+    border-color 0.15s,
+    transform 0.1s;
+}
+
+.categoryChoiceBtn:hover {
+  border-color: #18222f;
+}
+
+.categoryChoiceSelected {
+  font-weight: 700;
+}
+
+.categoryChoiceName {
+  flex: 1;
+}
+
+.categoryCheck {
+  color: #2e7d32;
+}
+
+/* Geocoding dropdown */
+.geoWrapper {
+  position: relative;
+}
+
+.geoLoading {
+  position: absolute;
+  right: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.78rem;
+  color: #666;
+}
+
+.geoDropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: #fff;
+  border: 1.5px solid #18222f;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  max-height: 230px;
+  overflow-y: auto;
+}
+
+.geoDropdownItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+  color: #18222f;
+}
+
+.geoDropdownItem:hover {
+  background: #fff4ec;
+  color: #fc6c14;
+}
+
+/* Przyciski uploadu */
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.uploadButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.1rem;
+  background: #18222f;
+  color: #fff;
+  border: 2px solid #18222f;
+  box-shadow: 3px 3px 0 #fc6c14;
+  font-family: var(--font-fira);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.uploadButton:hover:not(:disabled) {
+  background: #fc6c14;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #18222f;
+}
+
+.uploadButton:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 3px;
+}
+
+.uploadButton:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #18222f;
+}
+
+.uploadButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.removeButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.95rem;
+  background: #fff;
+  color: #b71c1c;
+  border: 1.5px solid #b71c1c;
+  font-family: var(--font-fira);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.removeButton:hover {
+  background: #ffebee;
+}
+
+/* Edytor galerii i certyfikatów */
+.galerieGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 0.75rem;
+}
+
+.galerieItem {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: 1.5px solid #18222f;
+  overflow: hidden;
+  background: #f4f4f4;
+}
+
+.galerieImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.removeButtonSmall {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(183, 28, 28, 0.9);
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.galerieAddBtn {
+  aspect-ratio: 4 / 3;
+  border: 2px dashed #18222f;
+  background: #f9fffb;
+  color: #18222f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  font-family: var(--font-fira);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.galerieAddBtn:hover:not(:disabled) {
+  border-color: #fc6c14;
+  color: #fc6c14;
+}
+
+.zertSelectGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.55rem;
+}
+
+.zertSelectBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  background: #fff;
+  border: 1.5px solid #d0d7de;
+  font-family: var(--font-fira);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #18222f;
+  cursor: pointer;
+  text-align: left;
+}
+
+.zertSelectBtn:hover {
+  border-color: #18222f;
+}
+
+.zertSelectBtnActive {
+  border-color: #2e7d32;
+  background: #f1f8e9;
+  color: #1b5e20;
+}
+
+.zertSelectIcon {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* ─── 2. UKŁAD PODGLĄDÓW NA ŻYWO (Split / Single) ────────────────────────── */
+
+.previewsGrid {
+  display: grid;
+  grid-template-columns: 410px 1fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.leftPreviewsStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  /* Jak wyżej: element gridu nie zejdzie poniżej swojej zawartości
+     bez wyzerowania `min-width` */
+  min-width: 0;
+}
+
+/*
+ * ⚠ Dolna granica MUSI schodzić razem z ekranem. Twarde `minmax(320px, …)`
+ * sprawiało, że poniżej ~440px kolumna przestawała się zwężać i podgląd
+ * wychodził poza prawą krawędź. `min()` zdejmuje tę podłogę, a `100%`
+ * odnosi się do szerokości dostępnej już po paddingu strony.
+ */
+.previewsSinglePanel {
+  grid-template-columns: minmax(min(320px, 100%), 440px);
+  justify-content: center;
+}
+
+.previewsSinglePage {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 1120px) {
+  .previewsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.previewColumnPanel,
+.previewColumnPage {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid #18222f;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(24, 34, 47, 0.08);
+  overflow: hidden;
+  /*
+   * Element gridu ma domyślnie `min-width: auto`, więc nie zejdzie poniżej
+   * szerokości swojej zawartości — wystarczy jedno długie słowo w środku,
+   * by rozepchnął kolumnę. Zerowanie zdejmuje tę blokadę.
+   */
+  min-width: 0;
+  /*
+   * ⚠ Same `min-width: 0` nie wystarczy przy długich niemieckich
+   * złożeniach („Naturschutzgebiet…"): jedno słowo dłuższe niż kolumna
+   * i tak by ją rozepchnęło. Dziedziczone przez całą zawartość podglądu.
+   */
+  overflow-wrap: break-word;
+}
+
+.previewFrameHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 1rem;
+  background: #18222f;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  /* Punkt odniesienia dla żarówki w nagłówku (PreviewErklaerungBtn) */
+  position: relative;
+}
+
+.previewFrameDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fc6c14;
+  flex-shrink: 0;
+}
+
+.previewFrameTitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Bez tego tytuł nie skurczy się i wypchnie żarówkę poza ramkę */
+  min-width: 0;
+}
+
+/* Interaktywna strefa edycji w podglądach */
+.editableZone {
+  position: relative;
+  cursor: pointer;
+  border: 2px dashed transparent;
+  transition:
+    border-color 0.18s,
+    background-color 0.18s,
+    box-shadow 0.18s;
+}
+
+.editableZone:hover,
+.editableZone:focus-visible {
+  outline: none;
+  border-color: #fc6c14;
+  background-color: rgba(252, 108, 20, 0.04);
+}
+
+.editableZoneActive {
+  border-color: #fc6c14;
+  border-style: solid;
+  box-shadow: 0 0 0 3px rgba(252, 108, 20, 0.18);
+}
+
+.zoneCornerHint {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.18rem 0.5rem;
+  background: rgba(24, 34, 47, 0.86);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  border-radius: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.editableZone:hover .zoneCornerHint,
+.editableZone:focus-visible .zoneCornerHint,
+.editableZoneActive .zoneCornerHint {
+  opacity: 1;
+}
+
+.zoneFloatingBadge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.65rem;
+  background: rgba(24, 34, 47, 0.82);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+/* ─── WZORZEC 1: KARTEN-PANEL (PlaceInfoPanel & Mobile App) ─────────────── */
+
+.mockPanel {
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 1.35rem;
+}
+
+.mockPanelHero {
+  width: 100%;
+  height: 230px;
+  background: #f2efea;
+  border-bottom: 2px solid #18222f;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mockPanelHeroImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mockHeroPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: #4a4538;
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.mockHeroPlaceholder small {
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+/* Kolorowy nagłówek w barwie kategorii — jak .placeHeader w PlaceInfoPanel.module.css */
+.mockPanelColoredHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.55rem;
+  padding: 1.35rem 1.25rem 1.3rem;
+  color: #ffffff;
+  border-bottom: 2px solid #18222f;
+  transition: background-color 0.25s ease;
+}
+
+.mockPanelCategoryBadges {
+  padding: 0.35rem 0.45rem;
+}
+
+.mockCategoryBadgesRow {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.mockCategoryBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background-color: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-family: var(--font-fira);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.22rem 0.65rem 0.22rem 0.3rem;
+  border-radius: 999px;
+}
+
+.mockEmptyPillOnColor {
+  padding: 0.28rem 0.85rem;
+  border: 1.5px dashed rgba(255, 255, 255, 0.75);
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.mockPanelTitle {
+  margin: 0;
+  font-family: var(--font-anton);
+  font-size: 1.65rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.mockPanelAddress {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 0.94rem;
+  line-height: 1.45;
+  font-family: var(--font-fira);
+  font-weight: 400;
+}
+
+.mockPanelPhonePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.28rem 0.75rem;
+}
+
+.mockPanelAudioWrap {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.mockPanelPlayerInner {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+/* Pasek akcji CTA pod kolorowym nagłówkiem (.actionsBar w PlaceInfoPanel) */
+.mockPanelActionsBar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.95rem 1.25rem;
+  background-color: #f8faf8;
+  border-bottom: 2px solid #18222f;
+}
+
+.mockPanelPrimaryCta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.68rem 0.95rem;
+  background-color: #fc6c14;
+  color: #ffffff;
+  border: 2px solid #18222f;
+  box-shadow: 3px 3px 0 #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  box-sizing: border-box;
+}
+
+.mockPanelSecondaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mockPanelSecondaryCta {
+  flex: 1 1 120px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.75rem;
+  background-color: #ffffff;
+  color: #18222f;
+  border: 1.5px solid #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+
+.mockPanelSecondaryCtaMuted {
+  border-style: dashed;
+  color: #5a6472;
+  background-color: #f8f8ff;
+}
+
+.mockPanelWebsiteCtaZone {
+  flex: 1 1 120px;
+  display: flex;
+  padding: 0;
+}
+
+.mockPanelWebsiteCtaZone .mockPanelSecondaryCta {
+  width: 100%;
+}
+
+/* Sekcje treści w panelu */
+.mockPanelSection {
+  margin: 0.45rem 0.9rem 0;
+  padding: 0.75rem;
+  border-radius: 6px;
+}
+
+.mockPanelDescription {
+  font-size: 0.96rem;
+  line-height: 1.66;
+  color: #1e293b;
+  font-family: var(--font-fira);
+  font-weight: 400;
+}
+
+.mockPanelDescription p {
+  margin: 0 0 0.85rem;
+}
+
+.mockPanelDescription p:last-child {
+  margin-bottom: 0;
+}
+
+.mockTextPlaceholder {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.9rem;
+  background: #f8faf8;
+  border: 1.5px dashed #cbd5e1;
+  color: #475569;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.mockPanelSubheading {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-anton);
+  font-size: 1.08rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #18222f;
+}
+
+.mockPanelGalleryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.mockPanelGalleryThumb {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  display: block;
+}
+
+.mockGalleryPlaceholder {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #f8faf8;
+  border: 1.5px dashed #cbd5e1;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.mockZertGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.mockZertBadgeItem {
+  height: 72px;
+  padding: 0.35rem;
+  background-color: #f8faf8;
+  border: 1.5px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mockZertLogo {
+  max-height: 54px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.mockZertName {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  color: #334155;
+  padding: 0.2rem;
+}
+
+/* ─── WZORZEC 2: LISTEN-KARTE (PinCard na /liste oraz w App) ────────────── */
+
+.mockPinCardContainer {
+  padding: 1.25rem;
+  background: #f8f8ff;
+  display: flex;
+  justify-content: center;
+}
+
+.mockPinCard {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  height: 390px;
+  border-radius: 12px;
+  border: 2px solid #000000;
+  background-color: #ddd;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.mockPinCardImageArea {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.mockPinCardImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mockPinCardEmptyBg {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  color: #475569;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 1rem;
+  padding-bottom: 6rem;
+  text-align: center;
+}
+
+.mockPinCardGradientTop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent);
+  pointer-events: none;
+}
+
+.mockPinCardGradientBottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  background: linear-gradient(to top, rgba(252, 108, 20, 0.72), transparent);
+  pointer-events: none;
+}
+
+.mockPinCardBottom {
+  position: relative;
+  z-index: 2;
+  padding: 8px 20px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mockPinCardChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+
+.mockPinCardName {
+  margin: 0;
+  font-family: var(--font-fira);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.12;
+  color: #ffffff;
+  text-align: center;
+  cursor: pointer;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mockPinCardName:hover,
+.mockPinCardLocation:hover {
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.7);
+}
+
+.mockPinCardLocation {
+  margin: 3px 0 2px;
+  font-family: var(--font-fira);
+  font-size: 18px;
+  font-weight: 400;
+  color: #ffffff;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* ─── WZORZEC 3: AUDIOPIN-DETAILSEITE (/liste/[stadt]/[slug]) ────────────── */
+
+.mockDetailPage {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  min-height: 720px;
+  background: #f8f8ff;
+}
+
+@media (max-width: 760px) {
+  .mockDetailPage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mockDetailSidebar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Element gridu nie zejdzie poniżej swojej zawartości bez tego */
+  min-width: 0;
+  padding: 2rem 1.35rem;
+  color: #fff;
+  border-right: 2px solid #000000;
+  transition: background-color 0.25s ease;
+}
+
+@media (max-width: 760px) {
+  .mockDetailSidebar {
+    border-right: none;
+    border-bottom: 2px solid #000000;
+  }
+}
+
+.mockDetailSidebarInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  text-align: center;
+}
+
+.sidebarEditableZone {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1.5px dashed rgba(255, 255, 255, 0.32);
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.sidebarEditableZone:hover,
+.sidebarEditableZone:focus-visible {
+  outline: none;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: #fff;
+}
+
+.sidebarEditableZoneActive {
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid #fff;
+}
+
+.mockSidebarCategoryName {
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.mockDetailTitle {
+  margin: 0;
+  font-family: var(--font-fira);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.mockDetailAddress {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.mockSidebarContact {
+  font-size: 0.95rem;
+  gap: 0.5rem;
+}
+
+.mockSidebarLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.mockSidebarHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.mockSidebarPlayerWrap {
+  margin-top: 0.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.mockSidebarAudioEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* Prawa kolumna Detailseite (na tle #f8f8ff jak w page.module.css) */
+.mockDetailMain {
+  padding: 1.75rem 2rem 2.25rem;
+  background-color: #f8f8ff;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  /* Element gridu nie zejdzie poniżej swojej zawartości bez tego */
+  min-width: 0;
+}
+
+/* Na wąskich ekranach 2rem z każdej strony zjadałoby zbyt dużo szerokości */
+@media (max-width: 440px) {
+  .mockDetailMain {
+    padding: 1.25rem 0.9rem 1.5rem;
+  }
+}
+
+/* Plakietka „Entdeckung in der Nähe” w prawym górnym rogu */
+.mockDiscoveryBadgeRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mockDiscoveryBadge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.12rem;
+  padding: 0.5rem 0.85rem;
+  border: 2px solid #18222f;
+  border-bottom-left-radius: 15px 255px;
+  border-bottom-right-radius: 225px 15px;
+  border-top-left-radius: 255px 15px;
+  border-top-right-radius: 15px 225px;
+  background-color: #ffffff;
+  color: #18222f;
+  box-shadow:
+    rgba(0, 0, 0, 0.35) 0px 2px 4px,
+    rgba(0, 0, 0, 0.25) 0px 6px 11px -3px;
+}
+
+.mockDiscoveryLabel {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.mockDiscoveryMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #3e6b4f;
+}
+
+.mockDetailHeroZone {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem;
+  border-radius: 10px;
+}
+
+.mockDetailHeroImg {
+  width: auto;
+  max-width: 100%;
+  max-height: 270px;
+  object-fit: cover;
+  border: 2px solid #18222f;
+  border-bottom-left-radius: 15px 255px;
+  border-bottom-right-radius: 225px 15px;
+  border-top-left-radius: 255px 15px;
+  border-top-right-radius: 15px 225px;
+  box-shadow:
+    rgba(0, 0, 0, 0.4) 0px 2px 4px,
+    rgba(0, 0, 0, 0.3) 0px 7px 13px -3px,
+    rgba(0, 0, 0, 0.2) 0px -3px 0px inset;
+}
+
+.mockDetailHeroEmpty {
+  width: 100%;
+  min-height: 180px;
+  background: #f2efea;
+  border: 2px dashed #18222f;
+  border-bottom-left-radius: 15px 255px;
+  border-bottom-right-radius: 225px 15px;
+  border-top-left-radius: 255px 15px;
+  border-top-right-radius: 15px 225px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: #495057;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.mockDetailTextZone {
+  padding: 0.85rem;
+  border-radius: 8px;
+}
+
+.mockDetailDescription {
+  font-size: 1.06rem;
+  line-height: 1.74;
+  color: #18222f;
+  text-align: justify;
+}
+
+.mockDetailDescription p {
+  margin: 0 0 1.05rem;
+}
+
+.mockDetailDescription p:last-child {
+  margin-bottom: 0;
+}
+
+.mockDetailNoText {
+  margin: 0;
+  color: #5a6472;
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.mockDetailZertZone {
+  padding: 0.65rem;
+  border-radius: 8px;
+}
+
+.mockDetailZertRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.mockDetailZertBadge {
+  width: auto;
+  height: auto;
+  max-height: 82px;
+  max-width: 140px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 12px rgba(24, 34, 47, 0.22);
+  object-fit: contain;
+}
+
+.mockDetailZertPill {
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 12px rgba(24, 34, 47, 0.22);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #18222f;
+}
+
+.mockDetailGalleryZone,
+.mockDetailMapZone {
+  padding: 0.75rem;
+  border-radius: 8px;
+}
+
+/* Nagłówki sekcji Bildergalerie i Lage & Routenplaner dokładnie jak .galleryTitle na live stronie */
+.mockDetailSectionTitle {
+  margin: 0 0 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 3px solid #fc6c14;
+  font-family: var(--font-anton);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: #3e6b4f;
+}
+
+.mockDetailGalleryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.6rem;
+}
+
+.mockDetailGalleryImg {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background-color: #f2efea;
+  display: block;
+}
+
+/* Karta „Lage & Routenplaner” w stylu Studio — dokładny odpowiednik .locationCard z page.module.css */
+.mockLocationCard {
+  background-color: #ffffff;
+  border: 2px solid #18222f;
+  box-shadow: 4px 4px 0 #18222f;
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.mockLocationCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.mockLocationIconBadge {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #18222f;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mockLocationAddressBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.mockLocationPlaceName {
+  font-family: var(--font-anton);
+  font-size: 1.18rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #18222f;
+  line-height: 1.2;
+}
+
+.mockLocationAddressText {
+  font-size: 0.9rem;
+  color: #475569;
+  line-height: 1.35;
+}
+
+.mockLocationHint {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.mockOpenOnMapButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.72rem 1.05rem;
+  background-color: #fc6c14;
+  color: #ffffff;
+  border: 2px solid #18222f;
+  box-shadow: 3px 3px 0 #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  box-sizing: border-box;
+}
+
+.mockOpenOnMapButtonLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mockRouteQuickBlock {
+  padding-top: 0.8rem;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.mockRouteQuickTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #334155;
+}
+
+.mockRouteQuickButtons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.mockRouteQuickBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.52rem 0.6rem;
+  background-color: #f8fafc;
+  color: #18222f;
+  border: 1.5px solid #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.8rem;
+  font-weight: 700;
+  /*
+   * `1fr` nie zejdzie poniżej zawartości przycisku, więc trzy kolumny
+   * rozpychały podgląd na wąskich ekranach. Zerowanie `min-width`
+   * pozwala im się ścisnąć; `overflow: hidden` ucina etykietę,
+   * zamiast pozwolić jej wystawać poza obramowanie.
+   */
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ─── 3. Dolny pasek publikacji nowego pina ──────────────────────────────── */
+
+.publishFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 1.35rem 1.75rem;
+  background: #f0fff4;
+  border: 2px solid #18222f;
+}
+
+.publishFooterInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 720px;
+  font-size: 0.9rem;
+}
+
+.publishFooterInfo span {
+  color: #3a4654;
+  line-height: 1.5;
+}
+
+.submitErrorText {
+  margin: 0.35rem 0 0;
+  color: #b71c1c;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.publishPrimaryBtn {
+  padding: 0.85rem 1.65rem;
+  background: #2e7d32;
+  color: #fff;
+  border: 2px solid #18222f;
+  box-shadow: 3px 3px 0 #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.publishPrimaryBtn:hover:not(:disabled) {
+  background: #1b5e20;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #18222f;
+}
+
+.publishPrimaryBtn:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 3px;
+}
+
+.publishPrimaryBtn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #18222f;
+}
+
+.publishPrimaryBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ==========================================================================
+   Wysuwany panel z wyjaśnieniem Studia (ikona „i" w pasku nagłówka)
+   ========================================================================== */
+
+/*
+ * ⛔ BEZ nakładki na tle — panel ma pozwalać na dalszą pracę w Studio.
+ * Dlatego też nie zamyka się przy kliknięciu obok (patrz `guideOpen`
+ * w page.tsx); zamyka go własny przycisk albo Escape.
+ *
+ * `visibility` obok `transform` jest potrzebne, by zamknięty panel nie
+ * przechwytywał kliknięć ani nie był osiągalny Tabem.
+ */
+.guidePanel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  /* Ponad headerem (1000), jego mobilnym menu (1002) i UserMenu (1100) */
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 92vw);
+  height: 100vh;
+  background: #fdf6e3;
+  border-left: 2px solid #18222f;
+  box-shadow: -8px 0 28px rgba(24, 34, 47, 0.18);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform 0.28s ease,
+    visibility 0.28s ease;
+}
+
+.guidePanelOpen {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+/* Osoby, które wyłączyły animacje w systemie, nie powinny widzieć przesunięcia */
+@media (prefers-reduced-motion: reduce) {
+  .guidePanel {
+    transition: none;
+  }
+}
+
+.guideHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-shrink: 0;
+  padding: 1.1rem 1.25rem;
+  background: #faebd7;
+  border-bottom: 2px solid #18222f;
+}
+
+.guideTitle {
+  margin: 0;
+  color: #18222f;
+  font-family: var(--font-anton);
+  font-size: 1.22rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.guideCloseBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #18222f;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.guideCloseBtn:hover {
+  color: #c62828;
+  transform: scale(1.1);
+}
+
+.guideCloseBtn:focus-visible {
+  outline: 2px solid #18222f;
+  outline-offset: 2px;
+}
+
+/* Przewijana treść — nagłówek i przycisk zamknięcia zostają na miejscu */
+.guideBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.guideLead {
+  margin: 0 0 1.1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(24, 34, 47, 0.18);
+  color: #18222f;
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.guideSectionTitle {
+  margin: 1.3rem 0 0.45rem;
+  color: #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.guideSectionTitle:first-of-type {
+  margin-top: 0;
+}
+
+.guideText {
+  margin: 0 0 0.7rem;
+  color: #2d3748;
+  font-size: 0.875rem;
+  line-height: 1.62;
+}
+
+.guideList {
+  margin: 0 0 0.8rem;
+  padding-left: 1.15rem;
+  color: #2d3748;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.guideList li {
+  margin-bottom: 0.5rem;
+}
+
+.guideFooter {
+  margin: 1.4rem 0 0;
+  padding: 0.85rem 0.95rem;
+  background: #f5ebd0;
+  border: 1px solid #18222f;
+  border-radius: 8px;
+  color: #2d3748;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}

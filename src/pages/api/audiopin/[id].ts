@@ -1,0 +1,392 @@
+// src/pages/api/audiopin/[id].ts
+import type { APIRoute } from "astro";
+import { sanitizeExternalUrl, sanitizeWordHtml } from "@/lib/orte-shared";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { getDirectusEnv } from "@/lib/env";
+import { LINK_TEXT } from "@/lib/audiopin-constants";
+import { firstZodError, patchAudiopinSchema } from "@/lib/validations/api";
+import { isPremiumActiveForDates } from "@/types/auth";
+
+const PIN_ID_REGEX = /^\d+$/;
+const NO_STORE = { "Cache-Control": "private, no-store" };
+
+async function fetchJunctionIds(
+  directusUrl: string,
+  directusToken: string,
+  collection: "Orte_Kategorie" | "Orte_Zertifizierungen" | "Orte_files",
+  pinId: string,
+): Promise<number[]> {
+  const res = await fetch(
+    `${directusUrl}/items/${collection}?filter[Orte_id][_eq]=${pinId}&fields=id&limit=50`,
+    { headers: { Authorization: `Bearer ${directusToken}` } },
+  );
+  if (!res.ok) return [];
+  const json = (await res.json()) as { data?: { id: number }[] };
+  return (json.data ?? []).map((row) => row.id);
+}
+
+export const PATCH: APIRoute = async ({ params, request, cookies }) => {
+  try {
+    const pinId = params.id ?? "";
+
+    if (!PIN_ID_REGEX.test(pinId)) {
+      return Response.json(
+        { error: "Ungültige Pin-ID." },
+        { status: 400, headers: NO_STORE },
+      );
+    }
+
+    const supabase = createSupabaseServerClient(request, cookies);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return Response.json(
+        { error: "Nicht autorisiert." },
+        { status: 401, headers: NO_STORE },
+      );
+    }
+
+    const rate = await checkRateLimit(`audiopin-patch:${user.id}`, "api");
+    if (!rate.allowed) {
+      return Response.json(
+        {
+          error:
+            "Zu viele Änderungen in kurzer Zeit. Bitte warten Sie einen Moment.",
+        },
+        {
+          status: 429,
+          headers: {
+            ...NO_STORE,
+            "Retry-After": String(rate.retryAfterSeconds),
+          },
+        },
+      );
+    }
+
+    const [{ data: profile }, { data: partnerProfile }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("premium_until")
+        .eq("id", user.id)
+        .single(),
+      supabase
+        .from("partner_profiles")
+        .select("pin_id, premium_until")
+        .eq("id", user.id)
+        .single(),
+    ]);
+
+    const isPremium = isPremiumActiveForDates(
+      profile?.premium_until,
+      partnerProfile?.premium_until,
+    );
+
+    if (String(partnerProfile?.pin_id) !== String(pinId)) {
+      return Response.json(
+        { error: "Zugriff verweigert." },
+        { status: 403, headers: NO_STORE },
+      );
+    }
+
+    const { DIRECTUS_URL: directusUrl, DIRECTUS_TOKEN: directusToken } =
+      getDirectusEnv();
+    if (!directusToken) {
+      return Response.json(
+        { error: "Serverkonfigurationsfehler." },
+        { status: 500, headers: NO_STORE },
+      );
+    }
+
+    let istEntwurf = false;
+    const statusRes = await fetch(
+      `${directusUrl}/items/Orte/${pinId}?fields=Bearbeitungsstatus`,
+      { headers: { Authorization: `Bearer ${directusToken}` } },
+    );
+    if (statusRes.ok) {
+      const statusJson = (await statusRes.json()) as {
+        data?: { Bearbeitungsstatus?: string };
+      };
+      istEntwurf = statusJson.data?.Bearbeitungsstatus === "entwurf";
+    }
+
+    if (!isPremium && !istEntwurf) {
+      return Response.json(
+        { error: "Premium erforderlich." },
+        { status: 403, headers: NO_STORE },
+      );
+    }
+
+    const parsedBody = patchAudiopinSchema.safeParse(
+      await request.json().catch(() => null),
+    );
+    if (!parsedBody.success) {
+      return Response.json(
+        { error: firstZodError(parsedBody.error) },
+        { status: 400, headers: NO_STORE },
+      );
+    }
+    const body = parsedBody.data;
+
+    const allowedFields = [
+      "Name",
+      "Adresse",
+      "Stadt",
+      "Land",
+      "Telefon",
+      "Vollbeschreibung",
+      "Link_URL",
+      "Titelbild",
+      "Audio",
+      "location",
+    ] as const;
+
+    const patchData: Record<string, unknown> = {};
+    for (const field of allowedFields) {
+      if (body[field] !== undefined) {
+        patchData[field] = body[field];
+      }
+    }
+
+    if ("Vollbeschreibung" in patchData) {
+      patchData.Vollbeschreibung =
+        typeof patchData.Vollbeschreibung === "string" &&
+        patchData.Vollbeschreibung.trim()
+          ? sanitizeWordHtml(patchData.Vollbeschreibung)
+          : null;
+    }
+
+    if (body.Link_URL !== undefined) {
+      const rawUrl =
+        typeof body.Link_URL === "string" ? body.Link_URL.trim() : "";
+      const safeUrl = rawUrl ? sanitizeExternalUrl(rawUrl) : undefined;
+      if (rawUrl && !safeUrl) {
+        return Response.json(
+          {
+            error: "Ungültige Website-URL (nur http:// oder https:// erlaubt).",
+          },
+          { status: 400, headers: NO_STORE },
+        );
+      }
+      patchData.Link_URL = safeUrl ?? null;
+      patchData.Link_Text = safeUrl ? LINK_TEXT : null;
+    }
+
+    if (Array.isArray(body.Kategorie)) {
+      const existingJunctionIds = await fetchJunctionIds(
+        directusUrl,
+        directusToken,
+        "Orte_Kategorie",
+        pinId,
+      );
+      patchData.Kategorie = {
+        delete: existingJunctionIds,
+        create: body.Kategorie.map((id: number) => ({
+          Kategorie_id: Number(id),
+        })),
+      };
+    }
+
+    if (Array.isArray(body.Zertifizierungen)) {
+      const existingJunctionIds = await fetchJunctionIds(
+        directusUrl,
+        directusToken,
+        "Orte_Zertifizierungen",
+        pinId,
+      );
+      patchData.Zertifizierungen = {
+        delete: existingJunctionIds,
+        create: body.Zertifizierungen.map((id: string) => ({
+          Zertifizierungen_id: String(id),
+        })),
+      };
+    }
+
+    if (Array.isArray(body.Galerie_add) && body.Galerie_add.length > 0) {
+      patchData.Galerie = {
+        create: body.Galerie_add.map((fileId: string) => ({
+          directus_files_id: String(fileId),
+        })),
+      };
+    }
+
+    if (Array.isArray(body.Galerie_delete) && body.Galerie_delete.length > 0) {
+      const ownGalleryJunctionIds = new Set(
+        await fetchJunctionIds(directusUrl, directusToken, "Orte_files", pinId),
+      );
+      const validDeletes = body.Galerie_delete
+        .map(Number)
+        .filter((id: number) => ownGalleryJunctionIds.has(id));
+      if (validDeletes.length > 0) {
+        patchData.Galerie = {
+          ...((patchData.Galerie as object) ?? {}),
+          delete: validDeletes,
+        };
+      }
+    }
+
+    if (Object.keys(patchData).length === 0 && body.publish !== true) {
+      return Response.json(
+        { error: "Keine Änderungen." },
+        { status: 400, headers: NO_STORE },
+      );
+    }
+
+    if (isPremium) {
+      patchData.Pin_Typ = "premium";
+    }
+
+    if (!istEntwurf) {
+      patchData.Bearbeitungsstatus = "veroeffentlicht";
+    } else if (body.publish === true) {
+      patchData.Bearbeitungsstatus = isPremium
+        ? "veroeffentlicht"
+        : "ausstehend";
+    }
+
+    const response = await fetch(`${directusUrl}/items/Orte/${pinId}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${directusToken}`,
+      },
+      body: JSON.stringify(patchData),
+    });
+
+    if (!response.ok) {
+      const errText = await response.text().catch(() => "");
+      console.error("Directus PATCH error:", response.status, errText);
+      return Response.json(
+        { error: "Fehler beim Aktualisieren." },
+        { status: 500, headers: NO_STORE },
+      );
+    }
+
+    const updated = (await response.json()) as { data?: unknown };
+    return Response.json(
+      { success: true, data: updated.data },
+      { status: 200, headers: NO_STORE },
+    );
+  } catch (error) {
+    console.error("PATCH audiopin error:", error);
+    return Response.json(
+      { error: "Es ist ein Serverfehler aufgetreten." },
+      { status: 500, headers: NO_STORE },
+    );
+  }
+};
+
+export const GET: APIRoute = async ({ params, request, cookies }) => {
+  try {
+    const pinId = params.id ?? "";
+
+    if (!PIN_ID_REGEX.test(pinId)) {
+      return Response.json(
+        { error: "Ungültige Pin-ID." },
+        { status: 400, headers: NO_STORE },
+      );
+    }
+
+    const supabase = createSupabaseServerClient(request, cookies);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return Response.json(
+        { error: "Nicht autorisiert." },
+        { status: 401, headers: NO_STORE },
+      );
+    }
+
+    const { data: partnerProfile } = await supabase
+      .from("partner_profiles")
+      .select("pin_id, premium_until")
+      .eq("id", user.id)
+      .single();
+
+    if (String(partnerProfile?.pin_id) !== String(pinId)) {
+      return Response.json(
+        { error: "Zugriff verweigert." },
+        { status: 403, headers: NO_STORE },
+      );
+    }
+
+    const { DIRECTUS_URL: directusUrl, DIRECTUS_TOKEN: directusToken } =
+      getDirectusEnv();
+    if (!directusToken) {
+      return Response.json(
+        { error: "Serverkonfigurationsfehler." },
+        { status: 500, headers: NO_STORE },
+      );
+    }
+
+    const fields = [
+      "id",
+      "Name",
+      "slug",
+      "Adresse",
+      "Stadt",
+      "Land",
+      "Telefon",
+      "Vollbeschreibung",
+      "Link_URL",
+      "Link_Text",
+      "Titelbild",
+      "Audio",
+      "Pin_Typ",
+      "Bearbeitungsstatus",
+      "location",
+      "Kategorie.Kategorie_id",
+      "Zertifizierungen.Zertifizierungen_id",
+    ].join(",");
+
+    const [pinResponse, galerieResponse] = await Promise.all([
+      fetch(`${directusUrl}/items/Orte/${pinId}?fields=${fields}`, {
+        headers: { Authorization: `Bearer ${directusToken}` },
+      }),
+      fetch(
+        `${directusUrl}/items/Orte_files?filter[Orte_id][_eq]=${pinId}&fields=id,directus_files_id&limit=20`,
+        { headers: { Authorization: `Bearer ${directusToken}` } },
+      ),
+    ]);
+
+    if (!pinResponse.ok) {
+      if (pinResponse.status === 404) {
+        await supabase
+          .from("partner_profiles")
+          .update({ pin_id: null })
+          .eq("id", user.id);
+      }
+      return Response.json(
+        { error: "Pin nicht gefunden." },
+        { status: 404, headers: NO_STORE },
+      );
+    }
+
+    const pinData = (await pinResponse.json()) as {
+      data?: Record<string, unknown>;
+    };
+    const galerieData = galerieResponse.ok
+      ? ((await galerieResponse.json()) as {
+          data?: { id: number; directus_files_id: string }[];
+        })
+      : { data: [] };
+
+    return Response.json(
+      {
+        ...(pinData.data ?? {}),
+        Galerie: galerieData.data ?? [],
+      },
+      { status: 200, headers: NO_STORE },
+    );
+  } catch (error) {
+    console.error("GET audiopin error:", error);
+    return Response.json(
+      { error: "Es ist ein Serverfehler aufgetreten." },
+      { status: 500, headers: NO_STORE },
+    );
+  }
+};

@@ -1,0 +1,511 @@
+/* Redaktion — style zunifikowane z Partner Audiopin Studio (audiopin.module.css). */
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 860px;
+}
+
+.intro {
+  font-family: var(--font-fira);
+  font-size: 1.05rem;
+  font-weight: 500;
+  text-align: center;
+  color: #18222f;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Tytul strony — Anton, w karcie naglowkowej */
+.title {
+  font-family: var(--font-anton);
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: 400;
+  color: #18222f;
+  margin: 0;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Podtytul — Fira, w karcie informacyjnej */
+.subtitle {
+  font-family: var(--font-fira);
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: #18222f;
+  line-height: 1.65;
+  margin: 0;
+  padding: 1.35rem 1.75rem;
+  background-color: #faebd7;
+  border: 2px solid #18222f;
+  box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  text-align: center;
+}
+
+.subtitle p {
+  margin: 0 0 0.75rem;
+}
+
+.subtitle p:last-child {
+  margin-bottom: 0;
+}
+
+.subtitle strong {
+  font-weight: 700;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.65rem 1.75rem;
+  background-color: #ffffff;
+  border: 2px solid #18222f;
+  box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  position: relative;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 560px) {
+  .fieldRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Etykieta + ikona porad (StudioTipps) w jednym rzędzie */
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  /* Kontekst nakładania dla dymka porad, by wychodził ponad pole poniżej */
+  position: relative;
+  z-index: 5;
+  /* Pozwala żarówce przenieść się nad etykietę poniżej 670px
+     (patrz `.wrap` w StudioTipps.module.css) */
+  flex-wrap: wrap;
+}
+
+.label {
+  font-family: var(--font-fira);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #18222f;
+}
+
+.input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.96rem;
+  color: #18222f;
+  background-color: #f9fffb;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #fc6c14;
+  box-shadow: 0 0 0 3px rgba(252, 108, 20, 0.12);
+  background-color: #fff;
+}
+
+.textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.96rem;
+  color: #18222f;
+  background-color: #f9fffb;
+  resize: vertical;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+  box-sizing: border-box;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: #fc6c14;
+  box-shadow: 0 0 0 3px rgba(252, 108, 20, 0.12);
+  background-color: #fff;
+}
+
+.fieldError {
+  font-family: var(--font-fira);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #c0392b;
+}
+
+.hint {
+  font-family: var(--font-fira);
+  font-size: 0.8rem;
+  color: #5c6672;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Grupa Beschreibung + Audiodatei — wizualnie powiazane */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  border: 1.5px solid #18222f;
+  background-color: #f8faf8;
+  padding: 1.35rem;
+}
+
+.groupHint {
+  font-family: var(--font-fira);
+  font-size: 0.875rem;
+  color: #18222f;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Licznik znakow pod polem opisu */
+.charCounterRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.charCounter {
+  font-family: var(--font-fira);
+  font-size: 0.8rem;
+  color: #5c6672;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.charCounterMax {
+  color: #b22222;
+  font-weight: 700;
+}
+
+/* Info techniczne + link do wytycznych pod uploadem audio */
+.audioMetaRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Hint pod przyciskiem submit — informacja o moderacji */
+.hintCentered {
+  font-family: var(--font-fira);
+  font-size: 0.85rem;
+  color: #495057;
+  margin: 0;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.errorMessage {
+  background: #fff0f0;
+  color: #c0392b;
+  border: 1.5px solid #e6b0aa;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-fira);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Mapbox suggestions */
+.suggestions {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  border: 1.5px solid #18222f;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  z-index: 100;
+  max-height: 220px;
+  overflow-y: auto;
+  box-shadow: 0 8px 20px rgba(24, 34, 47, 0.12);
+}
+
+.suggestionBtn {
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem 1rem;
+  border: none;
+  background: transparent;
+  font-family: var(--font-fira);
+  font-size: 0.875rem;
+  color: #18222f;
+  cursor: pointer;
+  border-bottom: 1px solid #e9ecef;
+}
+
+/* Bez tego nie widać Tabem, która podpowiedź jest wybrana */
+.suggestionBtn:focus-visible {
+  outline: none;
+  background-color: #f0fff4;
+  box-shadow: inset 3px 0 0 #fc6c14;
+}
+
+.suggestionBtn:hover {
+  background-color: #f0fff4;
+}
+
+.suggestionBtn:last-child {
+  border-bottom: none;
+}
+
+/*
+ * Upload — pole pliku stylizowane bez dodatkowego JS-a.
+ *
+ * `::file-selector-button` pozwala ubrać systemowy przycisk „Wybierz plik"
+ * w estetykę strony; tekst obok niego („Nie wybrano pliku") rysuje
+ * przeglądarka i nie da się go zmienić, dlatego formularz pokazuje stan
+ * osobno — podglądem pliku albo komunikatem „Noch keine Datei hochgeladen".
+ */
+.fileInput {
+  width: 100%;
+  font-family: var(--font-fira);
+  font-size: 0.85rem;
+  color: #5c6672;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.fileInput::file-selector-button {
+  margin-right: 0.85rem;
+  padding: 0.6rem 1.15rem;
+  background-color: #18222f;
+  color: #fff;
+  border: 1.5px solid #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.fileInput::file-selector-button:hover {
+  background-color: #fc6c14;
+  border-color: #18222f;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 #18222f;
+}
+
+/* Obramowanie klawiatury na samym polu — przycisk nie przyjmuje focusu osobno */
+.fileInput:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 3px;
+}
+
+.imagePreview {
+  width: 200px;
+  height: 140px;
+  object-fit: cover;
+  border: 1.5px solid #18222f;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.audioPreview {
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 0.5rem;
+}
+
+/* Galerie — grid 3-col */
+.galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 480px) {
+  .galleryGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.galleryItem {
+  position: relative;
+}
+
+.galleryImg {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1.5px solid #18222f;
+  display: block;
+}
+
+.removeBtn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 26px;
+  height: 26px;
+  background: #18222f;
+  color: #fff;
+  /* Kanciasty, z obwódką — jak pozostałe przyciski strony, zamiast
+     okrągłego przycisku w półprzezroczystej szarości */
+  border: 1.5px solid #18222f;
+  box-shadow: 2px 2px 0 rgba(24, 34, 47, 0.25);
+  font-family: var(--font-fira);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.removeBtn:hover {
+  background: #b22222;
+  border-color: #18222f;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #18222f;
+}
+
+.removeBtn:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 2px;
+}
+
+/* Submit */
+.button {
+  padding: 0.85rem 2rem;
+  background-color: #2e7d32;
+  color: #fff;
+  /* Granatowa obwódka i twardy cień jak w pozostałych CTA strony */
+  border: 2px solid #18222f;
+  box-shadow: 3px 3px 0 #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  align-self: flex-start;
+  transition:
+    background-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.button:hover:not(:disabled) {
+  background-color: #1b5e20;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #18222f;
+}
+
+.button:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 3px;
+}
+
+/* Wciśnięty przycisk dosiada cienia — daje wrażenie kliknięcia */
+.button:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #18222f;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  /* Bez cienia — wyłączony przycisk nie ma sprawiać wrażenia klikalnego */
+  box-shadow: none;
+  transform: none;
+}
+
+/* Success */
+.successBox {
+  background: #f3fbf5;
+  color: #1b5e20;
+  border: 2px solid #2e7d32;
+  padding: 1.5rem 1.75rem;
+  font-family: var(--font-fira);
+  font-size: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: flex-start;
+  box-shadow: 0 6px 20px rgba(46, 125, 50, 0.08);
+}
+
+.successText {
+  margin: 0;
+  color: #18222f;
+  line-height: 1.6;
+}
+
+.newPinBtn {
+  padding: 0.75rem 1.5rem;
+  background-color: #18222f;
+  color: #fff;
+  border: 2px solid #18222f;
+  box-shadow: 3px 3px 0 #2e7d32;
+  font-family: var(--font-fira);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.newPinBtn:hover {
+  background-color: #fc6c14;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #18222f;
+}
+
+.newPinBtn:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 3px;
+}
+
+.newPinBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #18222f;
+}

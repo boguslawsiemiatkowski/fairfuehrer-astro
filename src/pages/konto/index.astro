@@ -1,0 +1,20 @@
+---
+// src/pages/konto/index.astro
+// Przekierowanie do właściwego panelu konta (partner vs. reisender).
+import { requireKontoUser } from "@/lib/konto-guard";
+
+const guard = await requireKontoUser(Astro.request, Astro.cookies);
+if ("redirect" in guard) {
+  return Astro.redirect(guard.redirect);
+}
+
+const isPartner = guard.user.profile?.role === "partner";
+const confirmed = Astro.url.searchParams.get("confirmed");
+const suffix = confirmed === "1" ? "?confirmed=1" : "";
+
+return Astro.redirect(
+  isPartner
+    ? `/konto/partner/profil${suffix}`
+    : `/konto/reisender/profil${suffix}`,
+);
+---

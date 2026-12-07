@@ -1,0 +1,25 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig({
+  test: {
+    environment: "node",
+    include: ["src/**/__tests__/**/*.test.ts"],
+  },
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+      "cloudflare:workers": path.resolve(
+        __dirname,
+        "./src/lib/__tests__/cloudflare-workers.stub.ts",
+      ),
+      "astro:env/client": path.resolve(
+        __dirname,
+        "./src/lib/__tests__/astro-env-client.stub.ts",
+      ),
+    },
+  },
+});

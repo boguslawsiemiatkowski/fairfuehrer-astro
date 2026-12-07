@@ -1,0 +1,14 @@
+---
+// src/pages/passwort-vergessen.astro
+import AuthLayout from "@/layouts/AuthLayout.astro";
+import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
+
+const callbackError = Astro.url.searchParams.get("error");
+---
+
+<AuthLayout
+  title="Passwort vergessen"
+  description="Setzen Sie Ihr Fairführer-Passwort zurück oder fordern Sie einen Magic Link an."
+>
+  <ForgotPasswordForm client:load callbackError={callbackError} />
+</AuthLayout>

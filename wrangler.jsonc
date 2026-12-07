@@ -1,0 +1,134 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "fairfuhrer-new",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-12-07",
+  "compatibility_flags": ["global_fetch_strictly_public", "nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  // Supabase działa we Frankfurcie (eu-central-1), Directus VPS w Łodzi (PL).
+  "placement": {
+    "region": "aws:eu-central-1"
+  },
+  "cache": {
+    "enabled": true
+  },
+  "ratelimits": [
+    {
+      "name": "AUTH_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 20, "period": 60 }
+    },
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 60, "period": 60 }
+    },
+    {
+      "name": "UPLOAD_RATE_LIMITER",
+      "namespace_id": "1003",
+      "simple": { "limit": 15, "period": 60 }
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "vars": {
+    "SITE_URL": "https://www.fairfuehrer.guide",
+    "PAYPAL_MODE": "sandbox"
+  },
+  "env": {
+    "staging": {
+      "name": "fairfuhrer-staging",
+      "placement": {
+        "region": "aws:eu-central-1"
+      },
+      "cache": {
+        "enabled": true
+      },
+      "ratelimits": [
+        {
+          "name": "AUTH_RATE_LIMITER",
+          "namespace_id": "1001",
+          "simple": { "limit": 20, "period": 60 }
+        },
+        {
+          "name": "API_RATE_LIMITER",
+          "namespace_id": "1002",
+          "simple": { "limit": 60, "period": 60 }
+        },
+        {
+          "name": "UPLOAD_RATE_LIMITER",
+          "namespace_id": "1003",
+          "simple": { "limit": 15, "period": 60 }
+        }
+      ],
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        }
+      },
+      "vars": {
+        "SITE_URL": "https://staging.fairfuehrer.guide",
+        "PAYPAL_MODE": "sandbox"
+      }
+    },
+    "production": {
+      "name": "fairfuhrer-production",
+      "placement": {
+        "region": "aws:eu-central-1"
+      },
+      "cache": {
+        "enabled": true
+      },
+      "ratelimits": [
+        {
+          "name": "AUTH_RATE_LIMITER",
+          "namespace_id": "1001",
+          "simple": { "limit": 20, "period": 60 }
+        },
+        {
+          "name": "API_RATE_LIMITER",
+          "namespace_id": "1002",
+          "simple": { "limit": 60, "period": 60 }
+        },
+        {
+          "name": "UPLOAD_RATE_LIMITER",
+          "namespace_id": "1003",
+          "simple": { "limit": 15, "period": 60 }
+        }
+      ],
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.1
+        }
+      },
+      "vars": {
+        "SITE_URL": "https://www.fairfuehrer.guide",
+        "PAYPAL_MODE": "production"
+      }
+    }
+  }
+}

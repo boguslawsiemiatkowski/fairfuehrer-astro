@@ -1,0 +1,262 @@
+---
+// src/pages/konto/reisender/profil.astro
+import KontoLayout from "@/layouts/KontoLayout.astro";
+import { requireKontoUser } from "@/lib/konto-guard";
+
+const guard = await requireKontoUser(Astro.request, Astro.cookies, "consumer");
+if ("redirect" in guard) {
+  return Astro.redirect(guard.redirect);
+}
+
+const { user } = guard;
+const profile = user.profile;
+---
+
+<KontoLayout user={user} title="Profil">
+  <div class="wrapper">
+    <div class="headerCard">
+      <div class="headerCardLeft">
+        <span class="headerCardKicker">Reisenden-Konto</span>
+        <h2 class="headerCardTitle">Profil-Übersicht</h2>
+      </div>
+      <a href="/konto/reisender/einstellungen" class="headerCardAction">
+        Einstellungen →
+      </a>
+    </div>
+
+    <div class="fields">
+      <div class="sectionLabel">Kontodaten</div>
+      <div class="field">
+        <span class="label">Benutzername</span>
+        <span class="value">{profile?.username || "—"}</span>
+      </div>
+      <div class="field">
+        <span class="label">E-Mail-Adresse</span>
+        <span class="value">{user.email || "—"}</span>
+      </div>
+    </div>
+
+    <section class="infoSection">
+      <p class="sectionLabel">Konto und mobile App</p>
+      <p class="infoText">
+        Dein Konto ist vor allem dann nützlich, wenn du in unserer mobilen App
+        ein Abo abschließt: Es synchronisiert deine Inhalte über alle deine
+        Geräte hinweg und schaltet die Audiopins der Kategorie „Sehenswertes“
+        frei.
+      </p>
+    </section>
+
+    <div class="signOutSection">
+      <span class="signOutHint">
+        Du bist aktuell als <strong>Reisende*r</strong> angemeldet.
+      </span>
+      <a href="/api/auth/logout?next=/" class="signOutButton">Abmelden</a>
+    </div>
+  </div>
+</KontoLayout>
+
+<style>
+  .wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 860px;
+  }
+
+  .headerCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.35rem 1.75rem;
+    background-color: antiquewhite;
+    border: 2px solid #18222f;
+    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  }
+
+  .headerCardLeft {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .headerCardKicker {
+    font-family: var(--font-fira);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #2e7d32;
+  }
+
+  .headerCardTitle {
+    font-family: var(--font-anton);
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-weight: 400;
+    color: #18222f;
+    margin: 0;
+    line-height: 1.15;
+  }
+
+  .headerCardAction {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.15rem;
+    background-color: #ffffff;
+    color: #18222f;
+    border: 1.5px solid #18222f;
+    font-family: var(--font-fira);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      border-color 0.15s;
+  }
+
+  .headerCardAction:hover {
+    background-color: #18222f;
+    color: #ffffff;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background-color: #ffffff;
+    border: 2px solid #18222f;
+    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  }
+
+  @media (max-width: 640px) {
+    .fields {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sectionLabel {
+    grid-column: 1 / -1;
+    font-family: var(--font-fira);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #18222f;
+    background-color: #f8faf8;
+    padding: 0.9rem 1.5rem;
+    border-bottom: 2px solid #18222f;
+    margin: 0;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.1rem 1.5rem;
+    border-bottom: 1px solid #e9ecef;
+    border-right: 1px solid #e9ecef;
+  }
+
+  @media (max-width: 640px) {
+    .field {
+      border-right: none;
+    }
+  }
+
+  .label {
+    font-family: var(--font-fira);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #5c6672;
+  }
+
+  .value {
+    font-family: var(--font-fira);
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #18222f;
+    word-break: break-word;
+  }
+
+  .infoSection {
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    border: 2px solid #18222f;
+    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  }
+
+  .infoText {
+    font-family: var(--font-fira);
+    font-size: 0.95rem;
+    color: #18222f;
+    line-height: 1.65;
+    margin: 1.25rem 1.5rem;
+    padding: 0.5rem 0 0.5rem 1rem;
+    border-left: 3px solid #fc6c14;
+  }
+
+  .signOutSection {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background-color: ghostwhite;
+    border: 2px solid #18222f;
+    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  }
+
+  .signOutHint {
+    font-family: var(--font-fira);
+    font-size: 1rem;
+    color: #18222f;
+    margin: 0;
+  }
+
+  .signOutHint strong {
+    font-size: 110%;
+  }
+
+  .signOutButton {
+    display: inline-block;
+    text-decoration: none;
+    padding: 0.65rem 1.5rem;
+    background: #ffffff;
+    color: #b22222;
+    border: 2px solid #b22222;
+    box-shadow: 3px 3px 0 #b22222;
+    font-family: var(--font-fira);
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      transform 0.15s,
+      box-shadow 0.15s;
+  }
+
+  .signOutButton:hover {
+    background: #b22222;
+    color: #fff;
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 #18222f;
+  }
+
+  .signOutButton:focus-visible {
+    outline: 2px solid #fc6c14;
+    outline-offset: 3px;
+  }
+
+  .signOutButton:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 #18222f;
+  }
+</style>

@@ -1,0 +1,406 @@
+---
+// src/pages/konto/reisender/premium.astro
+import KontoLayout from "@/layouts/KontoLayout.astro";
+import { requireKontoUser } from "@/lib/konto-guard";
+import {
+  getPremiumPageContent,
+  getPremiumComparisonFeatures,
+} from "@/lib/directus";
+
+const guard = await requireKontoUser(Astro.request, Astro.cookies, "consumer");
+if ("redirect" in guard) {
+  return Astro.redirect(guard.redirect);
+}
+
+const { user } = guard;
+
+const APP_STORE_URL = "https://apple.co/46r4XcG";
+const GOOGLE_PLAY_URL =
+  "https://play.google.com/store/apps/details?id=com.fairfuehrer.app";
+
+function renderMarkdown(text: string): string {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>");
+}
+
+const [content, features] = await Promise.all([
+  getPremiumPageContent(),
+  getPremiumComparisonFeatures(),
+]);
+
+const premiumUntil = user.profile?.premium_until
+  ? new Date(user.profile.premium_until)
+  : null;
+const isPro = premiumUntil ? premiumUntil > new Date() : false;
+const steps = content?.app_box_steps ?? [];
+---
+
+<KontoLayout user={user} title="Fairführer+">
+  <div class="wrapper">
+    <h3 class="intro">{content?.title ?? "Fairführer+"}</h3>
+
+    {
+      isPro && premiumUntil ? (
+        <div class="proActiveBox">
+          <p class="proActiveIcon">★</p>
+          <p class="proActiveTitle">
+            {content?.pro_active_title ?? "Fairführer+ aktiv"}
+          </p>
+          <p class="proActiveDate">
+            {content?.pro_active_date_label ?? "Gültig bis:"}{" "}
+            <strong>
+              {premiumUntil.toLocaleDateString("de-DE", {
+                day: "2-digit",
+                month: "long",
+                year: "numeric",
+              })}
+            </strong>
+          </p>
+          {content?.pro_active_hint && (
+            <p
+              class="proActiveHint"
+              set:html={renderMarkdown(content.pro_active_hint)}
+            />
+          )}
+        </div>
+      ) : (
+        <div class="leadBlock">
+          {content?.lead_text && (
+            <p class="lead" set:html={renderMarkdown(content.lead_text)} />
+          )}
+          <div class="storeBadges">
+            <a
+              href={APP_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="storeBadge"
+              aria-label="Fairführer im App Store öffnen"
+            >
+              <img
+                src="/app-store-badge.svg"
+                alt="App Store"
+                class="storeBadgeImg"
+                loading="lazy"
+              />
+            </a>
+            <a
+              href={GOOGLE_PLAY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="storeBadge"
+              aria-label="Fairführer bei Google Play öffnen"
+            >
+              <img
+                src="/android-store-badge.svg"
+                alt="Google Play"
+                class="storeBadgeImg"
+                loading="lazy"
+              />
+            </a>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      features.length > 0 && (
+        <div class="comparisonBlock">
+          <h4 class="sectionTitle">
+            {content?.comparison_title ?? "Kostenlos vs. Premium"}
+          </h4>
+          <table class="table">
+            <thead>
+              <tr>
+                <th class="thFeature">
+                  {content?.comparison_th_feature ?? "Funktion"}
+                </th>
+                <th class="thFree">
+                  {content?.comparison_th_free ?? "Kostenlos"}
+                </th>
+                <th class="thPro">
+                  {content?.comparison_th_pro ?? "Fairführer+"}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {features.map((feature) => (
+                <tr>
+                  <td>{feature.feature}</td>
+                  <td class={feature.free ? "check" : "cross"}>
+                    {feature.free ? "✓" : "—"}
+                  </td>
+                  <td class={feature.pro ? "check" : "cross"}>
+                    {feature.pro ? "✓" : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+
+    {
+      !isPro && content && (
+        <div class="appBox">
+          <h4 class="sectionTitle">
+            {content.app_box_title ?? "So kaufst du Fairführer+"}
+          </h4>
+          {content.app_box_text && (
+            <p
+              class="appText"
+              set:html={renderMarkdown(content.app_box_text)}
+            />
+          )}
+          {steps.length > 0 && (
+            <ol class="steps">
+              {steps.map((item) => (
+                <li>{item.step}</li>
+              ))}
+            </ol>
+          )}
+          {content.app_box_note && (
+            <p class="note" set:html={renderMarkdown(content.app_box_note)} />
+          )}
+        </div>
+      )
+    }
+  </div>
+</KontoLayout>
+
+<style>
+  .wrapper {
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .intro {
+    font-family: var(--font-anton);
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    text-transform: uppercase;
+    font-weight: 400;
+    color: #fc6c14;
+    line-height: 1.25;
+    margin: 0;
+    padding: 1.35rem 1.75rem;
+    background-color: #faebd7;
+    border: 2px solid #18222f;
+    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+    text-align: center;
+  }
+
+  .lead {
+    font-family: var(--font-fira);
+    font-size: 1rem;
+    color: #18222f;
+    line-height: 1.7;
+    margin: 0;
+    text-align: center;
+  }
+
+  .comparisonBlock {
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    border: 2px solid #18222f;
+    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  }
+
+  .sectionTitle {
+    font-family: var(--font-fira);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #18222f;
+    margin: 0;
+    padding: 0.9rem 1.5rem;
+    background-color: #f8faf8;
+    border-bottom: 2px solid #18222f;
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-fira);
+    font-size: 0.92rem;
+  }
+
+  .table td,
+  .table th {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid #e9ecef;
+    line-height: 1.45;
+  }
+
+  .table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .thFeature {
+    text-align: left;
+    font-weight: 700;
+    color: #18222f;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+  }
+
+  .thFree {
+    text-align: center;
+    font-weight: 700;
+    color: #5c6672;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    width: 100px;
+  }
+
+  .thPro {
+    text-align: center;
+    font-weight: 700;
+    color: #fc6c14;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    width: 100px;
+  }
+
+  .check {
+    text-align: center;
+    color: #2e7d32;
+    font-weight: 700;
+  }
+
+  .cross {
+    text-align: center;
+    color: #adb5bd;
+  }
+
+  .appBox {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.5rem 1.75rem;
+    border: 2px solid #18222f;
+    background-color: #ffffff;
+    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  }
+
+  .appBox .sectionTitle {
+    margin: -1.5rem -1.75rem 0.4rem;
+    padding: 0.9rem 1.75rem;
+  }
+
+  .appText {
+    font-family: var(--font-fira);
+    font-size: 0.92rem;
+    color: #495057;
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .steps {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .steps li {
+    font-family: var(--font-fira);
+    font-size: 0.92rem;
+    color: #18222f;
+    line-height: 1.55;
+  }
+
+  .note {
+    font-family: var(--font-fira);
+    font-size: 0.82rem;
+    color: #5c6672;
+    line-height: 1.6;
+    margin: 0;
+    font-style: italic;
+  }
+
+  .proActiveBox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.65rem 1.75rem;
+    border: 2px solid #2e7d32;
+    background-color: #f3fbf5;
+    box-shadow: 0 6px 20px rgba(46, 125, 50, 0.08);
+    text-align: center;
+  }
+
+  .proActiveIcon {
+    font-size: 2rem;
+    color: #2e7d32;
+    margin: 0;
+  }
+
+  .proActiveTitle {
+    font-family: var(--font-anton);
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: #18222f;
+    margin: 0;
+  }
+
+  .proActiveDate {
+    font-family: var(--font-fira);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1b5e20;
+    margin: 0;
+  }
+
+  .proActiveHint {
+    font-family: var(--font-fira);
+    font-size: 0.85rem;
+    color: #495057;
+    line-height: 1.6;
+    margin: 0.4rem 0 0;
+  }
+
+  .leadBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.5rem 1.75rem;
+    background-color: #ffffff;
+    border: 2px solid #18222f;
+    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  }
+
+  .storeBadges {
+    display: flex;
+    gap: 0.85rem;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .storeBadge {
+    display: inline-flex;
+    align-items: center;
+    transition: opacity 0.15s ease;
+  }
+
+  .storeBadge:hover {
+    opacity: 0.75;
+  }
+
+  .storeBadgeImg {
+    height: 42px;
+    width: auto;
+    display: block;
+  }
+</style>

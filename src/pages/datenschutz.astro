@@ -1,0 +1,20 @@
+---
+import LegalPage from "@/components/LegalPage.astro";
+import { getDatenschutzNew } from "@/lib/directus";
+
+Astro.cache.set({
+  maxAge: 86400,
+  swr: 86400,
+  tags: ["datenschutz"],
+});
+
+const content = await getDatenschutzNew();
+---
+
+<LegalPage
+  pageTitle="Datenschutzerklärung"
+  metaTitle="Datenschutz"
+  metaDescription="Datenschutzerklärung – Informationen zum Datenschutz bei FairFührer"
+  canonical="https://www.fairfuehrer.guide/datenschutz"
+  content={content}
+/>

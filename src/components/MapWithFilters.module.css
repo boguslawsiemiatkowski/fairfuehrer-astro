@@ -1,0 +1,376 @@
+/* src/components/MapWithFilters.module.css */
+
+.container {
+  position: relative;
+  width: 100%;
+  height: calc(var(--vh, 1vh) * 100 - 90px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.containerEmbedded {
+  height: 100% !important;
+}
+
+.mapArea {
+  flex-grow: 1;
+  position: relative;
+}
+
+.mapSkeleton {
+  position: relative;
+  width: 100%;
+  height: calc(var(--vh, 1vh) * 100 - 90px);
+  background:
+    radial-gradient(
+      circle at 35% 40%,
+      rgba(252, 108, 20, 0.06),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 70% 65%,
+      rgba(46, 125, 50, 0.06),
+      transparent 50%
+    ),
+    #eef2ef;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mapSkeletonEmbedded {
+  height: 100% !important;
+}
+
+.mapSkeletonGrid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(24, 34, 47, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 34, 47, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  animation: skeletonPulse 2.2s ease-in-out infinite;
+}
+
+.mapSkeletonBadge {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.35rem;
+  background-color: #ffffff;
+  border: 2px solid #18222f;
+  box-shadow: 0 6px 20px rgba(24, 34, 47, 0.08);
+}
+
+.mapSkeletonSpinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid #e9ecef;
+  border-top-color: #fc6c14;
+  border-radius: 50%;
+  animation: skeletonSpin 0.8s linear infinite;
+}
+
+.mapSkeletonText {
+  font-family: var(--font-fira);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #18222f;
+}
+
+@keyframes skeletonSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes skeletonPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.filtersContainer {
+  position: absolute;
+  bottom: 2rem;
+  left: 0.5rem;
+  width: 326px;
+  background-color: ghostwhite;
+  border: 2px solid #18222f;
+  box-shadow: 0 10px 28px rgba(24, 34, 47, 0.14);
+  z-index: 10;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.filtersContainerCollapsed {
+  box-shadow: 0 6px 18px rgba(24, 34, 47, 0.12);
+}
+
+.legendHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-style: solid;
+  border-width: 2px;
+  border-bottom-left-radius: 15px 255px;
+  border-bottom-right-radius: 225px 15px;
+  border-top-left-radius: 255px 15px;
+  border-top-right-radius: 15px 225px;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  background-color: #fc6c14;
+  border-color: #18222f;
+}
+
+.filtersContainerCollapsed .legendHeader {
+  border-bottom-color: transparent;
+}
+
+.legendTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.legendTitle {
+  font-size: 1.15rem;
+  font-weight: 400;
+  font-family: var(--font-anton);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #18222f;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.placesCounter {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background-color: #faebd7;
+  border: 1px solid rgb(24, 34, 47);
+  font-family: var(--font-fira);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #2e7d32;
+  white-space: nowrap;
+}
+
+.collapseButton {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border-color: #18222f;
+  border-style: solid;
+  border-width: 2px;
+  border-bottom-left-radius: 15px 255px;
+  border-bottom-right-radius: 225px 15px;
+  border-top-left-radius: 255px 15px;
+  border-top-right-radius: 15px 225px;
+  color: #18222f;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.collapseButton:hover {
+  background-color: #18222f;
+  color: #ffffff;
+}
+
+.collapseButton:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 2px;
+}
+
+.chevronExpanded {
+  transform: rotate(0deg);
+  transition: transform 0.22s ease;
+}
+
+.chevronCollapsed {
+  transform: rotate(180deg);
+  transition: transform 0.22s ease;
+}
+
+.legendBody {
+  padding: 0.65rem 0.8rem 0.8rem;
+}
+
+.legendBodyCollapsed {
+  display: none;
+}
+
+.legendToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.legendSubtitle {
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-family: var(--font-fira);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  margin: 0;
+}
+
+.resetButton {
+  background: none;
+  border: none;
+  padding: 0.15rem 0.35rem;
+  font-family: var(--font-fira);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #fc6c14;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.resetButton:hover {
+  color: #d95608;
+  text-decoration: underline;
+}
+
+.resetButton:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 2px;
+}
+
+.geolocateHintBox {
+  position: absolute;
+  bottom: 2rem;
+  right: 0.5rem;
+  max-width: 280px;
+  z-index: 10;
+}
+
+.geolocateHintBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  background-color: ghostwhite;
+  color: #18222f;
+  border: 2px solid #18222f;
+  box-shadow: 0 8px 22px rgba(24, 34, 47, 0.14);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-fira);
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.geolocateHintBtn:hover {
+  background-color: #fff7ed;
+  box-shadow: 3px 3px 0 #18222f;
+  transform: translate(-1px, -1px);
+}
+
+.geolocateHintBtn:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 2px;
+}
+
+.geolocateHintIconWrap {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #fc6c14;
+  color: #ffffff;
+  border: 1.5px solid #18222f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.geolocateHintText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.geolocateHintText strong {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #18222f;
+  line-height: 1.2;
+}
+
+.geolocateHintText span {
+  font-size: 0.69rem;
+  color: #475569;
+  line-height: 1.25;
+}
+
+.errorMessage {
+  padding: 2rem;
+  text-align: center;
+  background-color: #fee;
+  border: 1px solid #fcc;
+  border-radius: 8px;
+  margin: 2rem;
+  color: #c33;
+}
+
+@media screen and (max-width: 668px) {
+  .container,
+  .mapSkeleton {
+    height: calc(var(--vh, 1vh) * 100 - 90px);
+  }
+
+  .filtersContainer {
+    left: 0;
+    right: 0;
+    bottom: max(2rem, env(safe-area-inset-bottom));
+    width: 100%;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  .legendHeader,
+  .legendToolbar,
+  .geolocateHintBox {
+    display: none;
+  }
+
+  .legendBody,
+  .legendBodyCollapsed {
+    display: block;
+    padding: 0;
+  }
+}

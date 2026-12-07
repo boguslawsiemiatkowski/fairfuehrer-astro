@@ -1,0 +1,121 @@
+---
+// src/components/ErrorScreen.astro
+export interface Props {
+  title: string;
+  message: string;
+  hint?: string;
+}
+
+const { title, message, hint } = Astro.props;
+---
+
+<div class="error-container">
+  <h1 class="error-title">{title}</h1>
+  <p class="error-message">{message}</p>
+  {hint && <p class="error-hint">{hint}</p>}
+  <div class="error-actions">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .error-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 6rem 1rem;
+    text-align: center;
+    font-family: var(--font-fira), sans-serif;
+    line-height: 1.6;
+    color: #333;
+  }
+
+  .error-title {
+    font-family: var(--font-anton), sans-serif;
+    font-size: 2.25rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: #1a1a1a;
+    margin: 0 0 1rem 0;
+    text-transform: uppercase;
+  }
+
+  .error-message {
+    font-size: 1.125rem;
+    color: #495057;
+    margin: 0 0 0.75rem 0;
+  }
+
+  .error-hint {
+    font-size: 0.9375rem;
+    color: #6c757d;
+    margin: 0;
+  }
+
+  .error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2.5rem;
+  }
+
+  .error-actions :global(a),
+  .error-actions :global(button) {
+    display: inline-block;
+    padding: 0.75rem 1.75rem;
+    font-family: var(--font-fira), sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    border: 2px solid #fc6c14;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .error-actions :global(.btn-primary) {
+    background-color: #fc6c14;
+    color: #ffffff;
+  }
+
+  .error-actions :global(.btn-primary:hover) {
+    background-color: #e05c0a;
+    border-color: #e05c0a;
+  }
+
+  .error-actions :global(.btn-secondary) {
+    background-color: transparent;
+    color: #1a1a1a;
+  }
+
+  .error-actions :global(.btn-secondary:hover) {
+    background-color: #fc6c14;
+    color: #ffffff;
+  }
+
+  @media (max-width: 768px) {
+    .error-container {
+      padding: 4rem 1rem;
+    }
+
+    .error-title {
+      font-size: 1.75rem;
+    }
+
+    .error-message {
+      font-size: 1rem;
+    }
+
+    .error-actions {
+      flex-direction: column;
+    }
+
+    .error-actions :global(a),
+    .error-actions :global(button) {
+      width: 100%;
+    }
+  }
+</style>

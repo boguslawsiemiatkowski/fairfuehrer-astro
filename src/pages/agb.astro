@@ -1,0 +1,20 @@
+---
+import LegalPage from "@/components/LegalPage.astro";
+import { getAgbContent } from "@/lib/directus";
+
+Astro.cache.set({
+  maxAge: 86400,
+  swr: 86400,
+  tags: ["agb"],
+});
+
+const content = await getAgbContent();
+---
+
+<LegalPage
+  pageTitle="Allgemeine Geschäftsbedingungen"
+  metaTitle="Allgemeine Geschäftsbedingungen"
+  metaDescription="AGB der Plattform FairFührer"
+  canonical="https://www.fairfuehrer.guide/agb"
+  content={content}
+/>

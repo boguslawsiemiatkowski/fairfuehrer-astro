@@ -1,0 +1,14 @@
+---
+// src/pages/register/partner.astro
+import AuthLayout from "@/layouts/AuthLayout.astro";
+import RegisterPartnerForm from "@/components/auth/RegisterPartnerForm";
+
+const rawRedirect = Astro.url.searchParams.get("redirect");
+---
+
+<AuthLayout
+  title="Als Partner*in registrieren"
+  description="Erstellen Sie ein Fairführer-Partnerkonto für Ihr nachhaltiges Unternehmen."
+>
+  <RegisterPartnerForm client:load rawRedirect={rawRedirect} />
+</AuthLayout>

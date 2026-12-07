@@ -1,0 +1,17 @@
+---
+// src/pages/konto/partner/audiopin.astro
+import KontoLayout from "@/layouts/KontoLayout.astro";
+import AudioPinStudio from "@/components/account/AudioPinStudio";
+import { requireKontoUser } from "@/lib/konto-guard";
+
+const guard = await requireKontoUser(Astro.request, Astro.cookies, "partner");
+if ("redirect" in guard) {
+  return Astro.redirect(guard.redirect);
+}
+
+const { user } = guard;
+---
+
+<KontoLayout user={user} title="Studio">
+  <AudioPinStudio client:load initialUser={user} />
+</KontoLayout>

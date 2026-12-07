@@ -1,0 +1,159 @@
+---
+// src/pages/konto/partner/premium.astro
+import KontoLayout from "@/layouts/KontoLayout.astro";
+import PartnerSubscriptionForm from "@/components/account/PartnerSubscriptionForm";
+import { requireKontoUser } from "@/lib/konto-guard";
+import { getTaxBucket } from "@/lib/countries";
+import { isPremiumActiveForDates, resolvePremiumUntil } from "@/types/auth";
+
+const guard = await requireKontoUser(Astro.request, Astro.cookies, "partner");
+if ("redirect" in guard) {
+  return Astro.redirect(guard.redirect);
+}
+
+const { user } = guard;
+const companySize = user.profile?.company_size ?? null;
+const partner = user.partnerProfile;
+
+const premiumUntil = resolvePremiumUntil(
+  user.profile?.premium_until,
+  partner?.premium_until,
+);
+const isPremiumActive = isPremiumActiveForDates(
+  user.profile?.premium_until,
+  partner?.premium_until,
+);
+
+const taxBucket =
+  partner?.tax_bucket ??
+  getTaxBucket(partner?.country, !partner?.no_eu_vat && !!partner?.vat_eu);
+
+const taxIdValue =
+  partner?.tax_id_value ?? partner?.vat_eu ?? partner?.tax_id ?? null;
+
+const initialSuccessParam = Astro.url.searchParams.get("success") === "true";
+const initialSubscriptionId = Astro.url.searchParams.get("subscription_id");
+const initialCancelledParam =
+  Astro.url.searchParams.get("cancelled") === "true";
+---
+
+<KontoLayout user={user} title="Partner PIN">
+  <div class="wrapper">
+    <h3 class="intro">Partner PIN</h3>
+
+    <div class="featureList">
+      <h4 class="featureTitle">Das bekommst du mit dem Partner Pin:</h4>
+      <ul class="features">
+        <li>Sofortige Veröffentlichung ohne Wartezeit</li>
+        <li>Jederzeit bearbeitbar</li>
+        <li>Telefonnummer mit Anruf-Button</li>
+        <li>Link zu Ihrer Website</li>
+        <li>Bildergalerie mit bis zu 6 Fotos</li>
+        <li>Hochladen eines eigenen Audiobeitrags</li>
+        <li>Weitere Zertifizierungen &amp; Labels</li>
+      </ul>
+    </div>
+
+    <PartnerSubscriptionForm
+      client:load
+      initialCompanySize={companySize}
+      taxBucket={taxBucket}
+      taxIdValue={taxIdValue}
+      isPremiumActive={isPremiumActive}
+      premiumUntil={premiumUntil}
+      initialSuccessParam={initialSuccessParam}
+      initialSubscriptionId={initialSubscriptionId}
+      initialCancelledParam={initialCancelledParam}
+    />
+
+    {
+      !isPremiumActive && (
+        <p class="legalNote">
+          Mit dem Abschluss der Partnerschaft stimmen Sie unseren{" "}
+          <a href="/agb" class="legalLink">
+            Allgemeinen Geschäftsbedingungen
+          </a>{" "}
+          zu. Die Zahlung gilt für 12 Monate — es gibt keine automatische
+          Verlängerung und keine Kündigung ist erforderlich.
+        </p>
+      )
+    }
+  </div>
+</KontoLayout>
+
+<style>
+  .wrapper {
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .intro {
+    font-family: var(--font-anton);
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    text-transform: uppercase;
+    font-weight: 400;
+    color: #fc6c14;
+    line-height: 1.25;
+    margin: 0;
+    padding: 1.35rem 1.75rem;
+    background-color: #faebd7;
+    border: 2px solid #18222f;
+    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+    text-align: center;
+  }
+
+  .featureList {
+    background-color: #ffffff;
+    border: 2px solid #18222f;
+    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  }
+
+  .featureTitle {
+    font-family: var(--font-fira);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #18222f;
+    margin: 0;
+    padding: 0.9rem 1.5rem;
+    background-color: #f8faf8;
+    border-bottom: 2px solid #18222f;
+  }
+
+  .features {
+    list-style: none;
+    padding: 1.25rem 1.5rem;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-family: var(--font-fira);
+    font-size: 0.95rem;
+    color: #18222f;
+  }
+
+  .features li::before {
+    content: "✓ ";
+    color: #2e7d32;
+    font-weight: 700;
+  }
+
+  .legalNote {
+    font-family: var(--font-fira);
+    font-size: 0.82rem;
+    color: #5c6672;
+    line-height: 1.6;
+    margin: 0;
+    text-align: center;
+  }
+
+  .legalLink {
+    color: #fc6c14;
+    text-decoration: underline;
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,168 @@
+/* src/components/PinCard.module.css
+   Genaue Entsprechung von components/PinCard.tsx der App:
+   Bild als Hintergrund über die ganze Karte, Gradient oben und unten, darunter
+   die Kategorie-Symbole und mittig Name und Ort in Weiß.
+*/
+
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 2px solid #000000;
+  background-color: #ddd;
+  text-decoration: none;
+  color: inherit;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+}
+
+.image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.12);
+  transition: transform 0.35s ease;
+}
+
+@media (hover: hover) {
+  .card:hover .image img,
+  .card:focus-visible .image img {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image img {
+    transition: none;
+    transform: none;
+  }
+
+  .card:hover .image img {
+    transform: none;
+  }
+}
+
+.gradientTop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent);
+  pointer-events: none;
+}
+
+.gradientBottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  background: linear-gradient(to top, rgba(252, 108, 20, 0.6), transparent);
+  pointer-events: none;
+}
+
+.gradientBottom::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(
+    to top,
+    rgba(252, 108, 20, 0.85),
+    rgba(252, 108, 20, 0.15) 55%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+@media (hover: hover) {
+  .card:hover .gradientBottom::after,
+  .card:focus-visible .gradientBottom::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradientBottom::after {
+    transition: none;
+  }
+}
+
+.bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 6px 20px;
+  transform-origin: center bottom;
+  transition: transform 0.35s ease;
+}
+
+@media (hover: hover) {
+  .card:hover .bottom,
+  .card:focus-visible .bottom {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom {
+    transition: none;
+  }
+
+  .card:hover .bottom {
+    transform: none;
+  }
+}
+
+.chipWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-fira);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.location {
+  margin: 2px 0 4px;
+  font-family: var(--font-fira);
+  font-size: 20px;
+  font-weight: 400;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 480px) {
+  .name {
+    font-size: 24px;
+  }
+
+  .location {
+    font-size: 17px;
+  }
+}

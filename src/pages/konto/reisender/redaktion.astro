@@ -1,0 +1,19 @@
+---
+// src/pages/konto/reisender/redaktion.astro
+import KontoLayout from "@/layouts/KontoLayout.astro";
+import RedaktionForm from "@/components/account/RedaktionForm";
+import { requireKontoUser } from "@/lib/konto-guard";
+import { getRedaktionPageContent } from "@/lib/directus";
+
+const guard = await requireKontoUser(Astro.request, Astro.cookies, "consumer");
+if ("redirect" in guard) {
+  return Astro.redirect(guard.redirect);
+}
+
+const { user } = guard;
+const content = await getRedaktionPageContent();
+---
+
+<KontoLayout user={user} title="PIN erstellen">
+  <RedaktionForm client:load initialUser={user} content={content} />
+</KontoLayout>

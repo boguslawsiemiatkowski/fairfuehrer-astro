@@ -1,0 +1,1193 @@
+---
+// src/pages/liste/[stadt]/[slug].astro
+// Eigene, von Suchmaschinen indexierbare Seite je Audiopin.
+// Gerendert auf dem Server mit Cloudflare CDN Cache + Cache-Tag "orte".
+
+import {
+  Bike,
+  Car,
+  ExternalLink,
+  Footprints,
+  Map as MapIcon,
+  MapPinHouse,
+  MoveRight,
+  Navigation,
+  Phone,
+} from "lucide-react";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import BackToListeLink from "@/components/BackToListeLink";
+import ColumnAudioPlayer from "@/components/ColumnAudioPlayer";
+import CategoryIcon, { categoryColorFor } from "@/components/CategoryIcon";
+import PlaceGallery from "@/components/PlaceGallery";
+import SharePlaceButton from "@/components/SharePlaceButton";
+import {
+  audioUrlFor,
+  cityToSegment,
+  distanceInMeters,
+  fetchPlaceDescription,
+  fetchPlacesForMap,
+  findPlaceBySlug,
+  formatDistance,
+  galleryUrls,
+  htmlToPlainText,
+  mainImageUrl,
+  pickDiscovery,
+  sanitizeExternalUrl,
+  truncateAtWord,
+} from "@/lib/orte";
+import {
+  buildImageSrcSet,
+  directusImageUrl,
+  optimizeImageUrl,
+} from "@/lib/media";
+import type { Place } from "@/types";
+
+const SITE_URL = "https://www.fairfuehrer.guide";
+const stadt = Astro.params.stadt ?? "";
+const slug = Astro.params.slug ?? "";
+
+let allPlaces: Place[] = [];
+try {
+  allPlaces = await fetchPlacesForMap();
+} catch (error) {
+  console.error(
+    JSON.stringify({
+      message: "Error loading places for /liste/[stadt]/[slug]",
+      stadt,
+      slug,
+      error: error instanceof Error ? error.message : String(error),
+    }),
+  );
+}
+
+const place = findPlaceBySlug(allPlaces, stadt, slug);
+
+if (!place) {
+  Astro.response.status = 404;
+  return Astro.rewrite("/404");
+}
+
+// Nur bei gefundenen Orten cachen, damit 404s nie für 24h gecacht werden.
+Astro.cache.set({
+  maxAge: 86400,
+  swr: 86400,
+  tags: ["orte"],
+});
+
+let safeDescription: string | undefined;
+try {
+  safeDescription = (await fetchPlaceDescription(place.id)) ?? undefined;
+} catch (error) {
+  console.error(
+    JSON.stringify({
+      message: "Error loading place description",
+      placeId: place.id,
+      error: error instanceof Error ? error.message : String(error),
+    }),
+  );
+}
+
+const canonical = `${SITE_URL}/liste/${stadt}/${slug}`;
+const plain = htmlToPlainText(safeDescription);
+const citySuffix = place.Stadt ? ` in ${place.Stadt}` : "";
+const pageTitle = `${place.Name}${citySuffix}`;
+const metaDescription = plain
+  ? truncateAtWord(plain, 155)
+  : `${place.Name}${citySuffix} — entdecken Sie nachhaltige Orte am Bodensee und im Allgäu mit dem Fairführer.`;
+
+const audio = audioUrlFor(place);
+const heroUrl = mainImageUrl(place);
+const galerie = galleryUrls(place);
+const zertifizierungen = place.Zertifizierungen ?? [];
+const firstCategory = place.Kategorie[0];
+const sidebarColor = categoryColorFor(firstCategory);
+const safeLinkUrl = sanitizeExternalUrl(place.Link_URL);
+
+// schema.org TouristAttraction + AudioObject
+const structuredData: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "TouristAttraction",
+  name: place.Name,
+  url: canonical,
+  ...(plain ? { description: truncateAtWord(plain, 500) } : {}),
+  ...(heroUrl ? { image: heroUrl } : {}),
+  address: {
+    "@type": "PostalAddress",
+    ...(place.Adresse ? { streetAddress: place.Adresse } : {}),
+    ...(place.Stadt ? { addressLocality: place.Stadt } : {}),
+    ...(place.Land ? { addressCountry: place.Land } : {}),
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: place.location.coordinates[1],
+    longitude: place.location.coordinates[0],
+  },
+  ...(place.Telefon ? { telephone: place.Telefon } : {}),
+  ...(safeLinkUrl ? { sameAs: safeLinkUrl } : {}),
+  ...(place.Kategorie.length
+    ? { touristType: place.Kategorie.map((k) => k.name) }
+    : {}),
+};
+
+if (audio) {
+  structuredData.subjectOf = {
+    "@type": "AudioObject",
+    name: `Audioguide: ${place.Name}`,
+    contentUrl: audio,
+    inLanguage: "de",
+    ...(heroUrl ? { thumbnailUrl: heroUrl } : {}),
+  };
+}
+
+const structuredDataJson = JSON.stringify(structuredData).replace(
+  /</g,
+  "\\u003c",
+);
+
+const discovery = pickDiscovery(place, allPlaces);
+const discoveryHref =
+  discovery && cityToSegment(discovery.place.Stadt)
+    ? `/liste/${cityToSegment(discovery.place.Stadt)}/${discovery.place.slug}`
+    : null;
+
+const sameCityPlaces = allPlaces
+  .filter(
+    (p) =>
+      p.id !== place.id &&
+      Boolean(p.slug) &&
+      cityToSegment(p.Stadt) === stadt,
+  )
+  .map((p) => ({
+    place: p,
+    meters: distanceInMeters(
+      place.location.coordinates,
+      p.location.coordinates,
+    ),
+  }))
+  .sort((a, b) => a.meters - b.meters);
+
+const relatedPlaces = [...sameCityPlaces.slice(0, 3)];
+if (relatedPlaces.length < 3) {
+  const usedIds = new Set([
+    place.id,
+    ...(discovery ? [discovery.place.id] : []),
+    ...relatedPlaces.map((r) => r.place.id),
+  ]);
+  const nearbyFallback = allPlaces
+    .filter(
+      (p) =>
+        !usedIds.has(p.id) &&
+        Boolean(p.slug) &&
+        Boolean(cityToSegment(p.Stadt)),
+    )
+    .map((p) => ({
+      place: p,
+      meters: distanceInMeters(
+        place.location.coordinates,
+        p.location.coordinates,
+      ),
+    }))
+    .sort((a, b) => a.meters - b.meters)
+    .slice(0, 3 - relatedPlaces.length);
+
+  relatedPlaces.push(...nearbyFallback);
+}
+
+const totalInCityCount = sameCityPlaces.length + 1;
+
+const pinIdentifier = encodeURIComponent(place.slug || String(place.id));
+const mapPinHref = `/karte?pin=${pinIdentifier}`;
+const mapRouteWalkingHref = `/karte?pin=${pinIdentifier}&route=walking`;
+const mapRouteCyclingHref = `/karte?pin=${pinIdentifier}&route=cycling`;
+const mapRouteDrivingHref = `/karte?pin=${pinIdentifier}&route=driving`;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={metaDescription}
+  canonical={canonical}
+  ogType="article"
+  ogImage={heroUrl ?? undefined}
+>
+  <script
+    slot="head"
+    type="application/ld+json"
+    is:inline
+    set:html={structuredDataJson}
+  />
+
+  <article class="layout">
+    <aside class="sidebar" style={`background-color: ${sidebarColor};`}>
+      <BackToListeLink
+        client:load
+        className="ort-back-top"
+        labelClassName="ort-back-top-label"
+      />
+
+      <div class="sidebar-inner">
+        {
+          firstCategory && (
+            <p class="category">
+              <CategoryIcon
+                categoryId={firstCategory.id}
+                color="rgba(255,255,255,0.22)"
+                strokeColor="#fff"
+                size={34}
+              />
+              {firstCategory.name}
+            </p>
+          )
+        }
+
+        <h1 class="title">{place.Name}</h1>
+
+        <p class="address">
+          {place.Adresse}
+          {
+            place.Stadt && (
+              <>
+                <br />
+                {place.Stadt}
+                {place.Land ? `, ${place.Land}` : ""}
+              </>
+            )
+          }
+        </p>
+
+        {
+          place.Telefon && (
+            <p class="contact-line">
+              <a
+                href={`tel:${place.Telefon.replace(/\s+/g, "")}`}
+                class="contact-link"
+              >
+                <Phone size={15} aria-hidden="true" />
+                <span>{place.Telefon}</span>
+              </a>
+            </p>
+          )
+        }
+
+        {
+          safeLinkUrl && (
+            <p class="contact-line">
+              <a
+                href={safeLinkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-link"
+              >
+                <ExternalLink size={15} aria-hidden="true" />
+                <span>{place.Link_Text || "Website besuchen"}</span>
+              </a>
+            </p>
+          )
+        }
+
+        {
+          audio && (
+            <div class="player-wrap">
+              <ColumnAudioPlayer client:load src={audio} title={place.Name} />
+            </div>
+          )
+        }
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="main-inner">
+        {
+          discoveryHref && discovery && (
+            <a href={discoveryHref} class="discovery">
+              <span class="discovery-label">Entdeckung in der Nähe</span>
+              <span class="discovery-meta">
+                {formatDistance(discovery.meters)}
+                <MoveRight size={18} aria-hidden="true" />
+              </span>
+            </a>
+          )
+        }
+
+        {
+          heroUrl && (
+            <figure class="hero-figure">
+              <img
+                src={optimizeImageUrl(heroUrl, 900, 80)}
+                srcset={buildImageSrcSet(heroUrl, [480, 900, 1400], 80)}
+                sizes="(max-width: 900px) 100vw, 60vw"
+                alt={place.Name}
+                width="900"
+                height="600"
+                fetchpriority="high"
+                decoding="async"
+                class="hero-image"
+              />
+            </figure>
+          )
+        }
+
+        {
+          safeDescription ? (
+            <div class="description" set:html={safeDescription} />
+          ) : (
+            <p class="no-text">
+              Für diesen Ort liegt noch keine Beschreibung vor.
+            </p>
+          )
+        }
+
+        {
+          zertifizierungen.length > 0 && (
+            <div class="zert-row" aria-label="Zertifizierungen">
+              {zertifizierungen.map((zert) => {
+                const badgeUrl = zert.imageUuid
+                  ? directusImageUrl(zert.imageUuid, { width: 320 })
+                  : undefined;
+
+                return badgeUrl ? (
+                  <span class="zert-item">
+                    <img
+                      src={badgeUrl}
+                      alt={zert.name}
+                      width="300"
+                      height="150"
+                      loading="lazy"
+                      decoding="async"
+                      class="zert-badge"
+                    />
+                    <span class="zert-tooltip">{zert.name}</span>
+                  </span>
+                ) : (
+                  <span class="zert-text">{zert.name}</span>
+                );
+              })}
+            </div>
+          )
+        }
+
+        {
+          galerie.length > 0 && (
+            <section class="gallery-section" aria-labelledby="galerie">
+              <h2 id="galerie" class="gallery-title">
+                Bildergalerie
+              </h2>
+              <PlaceGallery client:visible images={galerie} name={place.Name} />
+            </section>
+          )
+        }
+
+        <section class="map-section" aria-labelledby="lage">
+          <h2 id="lage" class="gallery-title">Lage &amp; Routenplaner</h2>
+
+          <div class="location-card">
+            <div class="location-card-header">
+              <span
+                class="location-icon-badge"
+                style={`background-color: ${sidebarColor};`}
+                aria-hidden="true"
+              >
+                <MapPinHouse size={22} />
+              </span>
+              <div class="location-address-block">
+                <h3 class="location-place-name">{place.Name}</h3>
+                <p class="location-address-text">
+                  {[
+                    place.Adresse,
+                    [place.Stadt, place.Land].filter(Boolean).join(", "),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+              <SharePlaceButton
+                client:idle
+                title={place.Name}
+                city={place.Stadt}
+              />
+            </div>
+
+            <p class="location-card-hint">
+              Öffnen Sie diesen Ort direkt im Informationspanel auf unserer
+              interaktiven FairFührer-Karte, um benachbarte Pins in der Umgebung
+              zu entdecken oder Ihre Route direkt auf der Karte zu berechnen:
+            </p>
+
+            <div class="location-primary-action">
+              <a href={mapPinHref} class="open-on-map-button">
+                <span class="open-on-map-button-label">
+                  <MapIcon size={18} aria-hidden="true" />
+                  <span>Pin auf der FairFührer-Karte öffnen</span>
+                </span>
+                <MoveRight size={18} aria-hidden="true" />
+              </a>
+            </div>
+
+            <div class="route-quick-block">
+              <span class="route-quick-title">
+                <Navigation size={14} aria-hidden="true" />
+                <span>Direkt Route auf der Karte planen:</span>
+              </span>
+
+              <div class="route-quick-buttons">
+                <a href={mapRouteWalkingHref} class="route-quick-btn">
+                  <Footprints size={16} aria-hidden="true" />
+                  <span>Zu Fuß</span>
+                </a>
+
+                <a href={mapRouteCyclingHref} class="route-quick-btn">
+                  <Bike size={16} aria-hidden="true" />
+                  <span>Fahrrad</span>
+                </a>
+
+                <a href={mapRouteDrivingHref} class="route-quick-btn">
+                  <Car size={16} aria-hidden="true" />
+                  <span>Auto</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {
+          relatedPlaces.length > 0 && (
+            <section class="related-section" aria-labelledby="weitere-orte">
+              <h2 id="weitere-orte" class="gallery-title">
+                {sameCityPlaces.length > 0 && place.Stadt
+                  ? `Weitere Orte in ${place.Stadt}`
+                  : "Weitere Orte in der Umgebung"}
+              </h2>
+
+              <div class="related-grid">
+                {relatedPlaces.map(({ place: relPlace, meters }) => {
+                  const relStadtSegment = cityToSegment(relPlace.Stadt);
+                  const relHref = `/liste/${relStadtSegment}/${relPlace.slug}`;
+                  const relCat = relPlace.Kategorie[0];
+                  const relColor = categoryColorFor(relCat);
+
+                  return (
+                    <a href={relHref} class="related-card">
+                      <span class="related-card-icon">
+                        <CategoryIcon
+                          categoryId={relCat?.id ?? null}
+                          color={relColor}
+                          strokeColor="#fff"
+                          size={36}
+                        />
+                      </span>
+                      <div class="related-card-body">
+                        <span class="related-card-name">{relPlace.Name}</span>
+                        <span class="related-card-meta">
+                          {[
+                            relCat?.name,
+                            relPlace.Stadt,
+                            formatDistance(meters),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </div>
+                      <span class="related-card-arrow" aria-hidden="true">
+                        <MoveRight size={16} />
+                      </span>
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          )
+        }
+
+        <div class="footer-nav">
+          {
+            sameCityPlaces.length > 0 && place.Stadt && (
+              <a
+                href={`/liste?stadt=${encodeURIComponent(stadt)}`}
+                class="city-catalog-link"
+              >
+                <span>
+                  Alle {totalInCityCount} Orte in {place.Stadt} entdecken
+                </span>
+                <MoveRight size={17} aria-hidden="true" />
+              </a>
+            )
+          }
+
+          <a href="/liste" class="all-places-link">
+            Alle Orte im Katalog durchsuchen →
+          </a>
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .layout {
+    display: grid;
+    position: relative;
+    grid-template-columns: clamp(300px, 34vw, 460px) 1fr;
+    height: calc(var(--vh, 1vh) * 100 - 90px);
+    font-family: var(--font-fira);
+    background-color: #fff;
+    color: #18222f;
+  }
+
+  /* ─── Linke Spalte ───────────────────────────────────────────────────────── */
+
+  .sidebar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 2rem 1.75rem;
+    color: #fff;
+    border-right: 2px solid #000000;
+  }
+
+  .sidebar-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+  }
+
+  .category {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-fira);
+    font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .address {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    opacity: 0.95;
+  }
+
+  .contact-line {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .contact-line a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .contact-line a:hover,
+  .contact-line a:focus-visible {
+    text-decoration-thickness: 2px;
+  }
+
+  .player-wrap {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  /* ─── Zurück zur Übersicht (React Island) ───────────────────────────────── */
+
+  .layout :global(.ort-back-top) {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #fff;
+    text-decoration: none;
+    opacity: 0.85;
+    transition: opacity 220ms ease;
+  }
+
+  .layout :global(.ort-back-top:hover),
+  .layout :global(.ort-back-top:focus-visible) {
+    opacity: 1;
+  }
+
+  .layout :global(.ort-back-top:focus-visible) {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .layout :global(.ort-back-top-label) {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    font-family: var(--font-fira), sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition:
+      max-width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease;
+  }
+
+  .layout :global(.ort-back-top:hover .ort-back-top-label),
+  .layout :global(.ort-back-top:focus-visible .ort-back-top-label) {
+    max-width: 14rem;
+    opacity: 1;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .layout :global(.ort-back-top-label) {
+      max-width: 14rem;
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .layout :global(.ort-back-top-label) {
+      transition-duration: 1ms;
+    }
+  }
+
+  /* ─── Rechte Spalte ──────────────────────────────────────────────────────── */
+
+  .main {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: #f8f8ff;
+  }
+
+  .main-inner {
+    position: relative;
+    padding: 3rem clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  /* ─── Entdeckung in der Nähe ────────────────────────────────────────────── */
+
+  .discovery {
+    position: absolute;
+    top: 1.25rem;
+    right: clamp(1.5rem, 4vw, 3.5rem);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.15rem;
+    padding: 0.6rem 0.95rem;
+    border: 2px solid #18222f;
+    border-bottom-left-radius: 15px 255px;
+    border-bottom-right-radius: 225px 15px;
+    border-top-left-radius: 255px 15px;
+    border-top-right-radius: 15px 225px;
+    background-color: #fff;
+    color: #18222f;
+    text-decoration: none;
+    box-shadow:
+      rgba(0, 0, 0, 0.4) 0px 2px 4px,
+      rgba(0, 0, 0, 0.3) 0px 7px 13px -3px;
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms ease;
+  }
+
+  .discovery:hover,
+  .discovery:focus-visible {
+    transform: translateY(-2px);
+    box-shadow:
+      rgba(0, 0, 0, 0.4) 0px 4px 8px,
+      rgba(0, 0, 0, 0.3) 0px 10px 18px -3px;
+  }
+
+  .discovery:focus-visible {
+    outline: 2px solid #fc6c14;
+    outline-offset: 3px;
+  }
+
+  .discovery-label {
+    font-family: var(--font-fira), sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .discovery-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    color: #3e6b4f;
+  }
+
+  @media (max-width: 900px) {
+    .discovery {
+      position: static;
+      width: fit-content;
+      margin: 0 0 1.25rem auto;
+    }
+  }
+
+  /* ─── Hauptbild ──────────────────────────────────────────────────────────── */
+
+  .hero-figure {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 2.25rem;
+  }
+
+  .hero-image {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 42vh;
+    object-fit: cover;
+    background-color: #f2efea;
+    border-style: solid;
+    border-width: 2px;
+    border-bottom-left-radius: 15px 255px;
+    border-bottom-right-radius: 225px 15px;
+    border-top-left-radius: 255px 15px;
+    border-top-right-radius: 15px 225px;
+    box-shadow:
+      rgba(0, 0, 0, 0.4) 0px 2px 4px,
+      rgba(0, 0, 0, 0.3) 0px 7px 13px -3px,
+      rgba(0, 0, 0, 0.2) 0px -3px 0px inset;
+  }
+
+  .description {
+    font-size: 1.12rem;
+    line-height: 1.75;
+    text-align: justify;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+
+  .description :global(p) {
+    margin: 0 0 1.15rem;
+  }
+
+  .description :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .description :global(a) {
+    color: #fc6c14;
+  }
+
+  .description :global(ul),
+  .description :global(ol) {
+    margin: 0 0 1.15rem;
+    padding-left: 1.5rem;
+  }
+
+  .description :global(li) {
+    margin-bottom: 0.4rem;
+  }
+
+  .no-text {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #5a6472;
+  }
+
+  /* ─── Zertifikate ────────────────────────────────────────────────────────── */
+
+  .zert-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 2.5rem;
+  }
+
+  .zert-item {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .zert-tooltip {
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px;
+    background-color: #18222f;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+
+  .zert-item:hover .zert-tooltip,
+  .zert-item:focus-within .zert-tooltip {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zert-tooltip {
+      transition-duration: 1ms;
+    }
+  }
+
+  .zert-badge {
+    width: auto;
+    height: auto;
+    max-height: 100px;
+    max-width: 160px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 2px 12px rgba(24, 34, 47, 0.22);
+    object-fit: contain;
+  }
+
+  .zert-text {
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    background-color: #fff;
+    box-shadow: 0 2px 12px rgba(24, 34, 47, 0.22);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #18222f;
+    text-align: center;
+  }
+
+  /* ─── Galerie, Karte & Weitere Orte ──────────────────────────────────────── */
+
+  .gallery-section,
+  .map-section,
+  .related-section {
+    margin-top: 3rem;
+  }
+
+  .gallery-title {
+    margin: 0 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 3px solid #fc6c14;
+    font-family: var(--font-anton);
+    font-size: 1.35rem;
+    color: #3e6b4f;
+  }
+
+  .location-card {
+    background-color: #ffffff;
+    border: 2px solid #18222f;
+    box-shadow: 4px 4px 0 #18222f;
+    padding: 1.35rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+  }
+
+  .location-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+
+  .location-icon-badge {
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 2px solid #18222f;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .location-address-block {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  .location-place-name {
+    margin: 0;
+    font-family: var(--font-anton);
+    font-size: 1.25rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: #18222f;
+    line-height: 1.2;
+  }
+
+  .location-address-text {
+    margin: 0.2rem 0 0;
+    font-size: 0.94rem;
+    color: #475569;
+    line-height: 1.4;
+  }
+
+  .location-card-hint {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: #334155;
+  }
+
+  .location-primary-action {
+    display: flex;
+  }
+
+  .open-on-map-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.8rem 1.15rem;
+    background-color: #fc6c14;
+    color: #ffffff;
+    border: 2px solid #18222f;
+    box-shadow: 3px 3px 0 #18222f;
+    font-family: var(--font-fira);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition:
+      background-color 0.15s ease,
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .open-on-map-button:hover {
+    background-color: #e55c06;
+    color: #ffffff;
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 #18222f;
+  }
+
+  .open-on-map-button-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .route-quick-block {
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .route-quick-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #334155;
+  }
+
+  .route-quick-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.55rem;
+  }
+
+  .route-quick-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.58rem 0.65rem;
+    background-color: #f8fafc;
+    color: #18222f;
+    border: 1.5px solid #18222f;
+    font-family: var(--font-fira);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .route-quick-btn:hover {
+    background-color: #18222f;
+    color: #ffffff;
+    box-shadow: 2px 2px 0 #fc6c14;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.85rem;
+  }
+
+  .related-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    background-color: #fff7ed;
+    color: #18222f;
+    border: 2px solid #18222f;
+    box-shadow: 3px 3px 0 #18222f;
+    text-decoration: none;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .related-card:hover {
+    background-color: #dd9090a4;
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 #18222f;
+  }
+
+  .related-card-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+  }
+
+  .related-card-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+  }
+
+  .related-card-name {
+    font-weight: 700;
+    font-size: 0.94rem;
+    color: #18222f;
+    line-height: 1.25;
+  }
+
+  .related-card-meta {
+    font-size: 0.77rem;
+    color: #475569;
+    line-height: 1.3;
+  }
+
+  .related-card-arrow {
+    flex-shrink: 0;
+    display: inline-flex;
+    color: #fc6c14;
+    transition: transform 0.15s ease;
+  }
+
+  .related-card:hover .related-card-arrow {
+    transform: translateX(3px);
+  }
+
+  .footer-nav {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 3px solid #fc6c14;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .city-catalog-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    background-color: #18222f;
+    color: #ffffff;
+    border: 2px solid #18222f;
+    font-family: var(--font-fira);
+    font-size: 0.86rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .city-catalog-link:hover {
+    background-color: #fc6c14;
+    color: #ffffff;
+  }
+
+  .all-places-link {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fc6c14;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .all-places-link:hover {
+    color: #d95608;
+  }
+
+  @media (max-width: 560px) {
+    .location-card {
+      padding: 1.1rem;
+    }
+
+    .route-quick-buttons {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .layout {
+      display: block;
+      height: auto;
+    }
+
+    .sidebar {
+      overflow: visible;
+      padding: 2.5rem 1.5rem;
+      border-right: none;
+      border-bottom: #000000 2px solid;
+    }
+
+    .main {
+      overflow: visible;
+    }
+
+    .main-inner {
+      max-width: none;
+      padding: 2rem 1.25rem 3rem;
+    }
+  }
+</style>

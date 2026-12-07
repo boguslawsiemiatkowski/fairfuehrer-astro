@@ -1,0 +1,179 @@
+---
+// src/components/LegalPage.astro
+// Wspólny widok dla stron prawnych (AGB, Datenschutz, Impressum) — 0 KB JS, scoped <style>.
+import { marked } from "marked";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import type { LegalPageContent } from "@/lib/directus";
+
+export interface Props {
+  pageTitle: string;
+  metaTitle: string;
+  metaDescription: string;
+  canonical: string;
+  content: LegalPageContent | null;
+}
+
+const { pageTitle, metaTitle, metaDescription, canonical, content } =
+  Astro.props;
+
+const html = content?.content ? await marked(content.content) : null;
+const dateUpdated = content?.date_updated
+  ? new Date(content.date_updated).toLocaleDateString("de-DE", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    })
+  : null;
+---
+
+<BaseLayout
+  title={metaTitle}
+  description={metaDescription}
+  canonical={canonical}
+>
+  <div class="legal-container">
+    <h1 class="legal-title">{pageTitle}</h1>
+    {
+      html ? (
+        <>
+          {dateUpdated && <p class="legal-updated">Stand: {dateUpdated}</p>}
+          <div class="legal-content" set:html={html} />
+        </>
+      ) : (
+        <p class="legal-fallback">
+          Der Seiteninhalt ist derzeit nicht verfügbar.
+        </p>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    font-family: var(--font-fira), sans-serif;
+    line-height: 1.6;
+    color: #333;
+  }
+
+  .legal-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-align: center;
+    color: #1a1a1a;
+  }
+
+  .legal-updated {
+    text-align: center;
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-bottom: 2rem;
+  }
+
+  .legal-fallback {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: #495057;
+  }
+
+  .legal-content {
+    color: #495057;
+  }
+
+  .legal-content :global(h1) {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    color: #1a1a1a;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 0.5rem;
+  }
+
+  .legal-content :global(h1:first-child) {
+    margin-top: 0;
+  }
+
+  .legal-content :global(h2) {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    color: #1a1a1a;
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 0.25rem;
+  }
+
+  .legal-content :global(h3) {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: #343a40;
+  }
+
+  .legal-content :global(p) {
+    margin-bottom: 1rem;
+    line-height: 1.7;
+  }
+
+  .legal-content :global(ul),
+  .legal-content :global(ol) {
+    margin-bottom: 1rem;
+    padding-left: 1.5rem;
+  }
+
+  .legal-content :global(li) {
+    margin-bottom: 0.4rem;
+    line-height: 1.6;
+  }
+
+  .legal-content :global(strong) {
+    font-weight: 600;
+    color: #343a40;
+  }
+
+  .legal-content :global(em) {
+    font-style: italic;
+  }
+
+  .legal-content :global(a) {
+    color: #18222f;
+    text-decoration: underline;
+  }
+
+  .legal-content :global(a:hover) {
+    color: #000;
+  }
+
+  .legal-content :global(hr) {
+    border: none;
+    border-top: 1px solid #e9ecef;
+    margin: 2rem 0;
+  }
+
+  .legal-content :global(code) {
+    font-family: monospace;
+    background: #f8f9fa;
+    padding: 0.1em 0.4em;
+    border-radius: 3px;
+    font-size: 0.9em;
+  }
+
+  @media (max-width: 768px) {
+    .legal-title {
+      font-size: 1.6rem;
+    }
+
+    .legal-content :global(h1) {
+      font-size: 1.4rem;
+    }
+
+    .legal-content :global(h2) {
+      font-size: 1.2rem;
+    }
+  }
+</style>

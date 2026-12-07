@@ -1,0 +1,16 @@
+---
+// src/pages/konto/reisender/index.astro
+import { requireKontoUser } from "@/lib/konto-guard";
+
+const guard = await requireKontoUser(Astro.request, Astro.cookies, "consumer");
+if ("redirect" in guard) {
+  return Astro.redirect(guard.redirect);
+}
+
+const confirmed = Astro.url.searchParams.get("confirmed");
+return Astro.redirect(
+  confirmed === "1"
+    ? "/konto/reisender/profil?confirmed=1"
+    : "/konto/reisender/profil",
+);
+---

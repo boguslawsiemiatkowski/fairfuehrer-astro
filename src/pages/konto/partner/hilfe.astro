@@ -1,0 +1,207 @@
+---
+// src/pages/konto/partner/hilfe.astro
+import { marked } from "marked";
+import KontoLayout from "@/layouts/KontoLayout.astro";
+import AccountContactForm from "@/components/account/AccountContactForm";
+import { requireKontoUser } from "@/lib/konto-guard";
+import {
+  getHilfeWebItems,
+  getAccountContactFormContent,
+} from "@/lib/directus";
+
+const guard = await requireKontoUser(Astro.request, Astro.cookies, "partner");
+if ("redirect" in guard) {
+  return Astro.redirect(guard.redirect);
+}
+
+const { user } = guard;
+
+const [items, contactFormContent] = await Promise.all([
+  getHilfeWebItems(),
+  getAccountContactFormContent(),
+]);
+
+const renderedItems = await Promise.all(
+  items.map(async (item) => ({
+    ...item,
+    html: await marked(item.antwort ?? ""),
+  })),
+);
+---
+
+<KontoLayout user={user} title="Hilfe & FAQ">
+  <div class="wrapper">
+    <div class="introRow">
+      <h3 class="intro">Hilfe & FAQ</h3>
+    </div>
+
+    <a href="#hilfe-kontakt" class="contactLink">Kontakt ↓</a>
+
+    <ul class="list">
+      {
+        renderedItems.map((item) => (
+          <li class="item">
+            <h4 class="frage">{item.frage}</h4>
+            <div class="antwort" set:html={item.html} />
+          </li>
+        ))
+      }
+    </ul>
+
+    <div id="hilfe-kontakt">
+      <AccountContactForm
+        client:visible
+        initialUser={user}
+        noBorderTop
+        content={contactFormContent}
+      />
+    </div>
+  </div>
+</KontoLayout>
+
+<style>
+  .wrapper {
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .introRow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.35rem 1.75rem;
+    background-color: #faebd7;
+    border: 2px solid #18222f;
+    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  }
+
+  .intro {
+    font-family: var(--font-anton);
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-weight: 400;
+    color: #18222f;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  .contactLink {
+    align-self: flex-start;
+    display: inline-block;
+    text-decoration: none;
+    background: #ffffff;
+    border: 1.5px solid #18222f;
+    padding: 0.55rem 1rem;
+    cursor: pointer;
+    font-family: var(--font-fira);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #18222f;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    line-height: 1;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+
+  .contactLink:hover {
+    background-color: #18222f;
+    color: #ffffff;
+  }
+
+  .list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.35rem 1.65rem;
+    background-color: #ffffff;
+    border: 2px solid #18222f;
+    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  }
+
+  .frage {
+    font-family: var(--font-fira);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #18222f;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .antwort {
+    font-family: var(--font-fira);
+    font-size: 0.94rem;
+    color: #18222f;
+    line-height: 1.65;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .antwort :global(> *:first-child) {
+    margin-top: 0;
+  }
+
+  .antwort :global(> *:last-child) {
+    margin-bottom: 0;
+  }
+
+  .antwort :global(p) {
+    margin: 0;
+  }
+
+  .antwort :global(strong) {
+    font-weight: 700;
+  }
+
+  .antwort :global(em) {
+    font-style: italic;
+  }
+
+  .antwort :global(ul),
+  .antwort :global(ol) {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .antwort :global(li) {
+    line-height: 1.5;
+  }
+
+  .antwort :global(a) {
+    color: #fc6c14;
+    text-decoration: underline;
+    font-weight: 600;
+  }
+
+  .antwort :global(a:hover) {
+    color: #e05a08;
+  }
+
+  .antwort :global(blockquote) {
+    margin: 0;
+    padding: 0.5rem 0 0.5rem 0.85rem;
+    border-left: 3px solid #fc6c14;
+    color: #555;
+    font-size: 0.9rem;
+  }
+</style>

@@ -1,0 +1,132 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: #fdf6e3;
+  background: transparent;
+  border: 1.5px solid rgba(253, 246, 227, 0.5);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.trigger:hover {
+  background: rgba(253, 246, 227, 0.15);
+  border-color: #fdf6e3;
+  transform: scale(1.08);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 2px;
+}
+
+.trigger[aria-expanded="true"] {
+  background: #fc6c14;
+  border-color: #fc6c14;
+  color: #fff;
+}
+
+.popover {
+  position: fixed;
+  z-index: 1150;
+  width: min(340px, calc(100vw - 2.5rem));
+  background: #fdf6e3;
+  border: 1.5px solid #18222f;
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(24, 34, 47, 0.25);
+  text-align: left;
+  cursor: default;
+}
+
+.popoverHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.6rem 0.55rem 0.6rem 0.85rem;
+  background: #f5ebd0;
+  border-bottom: 1.5px solid #18222f;
+  border-radius: 8px 8px 0 0;
+}
+
+.popoverTitle {
+  font-family: var(--font-fira);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #18222f;
+}
+
+.popoverCloseBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: #18222f;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.popoverCloseBtn:hover {
+  color: #fff;
+  background: #c0392b;
+}
+
+.popoverCloseBtn:focus-visible {
+  outline: 2px solid #18222f;
+  outline-offset: 1px;
+}
+
+.popoverLead {
+  margin: 0;
+  padding: 0.8rem 0.95rem 0.6rem;
+  font-family: var(--font-fira);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #18222f;
+  line-height: 1.5;
+}
+
+.popoverList {
+  margin: 0;
+  padding: 0 0.95rem 0.9rem 1.9rem;
+  font-family: var(--font-fira);
+  font-size: 0.82rem;
+  color: #2d3748;
+  line-height: 1.5;
+}
+
+.popoverList li {
+  margin-bottom: 0.45rem;
+}
+
+.popoverList li:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 540px) {
+  .popoverList {
+    padding-left: 1.5rem;
+  }
+}

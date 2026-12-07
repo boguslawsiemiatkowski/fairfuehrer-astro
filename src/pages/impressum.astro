@@ -1,0 +1,20 @@
+---
+import LegalPage from "@/components/LegalPage.astro";
+import { getImpressumNew } from "@/lib/directus";
+
+Astro.cache.set({
+  maxAge: 86400,
+  swr: 86400,
+  tags: ["impressum"],
+});
+
+const content = await getImpressumNew();
+---
+
+<LegalPage
+  pageTitle="Impressum"
+  metaTitle="Impressum"
+  metaDescription="Impressum – Rechtliche Informationen zu FairFührer"
+  canonical="https://www.fairfuehrer.guide/impressum"
+  content={content}
+/>

@@ -1,0 +1,53 @@
+/* components/MuxVideoEmbed.module.css */
+.videoContainer {
+  position: relative;
+  width: 100%;
+  background: #000;
+  overflow: hidden;
+  box-shadow: rgba(0, 0, 0, 0.4) 0px 2px 4px,
+    rgba(0, 0, 0, 0.3) 0px 7px 13px -3px, rgba(0, 0, 0, 0.2) 0px -3px 0px inset;
+  aspect-ratio: 16/9;
+}
+
+.videoContainer video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* fill = pełna wysokość kontenera, przycięcie (cover), bez 16:9, cienia i radiusa */
+.videoContainerFill {
+  aspect-ratio: auto;
+  height: 100%;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.videoError {
+  padding: 2rem;
+  background: #fee2e2;
+  border: 2px solid #fecaca;
+  border-radius: 12px;
+  text-align: center;
+  color: #dc2626;
+  aspect-ratio: 16/9;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.videoError p {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+  .videoContainer {
+    border-radius: 8px;
+  }
+
+  .videoContainerFill {
+    border-radius: 0;
+  }
+}

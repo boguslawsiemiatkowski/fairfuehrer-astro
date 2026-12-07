@@ -1,0 +1,15 @@
+---
+// src/pages/konto/profil.astro
+import { requireKontoUser } from "@/lib/konto-guard";
+
+const guard = await requireKontoUser(Astro.request, Astro.cookies);
+if ("redirect" in guard) {
+  return Astro.redirect(guard.redirect);
+}
+
+return Astro.redirect(
+  guard.user.profile?.role === "partner"
+    ? "/konto/partner/profil"
+    : "/konto/reisender/profil",
+);
+---

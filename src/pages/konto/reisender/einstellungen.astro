@@ -1,0 +1,17 @@
+---
+// src/pages/konto/reisender/einstellungen.astro
+import KontoLayout from "@/layouts/KontoLayout.astro";
+import ReisenderEinstellungenForm from "@/components/account/ReisenderEinstellungenForm";
+import { requireKontoUser } from "@/lib/konto-guard";
+
+const guard = await requireKontoUser(Astro.request, Astro.cookies, "consumer");
+if ("redirect" in guard) {
+  return Astro.redirect(guard.redirect);
+}
+
+const { user } = guard;
+---
+
+<KontoLayout user={user} title="Einstellungen">
+  <ReisenderEinstellungenForm client:load initialUser={user} />
+</KontoLayout>

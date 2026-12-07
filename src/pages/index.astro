@@ -1,11 +1,1540 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+// src/pages/index.astro
+import { marked } from "marked";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import HeroAudiopinStage from "@/components/HeroAudiopinStage.astro";
+import CategoryCards from "@/components/CategoryCards.astro";
+import ConditionalMuxVideo from "@/components/ConditionalMuxVideo";
+import LucideIcon from "@/components/LucideIcon";
+import { categoryColorFor } from "@/components/CategoryIcon";
+import { getHomePageContent } from "@/lib/directus";
+import { getCategoryIconPaths, DEFAULT_ICON_PATHS } from "@/lib/categoryIcons";
+import {
+  audioUrlFor,
+  fetchCategories,
+  fetchPlacesCountByCategory,
+  fetchPublishedPlacesCount,
+} from "@/lib/orte";
+import { directusImageUrl } from "@/lib/media";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+Astro.cache.set({
+  maxAge: 3600,
+  swr: 86400,
+  tags: ["home-page", "kategorien", "orte"],
+});
+
+const APP_STORE_URL =
+  "https://apps.apple.com/de/app/fairf%C3%BChrer/id6778095803";
+const GOOGLE_PLAY_URL =
+  "https://play.google.com/store/apps/details?id=com.fairfuehrer.app";
+
+function withLineBreak(name: string): string {
+  return name.replace(/\s*&\s*/, " &\n");
+}
+
+const [content, categories, placesCount, categoryCounts] = await Promise.all([
+  getHomePageContent(),
+  fetchCategories().catch(() => []),
+  fetchPublishedPlacesCount(),
+  fetchPlacesCountByCategory(),
+]);
+
+const heroPin = content?.hero_audiopin ?? null;
+const heroAudioSrc = heroPin ? audioUrlFor(heroPin) : undefined;
+
+const [firstWord = "", ...otherWords] = (content?.slogan_01 ?? "")
+  .trim()
+  .split(/\s+/);
+const restWords = otherWords.join(" ");
+
+const missionHtml = content?.mission_text
+  ? await marked(content.mission_text)
+  : "";
+const partnerHtml = content?.partner_content
+  ? (await marked(content.partner_content)).replace(
+      /<a /g,
+      '<a target="_blank" rel="noopener noreferrer" ',
+    )
+  : "";
+const zweiWegeFeaturesHtml = content?.zwei_wege_features
+  ? await marked(content.zwei_wege_features)
+  : "";
+
+const partnerVorteile = Array.isArray(content?.partner_cta_vorteile)
+  ? content.partner_cta_vorteile.filter((v) => v?.text)
+  : [];
+
+const c = (val?: string) =>
+  val ? (val.startsWith("#") ? val : `#${val}`) : undefined;
+
+const isExternal = (url?: string) => Boolean(url && /^https?:\/\//i.test(url));
+
+const cssVarEntries: [string, string | undefined][] = [
+  ["--hp-link", c(content?.link_color)],
+  ["--hero-bg", c(content?.hero_background_color)],
+  ["--fs-hero-title", content?.hero_title_font_size],
+  ["--color-hero-title", c(content?.hero_title_color)],
+  ["--fs-hero-title-mobile", content?.hero_title_mobile_font_size],
+  ["--color-hero-title-mobile", c(content?.hero_title_mobile_color)],
+  ["--fs-hero-subtitle", content?.hero_subtitle_font_size],
+  ["--color-hero-subtitle", c(content?.hero_subtitle_color)],
+  ["--fs-hero-btn", content?.hero_button_font_size],
+  ["--color-hero-btn", c(content?.hero_button_color)],
+  ["--bg-hero-btn", c(content?.hero_button_background_color)],
+  ["--fs-hero-btn-mobile", content?.hero_button_mobile_font_size],
+  ["--color-hero-btn-mobile", c(content?.hero_button_mobile_color)],
+  ["--bg-hero-btn-mobile", c(content?.hero_button_background_color_mobile)],
+  ["--fs-badges-label", content?.badges_label_font_size],
+  ["--color-badges-label", c(content?.badges_label_color)],
+  ["--bg-s2", c(content?.section2_background_color)],
+  ["--fs-s2-title", content?.section2_title_font_size],
+  ["--color-s2-title", c(content?.section2_title_color)],
+  ["--fs-s2-title-mobile", content?.section2_title_mobile_font_size],
+  ["--fs-cat-name", content?.category_name_font_size],
+  ["--color-cat-name", c(content?.category_name_color)],
+  ["--fs-cat-name-mobile", content?.category_name_mobile_font_size],
+];
+
+const mainStyle = cssVarEntries
+  .filter(([, val]) => Boolean(val))
+  .map(([k, val]) => `${k}: ${val}`)
+  .join("; ");
+
+const appIconUrl = content?.app_icon?.id
+  ? directusImageUrl(content.app_icon.id, {
+      width: 208,
+      modifiedOn: content.app_icon.modified_on,
+    })
+  : undefined;
+
+const listeBildUrl = content?.liste_bild?.id
+  ? directusImageUrl(content.liste_bild.id, {
+      width: 960,
+      modifiedOn: content.liste_bild.modified_on,
+    })
+  : undefined;
+
+const karteBildUrl = content?.karte_bild?.id
+  ? directusImageUrl(content.karte_bild.id, {
+      width: 960,
+      modifiedOn: content.karte_bild.modified_on,
+    })
+  : undefined;
+
+const partnerImageUrl = content?.partner_image?.id
+  ? directusImageUrl(content.partner_image.id, {
+      width: 1000,
+      modifiedOn: content.partner_image.modified_on,
+    })
+  : undefined;
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout canonical="https://www.fairfuehrer.guide">
+  <div class="home-main" style={mainStyle || undefined}>
+    {/* SEKCJA 1: Hero */}
+    <div class="hero-container">
+      <div class="hero-image-side">
+        {
+          heroPin && heroAudioSrc ? (
+            <HeroAudiopinStage
+              pin={heroPin}
+              audioSrc={heroAudioSrc}
+              placesCount={placesCount}
+            />
+          ) : (
+            <img
+              src="/fair-fuehrer-guide-hero.jpg"
+              alt="FairFührer Guide Hero"
+              class="hero-fallback-img"
+              fetchpriority="high"
+            />
+          )
+        }
+      </div>
+
+      <div class="hero-text-side">
+        <h1 class="hero-title">{content?.hero_title ?? "FAIRFÜHRER"}</h1>
+        {
+          content?.hero_subtitle && (
+            <h3 class="hero-subtitle">{content.hero_subtitle}</h3>
+          )
+        }
+        {
+          content?.hero_button_text && (
+            <a href={content.hero_button_link ?? "/karte"} class="hero-button">
+              <span>{content.hero_button_text}</span>
+            </a>
+          )
+        }
+      </div>
+
+      <h1 class="hero-title-mobile">{content?.hero_title ?? "FAIRFÜHRER"}</h1>
+      {
+        content?.hero_button_text && (
+          <a
+            href={content.hero_button_link ?? "/karte"}
+            class="hero-button-mobile"
+          >
+            <span>{content.hero_button_text}</span>
+          </a>
+        )
+      }
+
+      <div class="hero-badges-bar">
+        <span class="hero-badges-label">{content?.badges_label}</span>
+        <div class="hero-badges-icons">
+          <a
+            href={APP_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Fairführer im App Store öffnen"
+          >
+            <img
+              src="/app-store-badge.svg"
+              alt="App Store"
+              class="hero-badge-img"
+            />
+          </a>
+          <a
+            href={GOOGLE_PLAY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Fairführer bei Google Play öffnen"
+          >
+            <img
+              src="/android-store-badge.svg"
+              alt="Google Play"
+              class="hero-badge-img"
+            />
+          </a>
+        </div>
+        <img
+          src="/seenergienlogo.png"
+          alt="Seenergien"
+          class="hero-badge-partner"
+        />
+      </div>
+    </div>
+
+    {/* Store-Badges (Mobile) */}
+    <section class="hero-badges-mobile">
+      <span class="hero-badges-mobile-label">{content?.badges_label}</span>
+      <div class="hero-badges-mobile-icons">
+        <a
+          href={APP_STORE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Fairführer im App Store öffnen"
+        >
+          <img
+            src="/app-store-badge.svg"
+            alt="App Store"
+            class="hero-badge-img"
+            loading="lazy"
+          />
+        </a>
+        <a
+          href={GOOGLE_PLAY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Fairführer bei Google Play öffnen"
+        >
+          <img
+            src="/android-store-badge.svg"
+            alt="Google Play"
+            class="hero-badge-img"
+            loading="lazy"
+          />
+        </a>
+      </div>
+      <img
+        src="/seenergienlogo.png"
+        alt="Seenergien"
+        class="hero-badges-mobile-partner"
+        loading="lazy"
+      />
+    </section>
+
+    {/* SEKCJA 2: Kategorie */}
+    {
+      (content?.section2_title || categories.length > 0) && (
+        <section class="section2">
+          <div class="section2-content">
+            {content?.section2_title && (
+              <h2 class="section2-title">{content.section2_title}</h2>
+            )}
+            <div class="categories-list">
+              {categories.map((cat) => {
+                const iconPaths =
+                  getCategoryIconPaths(cat.id) ?? DEFAULT_ICON_PATHS;
+                const color = categoryColorFor(cat);
+                return (
+                  <div class="category-item">
+                    <svg
+                      width="80"
+                      height="80"
+                      viewBox="0 0 80 80"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <circle cx="40" cy="40" r="38" fill={color} />
+                      <circle cx="40" cy="40" r="28" fill="white" />
+                      <g
+                        transform="translate(22, 22) scale(1.5)"
+                        fill="none"
+                        stroke={color}
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        set:html={iconPaths}
+                      />
+                    </svg>
+                    <span class="category-name">{withLineBreak(cat.name)}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {/* SEKCJA 2b: Karten zu den Kategorien */}
+    {
+      categories.length > 0 && (
+        <section class="category-cards-section">
+          <div class="category-cards-inner">
+            <CategoryCards categories={categories} counts={categoryCounts} />
+          </div>
+        </section>
+      )
+    }
+
+    {/* SEKCJA 2c: Zuruf */}
+    {
+      content?.slogan_01 && (
+        <section class="slogan-section">
+          <div class="slogan-inner">
+            <p class="slogan-headline">
+              <span class="slogan-accent">{firstWord}</span>
+              {restWords && <span> {restWords}</span>}
+            </p>
+            {content.slogan_02 && (
+              <p class="slogan-text">{content.slogan_02}</p>
+            )}
+            {appIconUrl && (
+              <div class="slogan-wege">
+                <a
+                  href={GOOGLE_PLAY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="slogan-store"
+                  aria-label="Fairführer bei Google Play öffnen"
+                >
+                  <img
+                    src="/android-store-badge.svg"
+                    alt="Google Play"
+                    class="slogan-store-img"
+                    loading="lazy"
+                  />
+                </a>
+
+                <a
+                  href="/karte"
+                  class="slogan-icon-link"
+                  aria-label="Zur interaktiven Karte"
+                >
+                  <img
+                    src={appIconUrl}
+                    alt=""
+                    aria-hidden="true"
+                    width={content.app_icon?.width ?? 128}
+                    height={content.app_icon?.height ?? 128}
+                    class="slogan-icon"
+                    loading="lazy"
+                  />
+                </a>
+
+                <a
+                  href={APP_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="slogan-store"
+                  aria-label="Fairführer im App Store öffnen"
+                >
+                  <img
+                    src="/app-store-badge.svg"
+                    alt="App Store"
+                    class="slogan-store-img"
+                    loading="lazy"
+                  />
+                </a>
+              </div>
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    {/* SEKCJA 2d: Zwei Wege — Liste und Karte */}
+    {
+      content?.zwei_wege_titel && (
+        <section class="zwei-wege-section">
+          <div class="zwei-wege-inner">
+            <h2 class="zwei-wege-titel">{content.zwei_wege_titel}</h2>
+
+            <div class="zwei-wege-grid">
+              <a href="/liste" class="weg-karte">
+                {listeBildUrl && (
+                  <span class="weg-bild-wrap">
+                    <img
+                      src={listeBildUrl}
+                      alt=""
+                      aria-hidden="true"
+                      width={content.liste_bild?.width ?? 800}
+                      height={content.liste_bild?.height ?? 600}
+                      class="weg-bild"
+                      loading="lazy"
+                    />
+                  </span>
+                )}
+                <span class="weg-inhalt">
+                  {content.liste_titel && (
+                    <span class="weg-titel">{content.liste_titel}</span>
+                  )}
+                  {content.liste_text && (
+                    <span class="weg-text">{content.liste_text}</span>
+                  )}
+                  <span class="weg-pfeil" aria-hidden="true">
+                    →
+                  </span>
+                </span>
+              </a>
+
+              <a href="/karte" class="weg-karte">
+                {karteBildUrl && (
+                  <span class="weg-bild-wrap">
+                    <img
+                      src={karteBildUrl}
+                      alt=""
+                      aria-hidden="true"
+                      width={content.karte_bild?.width ?? 800}
+                      height={content.karte_bild?.height ?? 600}
+                      class="weg-bild"
+                      loading="lazy"
+                    />
+                  </span>
+                )}
+                <span class="weg-inhalt">
+                  {content.karte_titel && (
+                    <span class="weg-titel">{content.karte_titel}</span>
+                  )}
+                  {content.karte_text && (
+                    <span class="weg-text">{content.karte_text}</span>
+                  )}
+                  <span class="weg-pfeil" aria-hidden="true">
+                    →
+                  </span>
+                </span>
+              </a>
+            </div>
+
+            {zweiWegeFeaturesHtml && (
+              <div class="zwei-wege-features" set:html={zweiWegeFeaturesHtml} />
+            )}
+
+            {content.app_hinweis_titel && content.video_mux_playback_id && (
+              <div class="app-hinweis">
+                <h3 class="app-hinweis-titel">{content.app_hinweis_titel}</h3>
+                <div class="video-frame">
+                  <ConditionalMuxVideo
+                    client:visible
+                    playbackId={content.video_mux_playback_id}
+                    thumbnailTime={content.video_thumbnail_time}
+                    autoPlay={false}
+                    muted={false}
+                  />
+                </div>
+
+                {content.mission_titel && (
+                  <div class="mission-inhalt">
+                    <h2 class="mission-titel">{content.mission_titel}</h2>
+                    {missionHtml && (
+                      <div class="mission-text" set:html={missionHtml} />
+                    )}
+                    {content.mission_cta_label && content.mission_cta_url && (
+                      <a
+                        href={content.mission_cta_url}
+                        class="mission-link"
+                        target={
+                          isExternal(content.mission_cta_url)
+                            ? "_blank"
+                            : undefined
+                        }
+                        rel={
+                          isExternal(content.mission_cta_url)
+                            ? "noopener noreferrer"
+                            : undefined
+                        }
+                      >
+                        <span class="mission-link-text">
+                          {content.mission_cta_label}
+                        </span>
+                        <svg
+                          class="mission-link-grafik"
+                          width="300%"
+                          height="12"
+                          viewBox="0 0 1200 60"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="M0,56.5c0,0,298.666,0,399.333,0C448.336,56.5,513.994,46,597,46c77.327,0,135,10.5,200.999,10.5c95.996,0,402.001,0,402.001,0" />
+                        </svg>
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    {/* SEKCJA 3: Partner */}
+    {
+      content?.partner_title && (
+        <section class="section3">
+          <div
+            class="cta-block"
+            style={
+              c(content.partner_background_color)
+                ? `background-color: ${c(content.partner_background_color)}`
+                : undefined
+            }
+          >
+            <div class="cta-content">
+              <h2 class="cta-title">{content.partner_title}</h2>
+              {partnerHtml && <div class="cta-text" set:html={partnerHtml} />}
+              {content.partner_cta_label && content.partner_cta_url && (
+                <a
+                  href={content.partner_cta_url}
+                  class="cta-button"
+                  target={
+                    isExternal(content.partner_cta_url) ? "_blank" : undefined
+                  }
+                  rel={
+                    isExternal(content.partner_cta_url)
+                      ? "noopener noreferrer"
+                      : undefined
+                  }
+                >
+                  {content.partner_cta_label}
+                </a>
+              )}
+            </div>
+            {partnerImageUrl && (
+              <div class="cta-image">
+                <img
+                  src={partnerImageUrl}
+                  alt={content.partner_title ?? ""}
+                  width={content.partner_image?.width ?? 1000}
+                  height={content.partner_image?.height ?? 1000}
+                  loading="lazy"
+                />
+              </div>
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    {/* SEKCJA 4: Partner-Aufruf */}
+    {
+      content?.partner_cta_titel && (
+        <section class="partner-cta">
+          <div class="partner-cta-inner">
+            <h2 class="partner-cta-titel">{content.partner_cta_titel}</h2>
+
+            {content.partner_cta_text && (
+              <p class="partner-cta-text">{content.partner_cta_text}</p>
+            )}
+
+            {partnerVorteile.length > 0 && (
+              <ul class="partner-cta-vorteile">
+                {partnerVorteile.map((vorteil) => (
+                  <li class="partner-cta-vorteil">
+                    <span class="partner-cta-icon">
+                      <LucideIcon
+                        name={vorteil.icon}
+                        size={28}
+                        strokeWidth={1.5}
+                        aria-hidden
+                      />
+                    </span>
+                    <span class="partner-cta-vorteil-text">{vorteil.text}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {content.partner_cta_button_label &&
+              content.partner_cta_button_url && (
+                <a
+                  href={content.partner_cta_button_url}
+                  class="partner-cta-button"
+                  target={
+                    isExternal(content.partner_cta_button_url)
+                      ? "_blank"
+                      : undefined
+                  }
+                  rel={
+                    isExternal(content.partner_cta_button_url)
+                      ? "noopener noreferrer"
+                      : undefined
+                  }
+                >
+                  <span class="partner-cta-button-text">
+                    {content.partner_cta_button_label}
+                  </span>
+                </a>
+              )}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .home-main {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+
+  /* ===== SEKCJA 1: Hero ===== */
+  .hero-container {
+    position: relative;
+    width: 100%;
+    height: calc(100dvh - 90px);
+    display: flex;
+  }
+
+  .hero-image-side {
+    position: relative;
+    width: 50%;
+    height: 100%;
+    border-right: 1px solid #000000;
+    border-bottom: 2px solid #000000;
+  }
+
+  .hero-fallback-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-text-side {
+    width: 50%;
+    height: 100%;
+    background-color: var(--hero-bg, #fc6c14);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 4rem;
+    border-left: 1px solid #000000;
+  }
+
+  .hero-title {
+    font-size: var(--fs-hero-title, 3.5rem);
+    color: var(--color-hero-title, #faebd7);
+    font-weight: 400;
+    text-align: center;
+    line-height: 1.3;
+    -webkit-text-stroke: 1px #18222f;
+    margin: 0 0 1.5rem 0;
+    font-family: var(--font-anton);
+  }
+
+  .hero-subtitle {
+    font-size: var(--fs-hero-subtitle, 1.5rem);
+    color: var(--color-hero-subtitle, #18222f);
+    font-family: var(--font-fira);
+    font-weight: 400;
+    line-height: 1.2;
+    text-align: center;
+    margin: 0 0 3vh 0;
+  }
+
+  .hero-button {
+    font-size: var(--fs-hero-btn, 1.1rem);
+    color: var(--color-hero-btn, #ffffff);
+    background-color: var(--bg-hero-btn, #18222f);
+    display: inline-block;
+    text-decoration: none;
+    padding: 1rem 2.5rem;
+    border-radius: 9999px;
+    border: 2px solid black;
+    font-weight: 400;
+    font-family: var(--font-fira);
+    transition: all 1s ease;
+    opacity: 0.9;
+    box-shadow: 0px 0px 0px 0px black;
+  }
+
+  .hero-button:hover {
+    box-shadow: 1px 3px 18px 2px rgba(0, 0, 0, 0.2);
+    opacity: 1;
+  }
+
+  .hero-title-mobile,
+  .hero-button-mobile {
+    display: none;
+  }
+
+  .hero-badges-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    background-color: white;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.6rem 2rem;
+    border-top: 2px solid #000000;
+    border-bottom: 2px solid #000000;
+  }
+
+  .hero-badges-label {
+    font-size: var(--fs-badges-label, 0.85rem);
+    color: var(--color-badges-label, #555);
+    font-family: var(--font-fira);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .hero-badges-icons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hero-badge-img {
+    height: 34px;
+    width: auto;
+    display: block;
+  }
+
+  .hero-badge-partner {
+    margin-left: auto;
+    height: 30px;
+    width: auto;
+  }
+
+  .hero-badges-mobile {
+    display: none;
+  }
+
+  /* ===== SEKCJA 2: Kategorie ===== */
+  .section2 {
+    background-color: var(--bg-s2, #ffffff);
+    padding: 3rem 2rem;
+    border-bottom: 2px solid #000000;
+  }
+
+  .section2-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .section2-title {
+    font-size: var(--fs-s2-title, 2.5rem);
+    color: var(--color-s2-title, #18222f);
+    font-weight: 400;
+    margin: 0 0 3rem;
+    line-height: 1.3;
+    font-family: var(--font-anton);
+    padding: 0 4vw;
+  }
+
+  .categories-list {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 3rem;
+    flex-wrap: wrap;
+  }
+
+  .category-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .category-name {
+    font-size: var(--fs-cat-name, 1rem);
+    color: var(--color-cat-name, #18222f);
+    font-weight: 500;
+    font-family: var(--font-fira);
+    white-space: pre-line;
+    text-align: center;
+  }
+
+  /* ===== SEKCJA 2b ===== */
+  .category-cards-section {
+    background-color: #ffffff;
+    padding: 3rem 2rem;
+    border-bottom: 2px solid #000000;
+  }
+
+  .category-cards-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* ===== SEKCJA 2c: Zuruf ===== */
+  .slogan-section {
+    position: relative;
+    overflow: hidden;
+    background-color: #18222f;
+    padding: clamp(3.5rem, 9vw, 6rem) 2rem;
+    border-bottom: 2px solid #000000;
+  }
+
+  .slogan-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        circle at 18% 28%,
+        rgba(252, 108, 20, 0.07),
+        transparent 42%
+      ),
+      radial-gradient(
+        circle at 84% 76%,
+        rgba(252, 108, 20, 0.05),
+        transparent 46%
+      );
+    pointer-events: none;
+  }
+
+  .slogan-inner {
+    position: relative;
+    max-width: 880px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .slogan-headline {
+    font-family: var(--font-anton), sans-serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 5.5vw, 3.4rem);
+    text-shadow: 2px 4px 2px rgba(0, 0, 0, 0.5);
+    line-height: 1.12;
+    letter-spacing: 0.01em;
+    color: #ffffff;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .slogan-accent {
+    color: #fc6c14;
+  }
+
+  .slogan-text {
+    font-family: var(--font-fira), sans-serif;
+    font-size: clamp(1rem, 1.9vw, 1.2rem);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+    margin: 1.4rem auto 0;
+    max-width: 44rem;
+    text-wrap: pretty;
+    text-shadow: 1px 2px 2px rgba(0, 0, 0, 1);
+  }
+
+  .slogan-wege {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1rem, 3vw, 2.25rem);
+    margin-top: 2.25rem;
+  }
+
+  .slogan-icon-link {
+    display: inline-block;
+    line-height: 0;
+    border-radius: 50%;
+    transition:
+      transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 1s ease;
+  }
+
+  .slogan-icon-link:hover,
+  .slogan-icon-link:focus-visible {
+    transform: scale(1.06);
+  }
+
+  .slogan-icon {
+    display: block;
+    width: 104px;
+    height: auto;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+  }
+
+  .slogan-store {
+    display: inline-block;
+    line-height: 0;
+    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slogan-store:hover,
+  .slogan-store:focus-visible {
+    transform: scale(1.06);
+  }
+
+  .slogan-store-img {
+    height: 52px;
+    width: auto;
+    display: block;
+  }
+
+  /* ===== SEKCJA 2d: Zwei Wege ===== */
+  .zwei-wege-section {
+    background-color: #ffffff;
+    padding: clamp(3rem, 7vw, 4.5rem) 2rem;
+    border-bottom: 2px solid #000000;
+  }
+
+  .zwei-wege-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .zwei-wege-titel {
+    font-family: var(--font-anton), sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.7rem, 4vw, 2.8rem);
+    line-height: 1.15;
+    color: #18222f;
+    text-align: center;
+    margin: 0 0 clamp(2rem, 4vw, 3rem);
+    text-wrap: balance;
+  }
+
+  .zwei-wege-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(1.25rem, 3vw, 2.25rem);
+  }
+
+  .weg-karte {
+    display: flex;
+    flex-direction: column;
+    background-color: #f5f5f5;
+    border: 2px solid #18222f;
+    box-shadow: 6px 6px 0 #18222f;
+    text-decoration: none;
+    overflow: hidden;
+    transition:
+      transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 1s ease;
+  }
+
+  .weg-karte:hover,
+  .weg-karte:focus-visible {
+    transform: translate(4px, -4px);
+    box-shadow: 1px 1px 0 #18222f;
+  }
+
+  .weg-bild-wrap {
+    display: block;
+    width: 100%;
+    aspect-ratio: 17 / 8;
+    overflow: hidden;
+    border-bottom: 2px solid #18222f;
+    background-color: #f2efea;
+  }
+
+  .weg-bild {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+  }
+
+  .weg-inhalt {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem 1.4rem 1.4rem;
+    flex: 1;
+  }
+
+  .weg-titel {
+    font-family: var(--font-anton), sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.15rem, 2vw, 1.45rem);
+    line-height: 1.2;
+    color: #18222f;
+  }
+
+  .weg-text {
+    font-family: var(--font-fira), sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #475569;
+    flex: 1;
+  }
+
+  .weg-pfeil {
+    color: #fc6c14;
+    font-weight: 700;
+    font-size: 1.1rem;
+    transition: transform 1s;
+  }
+
+  .weg-karte:hover .weg-pfeil,
+  .weg-karte:focus-visible .weg-pfeil {
+    transform: translateX(4px);
+  }
+
+  .zwei-wege-features {
+    margin: clamp(2rem, 4vw, 2.75rem) auto 0;
+    max-width: 54rem;
+    font-family: var(--font-fira), sans-serif;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #334155;
+    text-align: center;
+    text-wrap: pretty;
+  }
+
+  .zwei-wege-features :global(p) {
+    margin: 0 0 0.8rem;
+  }
+
+  .zwei-wege-features :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .zwei-wege-features :global(strong) {
+    color: #18222f;
+    font-weight: 700;
+  }
+
+  .zwei-wege-features :global(a) {
+    color: #fc6c14;
+    text-underline-offset: 3px;
+  }
+
+  .zwei-wege-features :global(ul),
+  .zwei-wege-features :global(ol) {
+    list-style-position: inside;
+    padding-left: 0;
+    margin: 0 0 0.8rem;
+  }
+
+  /* ===== App-Hinweis & Mission ===== */
+  .app-hinweis {
+    margin-top: clamp(2.5rem, 5vw, 3.75rem);
+    padding-top: clamp(2.25rem, 4vw, 3rem);
+    border-top: 2px solid #18222f;
+  }
+
+  .app-hinweis-titel {
+    font-family: var(--font-anton), sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    line-height: 1.15;
+    color: #18222f;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    margin: 0 0 clamp(1.5rem, 3vw, 2.25rem);
+    text-wrap: balance;
+  }
+
+  .video-frame {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    border: 2px solid #18222f;
+    box-shadow: 6px 6px 0 #18222f;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background-color: #18222f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .video-placeholder {
+    padding: 1.5rem;
+    color: #cbd5e1;
+    font-family: var(--font-fira), sans-serif;
+    text-align: center;
+  }
+
+  .mission-inhalt {
+    max-width: 900px;
+    margin: clamp(1.75rem, 3.5vw, 2.5rem) auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+    text-align: center;
+  }
+
+  .mission-titel {
+    font-family: var(--font-anton), sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+    line-height: 1.15;
+    color: #18222f;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .mission-text {
+    font-family: var(--font-fira), sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #334155;
+    text-wrap: pretty;
+  }
+
+  .mission-text :global(p) {
+    margin: 0 0 0.9rem;
+  }
+
+  .mission-text :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .mission-text :global(strong) {
+    color: #18222f;
+    font-weight: 700;
+  }
+
+  .mission-link {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    padding-bottom: 10px;
+    font-family: var(--font-fira), sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #fc6c14;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .mission-link-text {
+    display: inline-block;
+  }
+
+  .mission-link-grafik {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    pointer-events: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 6px;
+    transition: transform 0.7s cubic-bezier(0, 0.25, 0.5, 1);
+  }
+
+  .mission-link:hover .mission-link-grafik,
+  .mission-link:focus-visible .mission-link-grafik {
+    transform: translate3d(-66.6%, 0, 0);
+  }
+
+  .mission-link:hover,
+  .mission-link:focus-visible {
+    color: #18222f;
+  }
+
+  /* ===== SEKCJA 3: Partner ===== */
+  .section3 {
+    background-color: #ffffff;
+    padding: 0;
+  }
+
+  .cta-block {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: center;
+    align-items: center;
+    padding-top: 3rem;
+  }
+
+  .cta-image {
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cta-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .cta-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 3rem 1rem;
+    background-color: #fc6c14;
+    border-style: solid;
+    border-left-width: 4px;
+    border-right-width: 4px;
+    border-top-width: 4px;
+    border-color: #18222f;
+    border-top-left-radius: 255px 15px;
+    border-top-right-radius: 15px 225px;
+  }
+
+  .cta-title {
+    font-size: clamp(2.2rem, 4vw, 4rem);
+    font-weight: 400;
+    font-family: var(--font-anton);
+    color: antiquewhite;
+    -webkit-text-stroke: 1px #18222f;
+    margin: 0 1rem 1.2rem 0;
+    line-height: 1.2;
+    text-wrap: balance;
+    text-align: center;
+  }
+
+  .cta-text {
+    font-size: 1.1rem;
+    font-family: var(--font-fira);
+    font-weight: 400;
+    color: #18222f;
+    text-wrap: pretty;
+    text-align: center;
+    line-height: 1.7;
+    margin: 0 0 2rem 0;
+    max-width: 800px;
+  }
+
+  .cta-text :global(p) {
+    margin: 0 0 1rem 0;
+  }
+
+  .cta-text :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .cta-text :global(a) {
+    color: var(--hp-link, #fc6c14);
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .cta-button {
+    display: inline-block;
+    align-self: center;
+    font-family: var(--font-fira);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: #fff;
+    background-color: #18222f;
+    border: 5px solid antiquewhite;
+    padding: 0.75rem 2rem;
+    border-radius: 9999px;
+    transition: all 1s ease;
+  }
+
+  .cta-button:hover {
+    background-color: firebrick;
+    box-shadow: 1px 3px 18px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  /* ===== SEKCJA 4: Partner-Aufruf ===== */
+  .partner-cta {
+    background-color: #18222f;
+    padding: clamp(3.25rem, 7vw, 5rem) 2rem;
+    background-image:
+      radial-gradient(
+        circle at 18% 22%,
+        rgba(252, 108, 20, 0.09),
+        transparent 55%
+      ),
+      radial-gradient(
+        circle at 82% 78%,
+        rgba(252, 108, 20, 0.06),
+        transparent 55%
+      );
+  }
+
+  .partner-cta-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .partner-cta-titel {
+    font-family: var(--font-anton), sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.7rem, 4vw, 2.8rem);
+    line-height: 1.15;
+    color: #fc6c14;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .partner-cta-text {
+    font-family: var(--font-fira), sans-serif;
+    font-size: clamp(1rem, 1.9vw, 1.2rem);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+    margin: 1.4rem auto 0;
+    max-width: 44rem;
+    text-wrap: pretty;
+    text-shadow: 1px 2px 2px rgba(0, 0, 0, 1);
+  }
+
+  .partner-cta-vorteile {
+    list-style: none;
+    margin: clamp(2rem, 4vw, 2.75rem) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 2.5rem;
+    width: 100%;
+    text-align: left;
+  }
+
+  .partner-cta-vorteil {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+
+  .partner-cta-icon {
+    flex: 0 0 auto;
+    color: #fc6c14;
+    line-height: 0;
+    margin-top: 0.1rem;
+  }
+
+  .partner-cta-vorteil-text {
+    font-family: var(--font-fira), sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #fff;
+  }
+
+  .partner-cta-button {
+    position: relative;
+    display: inline-block;
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+    margin-right: 8px;
+    margin-bottom: 8px;
+    padding: 0;
+    background: #ffffff;
+    color: #18222f;
+    font-family: var(--font-fira), sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-decoration: none;
+  }
+
+  .partner-cta-button-text {
+    display: block;
+    padding: 0.85rem 1.9rem;
+    background: #fc6c14;
+    border: 2px solid #18222f;
+    transform: translate3d(-4px, -4px, 0);
+    transition: transform 0.3s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+
+  .partner-cta-button:hover .partner-cta-button-text,
+  .partner-cta-button:focus-visible .partner-cta-button-text {
+    transform: translate3d(-8px, -8px, 0);
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .cta-content {
+      width: 600px;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .zwei-wege-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media screen and (max-width: 735px) {
+    .hero-text-side {
+      padding: 3rem 2rem;
+    }
+    .hero-title {
+      font-size: 1.75rem;
+    }
+    .hero-subtitle {
+      font-size: 1.25rem;
+    }
+    .hero-badges-bar {
+      padding-left: 1rem;
+      padding-right: 0;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .partner-cta-vorteile {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .cta-content {
+      width: 400px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .category-cards-section {
+      padding: 2rem 1rem;
+    }
+    .slogan-section {
+      padding: 2.75rem 1.25rem;
+    }
+    .slogan-icon {
+      width: 84px;
+    }
+    .slogan-store {
+      display: none;
+    }
+    .zwei-wege-section {
+      padding: 2.25rem 1rem;
+    }
+    .weg-karte,
+    .video-frame {
+      box-shadow: 4px 4px 0 #18222f;
+    }
+    .zwei-wege-features,
+    .mission-text {
+      text-align: left;
+    }
+    .partner-cta {
+      padding: 2.5rem 1.25rem;
+    }
+    .partner-cta-button {
+      display: block;
+      width: calc(100% - 8px);
+      text-align: center;
+    }
+  }
+
+  @media screen and (max-width: 530px) {
+    .hero-container {
+      flex-direction: column-reverse;
+      height: auto;
+    }
+    .hero-image-side,
+    .hero-text-side {
+      width: 100%;
+      height: 100%;
+    }
+    .hero-text-side {
+      opacity: 0.9;
+      z-index: 1;
+      border-bottom: 2px solid #000000;
+    }
+    .hero-badges-bar {
+      display: none;
+    }
+    .hero-badges-mobile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.75rem 1.25rem;
+      background-color: white;
+      text-align: center;
+    }
+    .hero-badges-mobile-label {
+      font-size: var(--fs-badges-label, 0.8rem);
+      color: var(--color-badges-label, #666);
+      font-family: var(--font-fira);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+    .hero-badges-mobile-icons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-badges-mobile-partner {
+      height: 30px;
+      width: auto;
+      margin-top: 0.25rem;
+    }
+    .section2 {
+      border-top: 2px solid #000000;
+    }
+    .section2-title {
+      font-size: var(--fs-s2-title-mobile, 1.8rem);
+      padding: 0;
+    }
+    .category-name {
+      font-size: var(--fs-cat-name-mobile, 0.95rem);
+    }
+  }
+
+  @media (max-width: 430px) {
+    .cta-block {
+      flex-direction: row-reverse;
+      flex-wrap: wrap-reverse;
+    }
+    .cta-content {
+      border-radius: 0;
+      border-left-width: 0;
+      border-right-width: 0;
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .weg-karte,
+    .weg-pfeil,
+    .slogan-icon-link,
+    .slogan-store,
+    .mission-link-grafik,
+    .partner-cta-button-text {
+      transition-duration: 1ms;
+    }
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+// src/pages/karte/index.astro
+// Interaktive Mapbox GL JS v3 Karte mit Kategorie-Filtern, Suche, Detailpanel & Routenplaner.
+
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import KarteApp from "@/components/KarteApp";
+import { fetchCategories, fetchPlacesForMap } from "@/lib/orte";
+import type { Category, Place } from "@/types";
+
+Astro.cache.set({
+  maxAge: 86400,
+  swr: 86400,
+  tags: ["orte", "kategorien"],
+});
+
+let places: Place[] = [];
+let categories: Category[] = [];
+
+try {
+  [places, categories] = await Promise.all([
+    fetchPlacesForMap(),
+    fetchCategories(),
+  ]);
+} catch (error) {
+  console.error(
+    JSON.stringify({
+      message: "Error loading /karte data",
+      error: error instanceof Error ? error.message : String(error),
+    }),
+  );
+}
+---
+
+<BaseLayout
+  title="Interaktive Karte"
+  description="Entdecken Sie interessante nachhaltige Orte am Bodensee und im Allgäu auf unserer interaktiven Karte."
+  keywords={["Karte", "Orte", "Standorte", "Navigation", "Bodensee", "Allgäu"]}
+  canonical="https://www.fairfuehrer.guide/karte"
+>
+  <KarteApp
+    client:load
+    initialPlaces={places}
+    initialCategories={categories}
+  />
+</BaseLayout>

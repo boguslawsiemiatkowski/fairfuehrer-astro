@@ -1,0 +1,19 @@
+---
+// src/pages/login/index.astro
+import AuthLayout from "@/layouts/AuthLayout.astro";
+import LoginForm from "@/components/auth/LoginForm";
+
+const rawRedirect = Astro.url.searchParams.get("redirect");
+const callbackError = Astro.url.searchParams.get("error");
+---
+
+<AuthLayout
+  title="Anmelden"
+  description="Melden Sie sich bei Ihrem Fairführer-Konto an."
+>
+  <LoginForm
+    client:load
+    rawRedirect={rawRedirect}
+    callbackError={callbackError}
+  />
+</AuthLayout>

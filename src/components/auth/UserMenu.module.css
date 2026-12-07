@@ -1,0 +1,170 @@
+/* src/components/auth/UserMenu.module.css */
+
+.loginLink {
+  font-family: var(--font-fira);
+  font-size: 0.9rem;
+  font-weight: 600;
+  background-color: #fc6c14;
+  color: #ffffff;
+  text-decoration: none;
+  padding: 0.4rem 1rem;
+  border: 1px solid #000000;
+  border-radius: 6px;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.loginLink:hover {
+  background-color: #fc6d1431;
+  color: #000000;
+}
+
+@media (max-width: 400px) {
+  .loginLink {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.8rem;
+  }
+}
+
+.wrapper {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.trigger {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.trigger:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.avatarFallback {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fc6c14;
+  color: #fff;
+  font-family: var(--font-fira);
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chevron {
+  font-size: 0.6rem;
+  color: #888;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  background: #fff;
+  border: 1.5px solid #18222f;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+  min-width: 225px;
+  z-index: 1100;
+  overflow: hidden;
+}
+
+.userHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.75rem 1rem 0.6rem;
+  background: #f9fafb;
+}
+
+.userName {
+  font-family: var(--font-fira);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #18222f;
+  max-width: 195px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userBadgePremium {
+  display: inline-block;
+  padding: 0.1rem 0.55rem 0.12rem;
+  background: #2e7d32;
+  border: 0.5px solid #18222f;
+  color: #fff;
+  font-family: var(--font-fira);
+  font-size: 0.68rem;
+  font-weight: 700;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+
+.userBadgeStandard {
+  display: inline-block;
+  padding: 0.12rem 0.55rem;
+  background: #f5ebd0;
+  color: #18222f;
+  border: 0.5px solid #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.68rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  position: relative;
+  text-align: center;
+  width: 100%;
+  padding: 0.72rem 1rem;
+  font-family: var(--font-fira);
+  font-size: 0.875rem;
+  color: #18222f;
+  text-decoration: none;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+  box-sizing: border-box;
+}
+
+.item:hover {
+  background-color: #f5f5f0;
+  color: #fc6c14;
+}
+
+.itemHighlight {
+  font-weight: 700;
+}
+
+.divider {
+  height: 1px;
+  background: #eee;
+  margin: 0.25rem 0;
+}
+
+.logout {
+  color: #c0392b;
+  font-weight: 600;
+}

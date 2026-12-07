@@ -1,0 +1,144 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  order: 2;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: #18222f;
+  background: #fdf6e3;
+  border: 1.5px solid #18222f;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.trigger:hover {
+  background: #f5d98a;
+  transform: scale(1.08);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 2px;
+}
+
+.trigger[aria-expanded="true"] {
+  background: #f5d98a;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 30;
+  width: min(330px, 78vw);
+  background: #fdf6e3;
+  border: 1.5px solid #18222f;
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(24, 34, 47, 0.2);
+  text-align: left;
+}
+
+.popoverHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.6rem 0.55rem 0.6rem 0.85rem;
+  background: #f5ebd0;
+  border-bottom: 1.5px solid #18222f;
+  border-radius: 8px 8px 0 0;
+}
+
+.popoverTitle {
+  font-family: var(--font-fira);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #18222f;
+  line-height: 1.3;
+}
+
+.popoverCloseBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: #18222f;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.popoverCloseBtn:hover {
+  color: #fff;
+  background: #c0392b;
+}
+
+.popoverCloseBtn:focus-visible {
+  outline: 2px solid #18222f;
+  outline-offset: 1px;
+}
+
+.popoverList {
+  margin: 0;
+  padding: 0.8rem 0.95rem 0.5rem 1.9rem;
+  font-family: var(--font-fira);
+  font-size: 0.83rem;
+  color: #2d3748;
+  line-height: 1.55;
+}
+
+.popoverList li {
+  margin-bottom: 0.5rem;
+}
+
+.popoverList li:last-child {
+  margin-bottom: 0;
+}
+
+.popoverFooter {
+  margin: 0;
+  padding: 0.6rem 0.95rem 0.85rem;
+  font-family: var(--font-fira);
+  font-size: 0.8rem;
+  font-style: italic;
+  color: #4a5568;
+  line-height: 1.5;
+}
+
+@media (max-width: 670px) {
+  .wrap {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .popover {
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(330px, calc(100vw - 2.5rem));
+  }
+}
+
+@media (max-width: 540px) {
+  .popoverList {
+    padding-left: 1.5rem;
+  }
+}

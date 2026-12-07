@@ -1,0 +1,14 @@
+---
+// src/pages/register/consumer.astro
+import AuthLayout from "@/layouts/AuthLayout.astro";
+import RegisterConsumerForm from "@/components/auth/RegisterConsumerForm";
+
+const rawRedirect = Astro.url.searchParams.get("redirect");
+---
+
+<AuthLayout
+  title="Als Reisende*r registrieren"
+  description="Erstellen Sie ein kostenloses Fairführer-Konto für Reisende."
+>
+  <RegisterConsumerForm client:load rawRedirect={rawRedirect} />
+</AuthLayout>

@@ -1,0 +1,491 @@
+---
+// src/components/Header.astro
+// Czysty komponent .astro ze scoped <style> i lekkim skryptem dla menu mobilnego.
+// UserMenu działa jako niezależna wyspa React (`client:idle`) oparta na Nano Store.
+import UserMenu from "./auth/UserMenu";
+---
+
+<header class="header">
+  <div class="logo">
+    <a href="/">
+      <img
+        src="/logo-fairfuehrer.png"
+        alt="Fair Guide Logo"
+        width="232"
+        height="58"
+        fetchpriority="high"
+        decoding="async"
+        class="logo-img"
+      />
+    </a>
+  </div>
+
+  <!-- Desktop Navigation -->
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="/" class="nav-link">Home</a>
+    <a href="/karte" class="nav-link">Karte</a>
+    <a href="/liste" class="nav-link">Liste</a>
+    <a href="/partner-werden" class="nav-link">Partner</a>
+    <a href="/ueber-uns" class="nav-link">Über uns</a>
+
+    <UserMenu client:idle />
+
+    <!-- Social media - Desktop -->
+    <div class="social">
+      <a
+        href="https://www.instagram.com/fairfuehrer/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="social-icon"
+        aria-label="Instagram"
+      >
+        <svg
+          width="26"
+          height="26"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+      </a>
+      <a
+        href="https://www.facebook.com/profile.php?id=61561084330676"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="social-icon"
+        aria-label="Facebook"
+      >
+        <svg
+          width="26"
+          height="26"
+          fill="currentColor"
+          viewBox="0 0 320 512"
+          aria-hidden="true"
+        >
+          <path
+            d="M279.14 288l14.22-92.66h-88.91V127.45c0-25.35 12.42-50.06 52.24-50.06H293V6.26S259.5 0 225.36 0c-73.22 0-121 44.38-121 124.72v70.62H22.89V288h81.47v224h100.2V288z"
+          ></path>
+        </svg>
+      </a>
+    </div>
+  </nav>
+
+  <!-- UserMenu w headerze — widoczny na mobile, ukryty na desktop -->
+  <div class="mobile-header-user-menu">
+    <UserMenu client:idle />
+  </div>
+
+  <!-- Hamburger Button -->
+  <button
+    type="button"
+    class="hamburger"
+    id="ff-mobile-menu-toggle"
+    aria-label="Menü umschalten"
+    aria-expanded="false"
+    aria-controls="ff-mobile-menu"
+  >
+    <span class="hamburger-line"></span>
+    <span class="hamburger-line"></span>
+    <span class="hamburger-line"></span>
+  </button>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="ff-mobile-menu" aria-hidden="true">
+    <nav class="mobile-nav" aria-label="Mobile Navigation">
+      <a href="/" class="mobile-nav-link">Home</a>
+      <a href="/karte" class="mobile-nav-link">Karte</a>
+      <a href="/liste" class="mobile-nav-link">Liste</a>
+      <a href="/partner-werden" class="mobile-nav-link">Partner</a>
+      <a href="/ueber-uns" class="mobile-nav-link">Über uns</a>
+      <a href="/impressum" class="mobile-nav-link">Impressum</a>
+      <a href="/agb" class="mobile-nav-link">AGB</a>
+      <a href="/datenschutz" class="mobile-nav-link">Datenschutz</a>
+    </nav>
+
+    <!-- Store Badges - Mobile -->
+    <div class="mobile-store-badges">
+      <span class="mobile-store-badges-label">Jetzt verfügbar</span>
+      <div class="mobile-store-badges-icons">
+        <a
+          href="https://apps.apple.com/de/app/fairf%C3%BChrer/id6778095803"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Fairführer im App Store öffnen"
+        >
+          <img
+            src="/app-store-badge.svg"
+            alt="App Store"
+            class="mobile-store-badge-img"
+            loading="lazy"
+          />
+        </a>
+        <a
+          href="https://play.google.com/store/apps/details?id=com.fairfuehrer.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Fairführer bei Google Play öffnen"
+        >
+          <img
+            src="/android-store-badge.svg"
+            alt="Google Play"
+            class="mobile-store-badge-img"
+            loading="lazy"
+          />
+        </a>
+      </div>
+    </div>
+
+    <!-- Social media - Mobile -->
+    <div class="mobile-social">
+      <a
+        href="https://www.instagram.com/fairfuehrer/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="social-icon"
+        aria-label="Instagram"
+      >
+        <svg
+          width="26"
+          height="26"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+      </a>
+      <a
+        href="https://www.facebook.com/profile.php?id=61561084330676"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="social-icon"
+        aria-label="Facebook"
+      >
+        <svg
+          width="26"
+          height="26"
+          fill="currentColor"
+          viewBox="0 0 320 512"
+          aria-hidden="true"
+        >
+          <path
+            d="M279.14 288l14.22-92.66h-88.91V127.45c0-25.35 12.42-50.06 52.24-50.06H293V6.26S259.5 0 225.36 0c-73.22 0-121 44.38-121 124.72v70.62H22.89V288h81.47v224h100.2V288z"
+          ></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById("ff-mobile-menu-toggle");
+  const mobileMenu = document.getElementById("ff-mobile-menu");
+
+  if (toggleBtn && mobileMenu) {
+    let isOpen = false;
+
+    const setOpen = (next: boolean) => {
+      isOpen = next;
+      toggleBtn.classList.toggle("hamburger-open", isOpen);
+      mobileMenu.classList.toggle("mobile-menu-open", isOpen);
+      toggleBtn.setAttribute("aria-expanded", String(isOpen));
+      mobileMenu.setAttribute("aria-hidden", String(!isOpen));
+      document.body.style.overflow = isOpen ? "hidden" : "";
+    };
+
+    toggleBtn.addEventListener("click", () => setOpen(!isOpen));
+
+    mobileMenu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setOpen(false));
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isOpen) {
+        setOpen(false);
+      }
+    });
+  }
+</script>
+
+<style>
+  .header {
+    position: relative;
+    padding-left: max(2vw, env(safe-area-inset-left));
+    padding-right: max(2vw, env(safe-area-inset-right));
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #f5f5f5;
+    z-index: 1000;
+    border-bottom: 2px solid #000000;
+  }
+
+  .logo {
+    z-index: 1002;
+  }
+
+  .logo a {
+    display: flex;
+    justify-content: center;
+  }
+
+  .logo-img {
+    width: 232px;
+    height: auto;
+  }
+
+  /* Desktop Navigation */
+  .nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2vw;
+    margin-left: 4vw;
+  }
+
+  .nav-link {
+    position: relative;
+    text-decoration: none;
+    color: #fc6c14;
+    font-size: 1.2rem;
+    font-family: var(--font-anton);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  .nav-link::before {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: currentColor;
+    pointer-events: none;
+    transform-origin: 100% 50%;
+    transform: scale3d(0, 1, 1);
+    transition: transform 0.3s;
+  }
+
+  .nav-link:hover::before,
+  .nav-link:focus-visible::before {
+    transform-origin: 0% 50%;
+    transform: scale3d(1, 1, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-link::before {
+      transition-duration: 1ms;
+    }
+  }
+
+  /* Social media (Desktop) */
+  .social {
+    display: flex;
+    align-items: center;
+    gap: 1vw;
+  }
+
+  .social-icon {
+    display: flex;
+    align-items: center;
+    color: black;
+    transition: color 0.3s;
+  }
+
+  .social-icon:hover {
+    color: #fc6c14;
+  }
+
+  /* Hamburger Button */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: space-around;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    z-index: 1001;
+    transition: transform 0.3s ease;
+    min-width: 34px;
+    min-height: 34px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .hamburger:hover {
+    transform: scale(1.1);
+  }
+
+  .hamburger-line {
+    width: 100%;
+    height: 3px;
+    background-color: #fc6c14;
+    border-radius: 10px;
+    transition: all 0.3s linear;
+    position: relative;
+    transform-origin: 1px;
+  }
+
+  /* Hamburger Animation */
+  .hamburger-open .hamburger-line:nth-child(1) {
+    transform: rotate(45deg);
+  }
+
+  .hamburger-open .hamburger-line:nth-child(2) {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  .hamburger-open .hamburger-line:nth-child(3) {
+    transform: rotate(-45deg);
+  }
+
+  /* Mobile Menu */
+  .mobile-menu {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100dvh;
+    background-color: #f5f5f5;
+    transform: translateX(100%);
+    transition: transform 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    padding-top: 120px;
+    padding-left: 2rem;
+    padding-right: 2rem;
+    overflow-x: hidden;
+  }
+
+  .mobile-menu-open {
+    transform: translateX(0);
+  }
+
+  .mobile-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 1rem;
+  }
+
+  .mobile-nav-link {
+    text-decoration: none;
+    color: #fc6c14;
+    font-size: 1.5rem;
+    font-family: var(--font-anton);
+    font-weight: 400;
+    transition: all 0.3s ease;
+    padding: 1rem 0;
+    border-bottom: 1px solid #f0f0f0;
+    position: relative;
+    overflow: hidden;
+    min-height: 44px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .mobile-nav-link:hover {
+    color: black;
+  }
+
+  /* Store Badges - Mobile Menu */
+  .mobile-store-badges {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .mobile-store-badges-label {
+    font-family: var(--font-fira);
+    font-size: 1rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .mobile-store-badges-icons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mobile-store-badge-img {
+    height: 44px;
+    width: auto;
+    display: block;
+  }
+
+  .mobile-social {
+    display: flex;
+    justify-content: flex-start;
+    column-gap: 1rem;
+  }
+
+  .mobile-header-user-menu {
+    display: none;
+  }
+
+  @media screen and (max-width: 780px) {
+    .nav,
+    .social {
+      display: none;
+    }
+
+    .hamburger {
+      display: flex;
+      order: -1;
+    }
+
+    .logo {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .nav-link {
+      font-size: 4vw;
+    }
+
+    .mobile-header-user-menu {
+      display: flex;
+      align-items: center;
+      margin-left: auto;
+      z-index: 1002;
+    }
+  }
+
+  @media screen and (max-width: 485px) {
+    .logo-img {
+      width: 170px !important;
+    }
+  }
+
+  @media screen and (max-width: 360px) {
+    .logo {
+      position: absolute;
+      left: 40%;
+      transform: translateX(-40%);
+    }
+  }
+</style>

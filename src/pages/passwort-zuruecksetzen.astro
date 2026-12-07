@@ -1,0 +1,12 @@
+---
+// src/pages/passwort-zuruecksetzen.astro
+import AuthLayout from "@/layouts/AuthLayout.astro";
+import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
+---
+
+<AuthLayout
+  title="Neues Passwort festlegen"
+  description="Legen Sie ein neues Passwort für Ihr Fairführer-Konto fest."
+>
+  <ResetPasswordForm client:load />
+</AuthLayout>

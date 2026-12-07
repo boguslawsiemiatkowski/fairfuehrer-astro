@@ -1,0 +1,29 @@
+---
+// src/layouts/AuthLayout.astro
+// Wspólny layout dla stron /login, /register/*, /passwort-*.
+import BaseLayout from "./BaseLayout.astro";
+
+export interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} noindex={true}>
+  <div class="auth-wrapper">
+    <slot />
+  </div>
+</BaseLayout>
+
+<style>
+  .auth-wrapper {
+    min-height: 82dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f8ff;
+    padding: 2.75rem 1.25rem 3.5rem;
+  }
+</style>

@@ -1,0 +1,466 @@
+/* src/components/liste/OrteListe.module.css
+   Liste-Ansicht, 1:1 am Liste-Tab der App ausgerichtet.
+*/
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--vh, 1vh) * 100 - 90px);
+  overflow: hidden;
+  font-family: var(--font-fira);
+  background-color: #f8f8ff;
+  color: #18222f;
+}
+
+/* ─── 1. Karten ──────────────────────────────────────────────────────────── */
+
+.cardsArea {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  padding: 8px 0;
+}
+
+.emptyState {
+  width: 100%;
+  padding: 2rem clamp(1rem, 4vw, 3rem);
+  font-size: 1.05rem;
+  color: #5a6472;
+  text-align: center;
+}
+
+/* ─── 2. Länder-Chips ────────────────────────────────────────────────────── */
+
+.belowCards {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: 8px 0;
+}
+
+.chipRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chipRow::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border: 1px solid #fc6c14;
+  border-radius: 20px;
+  background-color: #fafafa;
+  font-family: var(--font-fira);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: #181716;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  background-color: #fff2e8;
+}
+
+.chipActive {
+  background-color: #181716;
+  border-color: #181716;
+  color: #fc6c14;
+}
+
+.chipActive:hover,
+.chipActive:focus-visible {
+  background-color: #181716;
+}
+
+/* ─── 3. Suche ───────────────────────────────────────────────────────────── */
+
+.bottomSection {
+  position: relative;
+  z-index: 10;
+  flex: 0 0 auto;
+}
+
+.searchWrap {
+  position: relative;
+}
+
+.suggestionsClip {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  z-index: 70;
+  overflow: hidden;
+  max-height: min(60vh, 420px);
+  pointer-events: none;
+}
+
+.suggestionsClipOpen {
+  pointer-events: auto;
+}
+
+.searchBar {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background-color: #fc6c14;
+  border-top: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+}
+
+.searchInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 12px 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-fira);
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff;
+}
+
+.searchInput::placeholder {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.searchInput:focus-visible {
+  outline: none;
+}
+
+.searchInput::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.clearBtn {
+  flex: 0 0 auto;
+  padding: 8px 0 8px 8px;
+  border: none;
+  background: none;
+  font-size: 18px;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* ─── 4. Kategorie-Balken ────────────────────────────────────────────────── */
+
+.kategorieBarWrap {
+  display: flex;
+}
+
+.kategorieBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  background-color: rgba(255, 242, 232, 0.9);
+  font-family: var(--font-fira);
+  cursor: pointer;
+}
+
+.kategorieBarIcon {
+  display: flex;
+  margin-right: 10px;
+}
+
+.kategorieBarText {
+  flex: 1 1 auto;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: left;
+  color: #d95800;
+}
+
+.kategorieBarTextActive {
+  flex: 1 1 auto;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: left;
+  color: #fff;
+}
+
+.kategorieClear {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  font-size: 18px;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* ─── Kategorie-Menü ─────────────────────────────────────────────────────── */
+
+.menuClip {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  overflow: hidden;
+  max-height: min(70vh, 480px);
+  pointer-events: none;
+}
+
+.menuClipOpen {
+  pointer-events: auto;
+}
+
+.menu {
+  position: relative;
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
+  pointer-events: auto;
+  background-color: #fff;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+  transform: translate3d(0, 100%, 0);
+  transition: transform 0.5s;
+}
+
+.menuOpen {
+  transform: translate3d(0, 0, 0);
+}
+
+.menu:not(.menuOpen) {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    transition: none;
+  }
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  background: none;
+  font-family: var(--font-fira);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItem:hover,
+.menuItem:focus-visible {
+  background-color: #fff2e8;
+}
+
+.menuItemActive {
+  background-color: #000;
+}
+
+.menuItemActive:hover,
+.menuItemActive:focus-visible {
+  background-color: #000;
+}
+
+.menuIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 14px;
+}
+
+.menuText {
+  flex: 1 1 auto;
+  font-size: 20px;
+  font-weight: 600;
+  color: #000;
+}
+
+.menuItemActive .menuText {
+  color: #fff;
+}
+
+.menuCount {
+  flex: 0 0 auto;
+  font-size: 15px;
+  font-weight: 600;
+  color: #5a6472;
+  font-variant-numeric: tabular-nums;
+}
+
+.menuItemActive .menuCount {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ─── Vorschlagsliste der Stadtsuche ────────────────────────────────────── */
+
+.searchIcon {
+  flex: 0 0 auto;
+  margin-right: 10px;
+  color: #fff;
+}
+
+.suggestions {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background-color: #fff;
+  border: 1px solid #000;
+  border-bottom: none;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  transform: translate3d(0, 100%, 0);
+  transition: transform 0.5s;
+  pointer-events: auto;
+}
+
+.suggestionsOpen {
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suggestions {
+    transition: none;
+  }
+}
+
+.suggestionItemSelected .suggestionName {
+  color: #fc6c14;
+}
+
+.suggestionItem {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  border-bottom: 1px solid #eee;
+  background: none;
+  font-family: var(--font-fira);
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestionItemActive {
+  background-color: #fff2e8;
+}
+
+.suggestionName {
+  font-size: 16px;
+  font-weight: 600;
+  color: #000;
+}
+
+.suggestionMeta {
+  font-size: 12px;
+  color: #555;
+}
+
+/* ─── Über den Karten: Standort-Sortierung ──────────────────────────────── */
+
+.aboveCards {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 24px;
+}
+
+.gpsBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid #fc6c14;
+  border-radius: 10px;
+  background-color: #fafafa;
+  font-family: var(--font-fira);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #fc6c14;
+  cursor: pointer;
+}
+
+.gpsBtn:hover:not(:disabled),
+.gpsBtn:focus-visible {
+  background-color: #fff2e8;
+}
+
+.gpsBtn:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.gpsLabel {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background-color: #fafafa;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #fc6c14;
+}
+
+.gpsError {
+  font-size: 12px;
+  color: #a33;
+}
+
+/* ─── Handy ──────────────────────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  .chip {
+    padding: 6px 12px;
+    font-size: 12px;
+    letter-spacing: 0.2px;
+  }
+
+  .aboveCards {
+    padding: 0 14px;
+  }
+}
+
+/* ─── Sehr schmale Schirme ───────────────────────────────────────────────── */
+
+@media (max-width: 445px) {
+  .belowCards {
+    min-height: 76px;
+  }
+
+  .chipRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    overflow-x: visible;
+  }
+
+  .chip {
+    width: 100%;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
