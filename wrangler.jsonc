@@ -85,6 +85,7 @@
         }
       },
       "vars": {
+        "DIRECTUS_URL": "https://cms.fairfuehrer.guide",
         "SITE_URL": "https://staging.fairfuehrer.guide",
         "PAYPAL_MODE": "sandbox"
       }
@@ -126,6 +127,7 @@
         }
       },
       "vars": {
+        "DIRECTUS_URL": "https://cms.fairfuehrer.guide",
         "SITE_URL": "https://www.fairfuehrer.guide",
         "PAYPAL_MODE": "production"
       }
