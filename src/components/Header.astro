@@ -28,7 +28,7 @@ import UserMenu from "./auth/UserMenu";
     <a href="/partner-werden" class="nav-link">Partner</a>
     <a href="/ueber-uns" class="nav-link">Über uns</a>
 
-    <UserMenu client:idle />
+    <UserMenu client:load />
 
     <!-- Social media - Desktop -->
     <div class="social">
@@ -79,7 +79,7 @@ import UserMenu from "./auth/UserMenu";
 
   <!-- UserMenu w headerze — widoczny na mobile, ukryty na desktop -->
   <div class="mobile-header-user-menu">
-    <UserMenu client:idle />
+    <UserMenu client:load />
   </div>
 
   <!-- Hamburger Button -->
@@ -216,6 +216,10 @@ import UserMenu from "./auth/UserMenu";
       if (event.key === "Escape" && isOpen) {
         setOpen(false);
       }
+    });
+
+    document.addEventListener("astro:before-preparation", () => {
+      if (isOpen) setOpen(false);
     });
   }
 </script>

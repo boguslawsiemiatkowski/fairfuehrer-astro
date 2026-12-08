@@ -8,6 +8,10 @@ import { cacheCloudflare } from "@astrojs/cloudflare/cache";
 export default defineConfig({
   site: "https://www.fairfuehrer.guide",
   output: "server",
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "hover",
+  },
   integrations: [react()],
   adapter: cloudflare({
     imageService: {

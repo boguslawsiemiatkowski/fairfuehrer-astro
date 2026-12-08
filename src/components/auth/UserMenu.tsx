@@ -33,7 +33,9 @@ export default function UserMenu() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  if (isLoading) return null;
+  if (isLoading) {
+    return <span className={styles.skeleton} aria-hidden="true" />;
+  }
 
   if (!isAuthenticated || !user) {
     return (

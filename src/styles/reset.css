@@ -4,6 +4,7 @@ html {
   box-sizing: border-box;
   -webkit-font-smoothing: antialiased;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 
   /* iPhone Safari: Use CSS custom property for viewport height */
   height: 100%;

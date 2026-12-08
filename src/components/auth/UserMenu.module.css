@@ -1,5 +1,15 @@
 /* src/components/auth/UserMenu.module.css */
 
+/* Stały placeholder zapobiegający przeskokowi linków w Headerze podczas sprawdzania sesji */
+.skeleton {
+  display: inline-block;
+  width: 96px;
+  height: 35px;
+  border-radius: 6px;
+  background-color: rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+}
+
 .loginLink {
   font-family: var(--font-fira);
   font-size: 0.9rem;
