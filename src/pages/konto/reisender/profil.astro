@@ -50,9 +50,23 @@ const profile = user.profile;
       <span class="signOutHint">
         Du bist aktuell als <strong>Reisende*r</strong> angemeldet.
       </span>
-      <a href="/api/auth/logout?next=/" data-astro-reload class="signOutButton">Abmelden</a>
+      <a href="/api/auth/logout?next=/" data-ff-logout class="signOutButton">Abmelden</a>
     </div>
   </div>
+
+  <script>
+    import { logoutUser } from "@/stores/auth";
+    document.addEventListener("astro:page-load", () => {
+      document.querySelectorAll<HTMLAnchorElement>("[data-ff-logout]").forEach((el) => {
+        if (el.dataset.ffLogoutBound) return;
+        el.dataset.ffLogoutBound = "1";
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          void logoutUser("/");
+        });
+      });
+    });
+  </script>
 </KontoLayout>
 
 <style>

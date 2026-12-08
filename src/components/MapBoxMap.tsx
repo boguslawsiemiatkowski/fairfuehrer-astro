@@ -1,17 +1,11 @@
 // src/components/MapBoxMap.tsx
-import {
-  useRef,
-  useEffect,
-  useCallback,
-  useState,
-  lazy,
-  Suspense,
-} from "react";
+import { useRef, useEffect, useCallback, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { categoryColorFor } from "./CategoryIcon";
 import styles from "./MapBoxMap.module.css";
 import MapSearch from "./MapSearch";
+import PlaceInfoPanel from "./PlaceInfoPanel";
 import type { Place } from "@/types";
 import {
   getMapboxToken,
@@ -28,8 +22,6 @@ import {
   type RouteProfile,
 } from "@/hooks/useMapboxRoute";
 import { formatDistance } from "@/lib/orte-shared";
-
-const PlaceInfoPanel = lazy(() => import("./PlaceInfoPanel"));
 
 interface MapBoxMapProps {
   places: Place[];
@@ -355,56 +347,48 @@ export default function MapBoxMap({
       )}
 
       {(isPanelOpen || selectedPlace) && (
-        <Suspense
-          fallback={
-            <div className={styles.loadingOverlay}>
-              <div className={styles.loadingSpinner}>Panel wird geladen...</div>
-            </div>
+        <PlaceInfoPanel
+          place={selectedPlace}
+          isOpen={isPanelOpen}
+          isVisible={isPanelVisible}
+          onClose={closePanel}
+          mobileMapPreview={mobileMapPreview}
+          routePlanner={
+            !embedded
+              ? {
+                  allPlaces: searchablePlaces,
+                  isPlannerOpen: route.isPlannerOpen,
+                  profile: route.profile,
+                  origin: route.origin,
+                  status: route.status,
+                  errorMessage: route.errorMessage,
+                  infoNotice: route.infoNotice,
+                  routeResult: route.routeResult,
+                  isOriginFarForActiveMobility:
+                    route.isOriginFarForActiveMobility,
+                  onOpenPlanner: route.openPlanner,
+                  onCloseRoute: () => {
+                    setMobileMapPreview(false);
+                    route.closeAndClearRoute();
+                  },
+                  onChangeProfile: route.changeProfile,
+                  onSelectGpsOrigin: route.selectGpsOrigin,
+                  onSelectCustomOrigin: route.selectCustomOrigin,
+                  onStartPickingOnMap: route.startPickingOnMap,
+                  onCancelPickingOnMap: route.cancelPickingOnMap,
+                  onFitRouteBounds: () => {
+                    if (
+                      typeof window !== "undefined" &&
+                      window.innerWidth <= 860
+                    ) {
+                      setMobileMapPreview(true);
+                    }
+                    route.fitRouteBounds();
+                  },
+                }
+              : undefined
           }
-        >
-          <PlaceInfoPanel
-            place={selectedPlace}
-            isOpen={isPanelOpen}
-            isVisible={isPanelVisible}
-            onClose={closePanel}
-            mobileMapPreview={mobileMapPreview}
-            routePlanner={
-              !embedded
-                ? {
-                    allPlaces: searchablePlaces,
-                    isPlannerOpen: route.isPlannerOpen,
-                    profile: route.profile,
-                    origin: route.origin,
-                    status: route.status,
-                    errorMessage: route.errorMessage,
-                    infoNotice: route.infoNotice,
-                    routeResult: route.routeResult,
-                    isOriginFarForActiveMobility:
-                      route.isOriginFarForActiveMobility,
-                    onOpenPlanner: route.openPlanner,
-                    onCloseRoute: () => {
-                      setMobileMapPreview(false);
-                      route.closeAndClearRoute();
-                    },
-                    onChangeProfile: route.changeProfile,
-                    onSelectGpsOrigin: route.selectGpsOrigin,
-                    onSelectCustomOrigin: route.selectCustomOrigin,
-                    onStartPickingOnMap: route.startPickingOnMap,
-                    onCancelPickingOnMap: route.cancelPickingOnMap,
-                    onFitRouteBounds: () => {
-                      if (
-                        typeof window !== "undefined" &&
-                        window.innerWidth <= 860
-                      ) {
-                        setMobileMapPreview(true);
-                      }
-                      route.fitRouteBounds();
-                    },
-                  }
-                : undefined
-            }
-          />
-        </Suspense>
+        />
       )}
     </div>
   );

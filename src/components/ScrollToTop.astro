@@ -27,20 +27,34 @@
 </button>
 
 <script>
-  const btn = document.getElementById("ff-scroll-to-top");
-  if (btn) {
+  let cleanupScrollToTop: (() => void) | null = null;
+
+  function initScrollToTop() {
+    cleanupScrollToTop?.();
+    cleanupScrollToTop = null;
+
+    const btn = document.getElementById("ff-scroll-to-top");
+    if (!btn) return;
+
     const updateVisibility = () => {
       btn.hidden = window.scrollY <= 300;
     };
 
+    const handleClick = () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
     window.addEventListener("scroll", updateVisibility, { passive: true });
-    document.addEventListener("astro:after-swap", updateVisibility);
+    btn.addEventListener("click", handleClick);
     updateVisibility();
 
-    btn.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+    cleanupScrollToTop = () => {
+      window.removeEventListener("scroll", updateVisibility);
+      btn.removeEventListener("click", handleClick);
+    };
   }
+
+  document.addEventListener("astro:page-load", initScrollToTop);
 </script>
 
 <style>

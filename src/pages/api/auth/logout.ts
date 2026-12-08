@@ -17,9 +17,10 @@ function safeRedirectPath(value: string | null): string {
   return value;
 }
 
-export const GET: APIRoute = async ({ request, cookies, url, redirect }) => {
-  const target = safeRedirectPath(url.searchParams.get("next"));
-
+async function clearSession(
+  request: Request,
+  cookies: Parameters<typeof createSupabaseServerClient>[1],
+) {
   try {
     const supabase = createSupabaseServerClient(request, cookies);
     await supabase.auth.signOut({ scope: "local" });
@@ -33,8 +34,21 @@ export const GET: APIRoute = async ({ request, cookies, url, redirect }) => {
       cookies.delete(cookie.name, { path: "/" });
     }
   }
+}
+
+export const GET: APIRoute = async ({ request, cookies, url, redirect }) => {
+  const target = safeRedirectPath(url.searchParams.get("next"));
+  await clearSession(request, cookies);
 
   const response = redirect(target, 302);
   response.headers.set("Cache-Control", "private, no-store");
   return response;
+};
+
+export const POST: APIRoute = async ({ request, cookies }) => {
+  await clearSession(request, cookies);
+  return Response.json(
+    { success: true },
+    { status: 200, headers: { "Cache-Control": "private, no-store" } },
+  );
 };

@@ -56,9 +56,19 @@ export function hydrateAuthUser(user: AuthUser | null): void {
   initPromise = Promise.resolve();
 }
 
-export function logoutUser(nextPath = "/"): void {
+export async function logoutUser(nextPath = "/"): Promise<void> {
   $authUser.set(null);
-  if (typeof window !== "undefined") {
+  if (typeof window === "undefined") return;
+
+  try {
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    const { navigate } = await import("astro:transitions/client");
+    await navigate(nextPath);
+  } catch {
     window.location.assign(
       `/api/auth/logout?next=${encodeURIComponent(nextPath)}`,
     );
