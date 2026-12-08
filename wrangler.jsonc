@@ -44,8 +44,9 @@
     }
   },
   "vars": {
+    "DIRECTUS_URL": "https://cms.fairfuehrer.guide",
     "SITE_URL": "https://www.fairfuehrer.guide",
-    "PAYPAL_MODE": "sandbox"
+    "PAYPAL_MODE": "production"
   },
   "env": {
     "staging": {
