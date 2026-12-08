@@ -5,7 +5,12 @@
 import UserMenu from "./auth/UserMenu";
 ---
 
-<header class="header">
+<header
+  class="header"
+  transition:persist="ff-header"
+  transition:name="ff-header"
+  transition:animate="none"
+>
   <div class="logo">
     <a href="/">
       <img
@@ -191,10 +196,13 @@ import UserMenu from "./auth/UserMenu";
 </header>
 
 <script>
-  const toggleBtn = document.getElementById("ff-mobile-menu-toggle");
-  const mobileMenu = document.getElementById("ff-mobile-menu");
+  function initMobileMenu() {
+    const toggleBtn = document.getElementById("ff-mobile-menu-toggle");
+    const mobileMenu = document.getElementById("ff-mobile-menu");
+    if (!toggleBtn || !mobileMenu) return;
+    if (toggleBtn.dataset.ffMenuBound === "1") return;
+    toggleBtn.dataset.ffMenuBound = "1";
 
-  if (toggleBtn && mobileMenu) {
     let isOpen = false;
 
     const setOpen = (next: boolean) => {
@@ -222,6 +230,9 @@ import UserMenu from "./auth/UserMenu";
       if (isOpen) setOpen(false);
     });
   }
+
+  initMobileMenu();
+  document.addEventListener("astro:page-load", initMobileMenu);
 </script>
 
 <style>

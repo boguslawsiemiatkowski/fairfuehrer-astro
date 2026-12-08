@@ -243,7 +243,7 @@ export default function CookieBanner() {
                   </p>
                   <div className={styles.cookieList}>
                     <span className={styles.cookieTag}>Google Analytics</span>
-                    <span className={styles.cookieTag}>Google Tag</span>
+                    <span className={styles.cookieTag}>Cloudflare Zaraz</span>
                   </div>
                 </div>
               </div>

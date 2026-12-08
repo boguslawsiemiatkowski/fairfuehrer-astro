@@ -1,6 +1,9 @@
 // src/middleware.ts
 import { defineMiddleware, sequence } from "astro:middleware";
-import { getSecurityHeaders } from "./lib/security-headers";
+import {
+  extractInlineScriptHashes,
+  getSecurityHeaders,
+} from "./lib/security-headers";
 import { createSupabaseServerClient } from "./lib/supabase-server";
 
 /**
@@ -105,12 +108,41 @@ const supabaseAuthMiddleware = defineMiddleware(async (context, next) => {
 
 /**
  * Globalne nagłówki bezpieczeństwa HTTP (Mozilla Observatory A+).
+ * Dla odpowiedzi HTML w trybie produkcyjnym automatycznie liczy hashe SHA-256
+ * skryptów inline (np. bootstrap <astro-island>), eliminując 'unsafe-inline' z script-src
+ * przy zachowaniu pełnej kompatybilności z <ClientRouter />, Cloudflare CDN i Zaraz.
  */
 const securityHeadersMiddleware = defineMiddleware(async (_context, next) => {
   const response = await next();
-  const headers = getSecurityHeaders(import.meta.env.DEV);
+  const isDev = import.meta.env.DEV;
+  const contentType = response.headers.get("Content-Type") ?? "";
+  const isHtmlResponse =
+    !isDev &&
+    response.status >= 200 &&
+    response.status < 300 &&
+    contentType.toLowerCase().includes("text/html");
 
-  for (const [key, value] of Object.entries(headers)) {
+  if (isHtmlResponse) {
+    const html = await response.text();
+    const scriptHashes = await extractInlineScriptHashes(html);
+    const headers = new Headers(response.headers);
+    const securityHeaders = getSecurityHeaders(false, scriptHashes);
+
+    for (const [key, value] of Object.entries(securityHeaders)) {
+      if (!headers.has(key)) {
+        headers.set(key, value);
+      }
+    }
+
+    return new Response(html, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+
+  const securityHeaders = getSecurityHeaders(isDev);
+  for (const [key, value] of Object.entries(securityHeaders)) {
     if (!response.headers.has(key)) {
       response.headers.set(key, value);
     }

@@ -52,9 +52,9 @@ export function ErrorBoundary({
     if (errorInfo.componentStack) {
       console.error("Component stack:", errorInfo.componentStack);
     }
-    if (typeof window !== "undefined" && typeof window.gtag === "function") {
+    if (typeof window !== "undefined") {
       const message = error instanceof Error ? error.message : String(error);
-      window.gtag("event", "exception", {
+      window.zaraz?.track?.("exception", {
         description: message,
         fatal: false,
       });

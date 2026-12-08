@@ -23,10 +23,25 @@ export const $openDetails = atom<boolean>(false);
 
 let initialized = false;
 
+interface ZarazConsentAPI {
+  APIReady?: boolean;
+  modal?: boolean;
+  purposes?: Record<string, { name?: string; description?: string }>;
+  set?: (purposes: Record<string, boolean>) => void;
+  setAll?: (status: boolean) => void;
+  sendQueuedEvents?: () => void;
+}
+
 declare global {
   interface Window {
-    dataLayer?: unknown[];
-    gtag?: (...args: unknown[]) => void;
+    zaraz?: {
+      consent?: ZarazConsentAPI;
+      spaPageview?: () => void;
+      track?: (
+        eventName: string,
+        properties?: Record<string, unknown>,
+      ) => void;
+    };
   }
 }
 
@@ -67,62 +82,72 @@ function safeRemoveLocalStorage(key: string): void {
   }
 }
 
-/**
- * Aktualizuje Google Consent Mode v2 (`gtag('consent', 'update', ...)`).
- */
-export function syncGtagConsent(
+let pendingZarazSync: { prefs: CookiePreferences; flushQueued: boolean } | null =
+  null;
+let zarazReadyListenerAttached = false;
+
+function applyZarazConsent(
   prefs: CookiePreferences,
-  emitManualEvent: boolean,
+  flushQueued: boolean,
+): void {
+  const consent = window.zaraz?.consent;
+  if (!consent?.APIReady) return;
+
+  try {
+    const purposes = consent.purposes;
+    if (purposes && Object.keys(purposes).length > 0 && consent.set) {
+      const mapping: Record<string, boolean> = {};
+      for (const [purposeId, meta] of Object.entries(purposes)) {
+        const label = `${purposeId} ${meta?.name ?? ""}`.toLowerCase();
+        if (
+          label.includes("funktional") ||
+          label.includes("functional") ||
+          label.includes("mux") ||
+          label.includes("video")
+        ) {
+          mapping[purposeId] = prefs.functional;
+        } else {
+          mapping[purposeId] = prefs.analytics;
+        }
+      }
+      consent.set(mapping);
+    } else {
+      consent.setAll?.(prefs.analytics);
+    }
+
+    if (flushQueued && (prefs.analytics || prefs.functional)) {
+      consent.sendQueuedEvents?.();
+    }
+  } catch {
+    // Zaraz niedostępny (np. local dev lub adblocker)
+  }
+}
+
+/**
+ * Synchronizuje stan zgód z Cloudflare Zaraz Consent API (edge GA4).
+ */
+export function syncZarazConsent(
+  prefs: CookiePreferences,
+  flushQueued: boolean,
 ): void {
   if (typeof window === "undefined") return;
 
-  window.dataLayer = window.dataLayer || [];
-  if (emitManualEvent) {
-    window.dataLayer.push({
-      event: "consent_preferences_saved",
-      consent_analytics: prefs.analytics,
-      consent_functional: prefs.functional,
-      consent_necessary: prefs.necessary,
-      timestamp: new Date().toISOString(),
-      integration: "astro_nanostores",
-    });
+  if (window.zaraz?.consent?.APIReady) {
+    applyZarazConsent(prefs, flushQueued);
+    return;
   }
 
-  const sendConsentToGtag = (p: CookiePreferences) => {
-    const consentData = {
-      analytics_storage: p.analytics ? "granted" : "denied",
-      ad_storage: p.analytics ? "granted" : "denied",
-      functionality_storage: p.functional ? "granted" : "denied",
-      personalization_storage: p.functional ? "granted" : "denied",
-    };
-
-    window.gtag?.("consent", "update", consentData);
-
-    if (emitManualEvent && p.analytics) {
-      window.gtag?.("event", "manual_consent_granted", {
-        event_category: "consent",
-        event_label: "astro_manual_update",
-        value: 1,
-        timestamp: new Date().toISOString(),
-      });
-    }
-  };
-
-  const checkGtagAvailability = (
-    attempt = 0,
-    maxAttempts = 5,
-    delay = 100,
-  ) => {
-    if (typeof window.gtag === "function") {
-      sendConsentToGtag(prefs);
-    } else if (attempt < maxAttempts) {
-      setTimeout(() => {
-        checkGtagAvailability(attempt + 1, maxAttempts, delay * 2);
-      }, delay);
-    }
-  };
-
-  checkGtagAvailability();
+  pendingZarazSync = { prefs, flushQueued };
+  if (!zarazReadyListenerAttached) {
+    zarazReadyListenerAttached = true;
+    document.addEventListener("zarazConsentAPIReady", () => {
+      if (pendingZarazSync) {
+        const { prefs: latest, flushQueued: flush } = pendingZarazSync;
+        pendingZarazSync = null;
+        applyZarazConsent(latest, flush);
+      }
+    });
+  }
 }
 
 /**
@@ -178,7 +203,7 @@ export function initCookieStore(): void {
       $cookiePreferences.set({ ...parsedPreferences, necessary: true });
       $hasConsented.set(true);
       $showBanner.set(false);
-      syncGtagConsent(parsedPreferences, false);
+      syncZarazConsent(parsedPreferences, false);
     } else {
       $showBanner.set(true);
     }
@@ -192,7 +217,7 @@ export function initCookieStore(): void {
         const parsed = JSON.parse(e.newValue);
         if (isValidCookiePreferences(parsed)) {
           $cookiePreferences.set({ ...parsed, necessary: true });
-          syncGtagConsent(parsed, false);
+          syncZarazConsent(parsed, false);
         }
       } catch {
         // Ignorujemy
@@ -216,7 +241,7 @@ async function persistPreferences(next: CookiePreferences): Promise<void> {
   safeSetLocalStorage(STORAGE_KEY, JSON.stringify(normalized));
   safeSetLocalStorage(CONSENT_KEY, "true");
 
-  syncGtagConsent(normalized, true);
+  syncZarazConsent(normalized, true);
 
   try {
     await actions.cookies.save(normalized);

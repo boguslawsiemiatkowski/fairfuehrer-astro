@@ -2,7 +2,6 @@
 // src/layouts/BaseLayout.astro
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
-import { PUBLIC_GOOGLE_TAG_ID } from "astro:env/client";
 import "../styles/reset.css";
 import "../styles/ios-safari-fixes.css";
 import Header from "../components/Header.astro";
@@ -41,7 +40,6 @@ const {
 } = Astro.props;
 
 const fullTitle = title ? `${title} | FAIRFÜHRER` : "FAIRFÜHRER";
-const gaId = PUBLIC_GOOGLE_TAG_ID ?? null;
 
 const organizationJsonLd = JSON.stringify({
   "@context": "https://schema.org",
@@ -97,48 +95,10 @@ const organizationJsonLd = JSON.stringify({
     <!-- Structured Data: Organization -->
     <script type="application/ld+json" is:inline set:html={organizationJsonLd} />
 
-    <!-- GA Consent Mode v2 — domyślnie denied, aktualizowane po zgodzie użytkownika -->
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        window.dataLayer.push(arguments);
-      }
-      gtag("consent", "default", {
-        analytics_storage: "denied",
-        ad_storage: "denied",
-        functionality_storage: "denied",
-        personalization_storage: "denied",
-        wait_for_update: 2000,
-      });
-    </script>
-
-    {
-      gaId && (
-        <>
-          <script
-            async
-            src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`}
-          />
-          <script is:inline define:vars={{ gaId }}>
-            window.dataLayer = window.dataLayer || [];
-            function gtag() {
-              window.dataLayer.push(arguments);
-            }
-            gtag("js", new Date());
-            gtag("config", gaId);
-          </script>
-        </>
-      )
-    }
-
     <slot name="head" />
   </head>
   <body>
-    <Header
-      transition:persist="ff-header"
-      transition:name="ff-header"
-      transition:animate="none"
-    />
+    <Header />
     <main>
       <slot />
     </main>
@@ -147,95 +107,116 @@ const organizationJsonLd = JSON.stringify({
     <CookieBanner client:load transition:persist="ff-cookie-banner" />
     <AppPromoModal client:idle transition:persist="ff-app-promo" />
 
-    <!-- Enhanced viewport height fix for iPhone Safari -->
-    <script is:inline>
-      (function () {
-        function setRealViewportHeight() {
-          var vh = window.innerHeight * 0.01;
-          document.documentElement.style.setProperty("--vh", vh + "px");
-        }
-        setRealViewportHeight();
-        window.addEventListener("resize", setRealViewportHeight);
-        window.addEventListener("orientationchange", function () {
-          setTimeout(setRealViewportHeight, 100);
+    <!-- Bundled client utilities (loaded via 'self', zero inline JS for strict CSP):
+         iPhone Safari --vh fix, iOS AudioContext unlock, 1st-party error reporter, Zaraz SPA pageview -->
+    <script>
+      // 1. Real viewport height fix (--vh) for iPhone Safari
+      function setRealViewportHeight() {
+        const vh = window.innerHeight * 0.01;
+        document.documentElement.style.setProperty("--vh", `${vh}px`);
+      }
+      setRealViewportHeight();
+      window.addEventListener("resize", setRealViewportHeight);
+      window.addEventListener("orientationchange", () => {
+        setTimeout(setRealViewportHeight, 100);
+      });
+      window.addEventListener("load", setRealViewportHeight);
+      if (window.screen?.orientation) {
+        window.screen.orientation.addEventListener("change", () => {
+          setTimeout(setRealViewportHeight, 150);
         });
-        window.addEventListener("load", setRealViewportHeight);
-        if (window.screen && window.screen.orientation) {
-          window.screen.orientation.addEventListener("change", function () {
-            setTimeout(setRealViewportHeight, 150);
-          });
-        }
-      })();
-    </script>
+      }
 
-    <!-- iPhone Safari audio context enabler -->
-    <script is:inline>
-      (function () {
-        function enableIOSAudio() {
-          try {
-            var AudioCtx = window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
-            if (AudioCtx) {
-              var ctx = new AudioCtx();
-              if (ctx.state === "suspended") {
-                ctx.resume();
-              }
+      // 2. iPhone Safari AudioContext unlock on first user interaction
+      function enableIOSAudio() {
+        try {
+          const AudioCtx =
+            window.AudioContext ||
+            (window as unknown as { webkitAudioContext?: typeof AudioContext })
+              .webkitAudioContext;
+          if (AudioCtx) {
+            const ctx = new AudioCtx();
+            if (ctx.state === "suspended") {
+              void ctx.resume();
             }
-          } catch (_e) {
-            // AudioContext niedostępny
           }
+        } catch {
+          // AudioContext unavailable
         }
-        var events = ["touchstart", "touchend", "mousedown", "keydown"];
-        function onFirstInteraction() {
-          enableIOSAudio();
-          events.forEach(function (ev) {
-            document.removeEventListener(ev, onFirstInteraction);
-          });
+      }
+      const interactionEvents = [
+        "touchstart",
+        "touchend",
+        "mousedown",
+        "keydown",
+      ] as const;
+      function onFirstInteraction() {
+        enableIOSAudio();
+        for (const ev of interactionEvents) {
+          document.removeEventListener(ev, onFirstInteraction);
         }
-        events.forEach(function (ev) {
-          document.addEventListener(ev, onFirstInteraction, { once: true });
-        });
-      })();
-    </script>
+      }
+      for (const ev of interactionEvents) {
+        document.addEventListener(ev, onFirstInteraction, { once: true });
+      }
 
-    <!-- Global 1st-party error reporter -> Directus web_error_logs -->
-    <script is:inline>
-      (function () {
-        if (window.__ffErrorReporterAttached) return;
-        window.__ffErrorReporterAttached = true;
-        var sent = 0;
-        var seen = {};
-        function sendReport(context, message) {
+      // 3. Global 1st-party error reporter -> Directus web_error_logs
+      const win = window as unknown as {
+        __ffErrorReporterAttached?: boolean;
+        zaraz?: { spaPageview?: () => void };
+      };
+      if (!win.__ffErrorReporterAttached) {
+        win.__ffErrorReporterAttached = true;
+        let sent = 0;
+        const seen = new Set<string>();
+        const sendReport = (context: string, message: string) => {
           if (sent >= 5) return;
-          var key = context + ":" + message;
-          if (seen[key]) return;
-          seen[key] = true;
+          const key = `${context}:${message}`;
+          if (seen.has(key)) return;
+          seen.add(key);
           sent++;
           try {
             fetch("/api/error-report", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                context: context,
+                context,
                 message: String(message || "Unknown error").slice(0, 1000),
                 url: window.location.pathname + window.location.search,
               }),
               keepalive: true,
-            }).catch(function () {});
-          } catch (_e) {}
-        }
-        window.addEventListener("error", function (event) {
-          if (!event || !event.message) return;
+            }).catch(() => {});
+          } catch {
+            // ignore
+          }
+        };
+        window.addEventListener("error", (event) => {
+          if (!event?.message) return;
           sendReport("window:error", event.message);
         });
-        window.addEventListener("unhandledrejection", function (event) {
-          var reason = event && event.reason;
-          var msg =
+        window.addEventListener("unhandledrejection", (event) => {
+          const reason = event?.reason;
+          const msg =
             reason && typeof reason === "object" && "message" in reason
-              ? reason.message
+              ? String((reason as { message: unknown }).message)
               : String(reason || "Unhandled promise rejection");
           sendReport("window:unhandledrejection", msg);
         });
-      })();
+      }
+
+      // 4. Cloudflare Zaraz SPA pageview tracking on ClientRouter navigations
+      let isInitialPageLoad = true;
+      document.addEventListener("astro:page-load", () => {
+        if (isInitialPageLoad) {
+          isInitialPageLoad = false;
+          return;
+        }
+        try {
+          win.zaraz?.spaPageview?.();
+        } catch {
+          // Zaraz not active (e.g. local dev)
+        }
+      });
     </script>
   </body>
 </html>
