@@ -18,6 +18,7 @@ export default function CookieBanner() {
   const preferences = useStore($cookiePreferences);
   const openDetails = useStore($openDetails);
 
+  const [hydrated, setHydrated] = useState(false);
   const [detailsToggledByUser, setDetailsToggledByUser] = useState<
     boolean | null
   >(null);
@@ -27,10 +28,11 @@ export default function CookieBanner() {
   }>({});
 
   useEffect(() => {
+    setHydrated(true);
     initCookieStore();
   }, []);
 
-  if (!showBanner) return null;
+  if (!hydrated || !showBanner) return null;
 
   const showDetails = detailsToggledByUser ?? openDetails;
 

@@ -16,10 +16,12 @@ export default function UserMenu() {
   const isLoading = useStore($authLoading);
   const isAuthenticated = useStore($isAuthenticated);
   const isPro = useStore($isPro);
+  const [hydrated, setHydrated] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setHydrated(true);
     void initAuthStore();
   }, []);
 
@@ -33,7 +35,7 @@ export default function UserMenu() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  if (isLoading) {
+  if (!hydrated || isLoading) {
     return <span className={styles.skeleton} aria-hidden="true" />;
   }
 

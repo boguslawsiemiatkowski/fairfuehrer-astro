@@ -2,8 +2,9 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
-  buildSearchIndex,
-  searchIndexedPins,
+  buildGeoIndex,
+  searchGeoLocations,
+  mergeGeoSuggestions,
   fetchMapboxSuggestions,
   type SearchSuggestion as Suggestion,
 } from "@/utils/placeSearch";
@@ -25,7 +26,6 @@ interface MapSearchProps {
 
 export default function MapSearch({
   onLocationSelect,
-  onPinSelect,
   places = [],
   disabled = false,
   panelOpen = false,
@@ -81,6 +81,7 @@ export default function MapSearch({
         const suggestions = await fetchMapboxSuggestions(
           debouncedQuery,
           currentAbort.signal,
+          { types: "country,region,district,place,locality" },
         );
         if (currentAbort.signal.aborted) return;
         setGeoResults(suggestions);
@@ -100,32 +101,43 @@ export default function MapSearch({
     };
   }, [debouncedQuery]);
 
-  const indexedPlaces = useMemo(() => buildSearchIndex(places), [places]);
+  const indexedGeo = useMemo(() => buildGeoIndex(places), [places]);
 
-  const { directPins, cityOnlyPins } = useMemo(
-    () => searchIndexedPins(searchQuery, indexedPlaces),
-    [searchQuery, indexedPlaces],
+  const localGeoResults = useMemo(
+    () => searchGeoLocations(searchQuery, indexedGeo),
+    [searchQuery, indexedGeo],
   );
 
   const results = useMemo(
-    () => [...directPins, ...geoResults, ...cityOnlyPins],
-    [directPins, geoResults, cityOnlyPins],
+    () => mergeGeoSuggestions(localGeoResults, geoResults),
+    [localGeoResults, geoResults],
   );
 
   const handleSelect = useCallback(
     (result: Suggestion) => {
       abortRef.current?.abort();
-      if (result.placeId !== undefined) {
-        onPinSelect?.(result.placeId);
-      } else {
-        const maxZoom = result.feature_type === "place" ? 13 : undefined;
-        onLocationSelect(
-          [result.lon, result.lat],
-          13,
-          result.bbox ?? undefined,
-          maxZoom,
-        );
-      }
+      const targetZoom =
+        result.feature_type === "country"
+          ? 6
+          : result.feature_type === "region" ||
+              result.feature_type === "district"
+            ? 10
+            : 13;
+      const maxZoom =
+        result.feature_type === "country"
+          ? 7
+          : result.feature_type === "region" ||
+              result.feature_type === "district"
+            ? 10
+            : result.feature_type === "place"
+              ? 13
+              : undefined;
+      onLocationSelect(
+        [result.lon, result.lat],
+        targetZoom,
+        result.bbox ?? undefined,
+        maxZoom,
+      );
       setSearchQuery(result.name);
       setIsExpanded(false);
       setGeoResults([]);
@@ -133,7 +145,7 @@ export default function MapSearch({
       setSelectedIndex(-1);
       inputRef.current?.blur();
     },
-    [onLocationSelect, onPinSelect],
+    [onLocationSelect],
   );
 
   const handleSearchIconClick = useCallback(() => {
@@ -249,7 +261,7 @@ export default function MapSearch({
           className={styles.searchIcon}
           onClick={handleSearchIconClick}
           disabled={disabled}
-          aria-label={isExpanded ? "Suche schließen" : "Ort oder Pin suchen"}
+          aria-label={isExpanded ? "Suche schließen" : "Stadt, Region oder Land suchen"}
           type="button"
         >
           <svg
@@ -272,7 +284,7 @@ export default function MapSearch({
           ref={inputRef}
           type="text"
           className={styles.searchInput}
-          placeholder="Ort, Pin oder Zertifizierungen suchen…"
+          placeholder="Stadt, Region oder Land suchen…"
           value={searchQuery}
           onChange={(e) => {
             const val = e.target.value;
@@ -293,7 +305,7 @@ export default function MapSearch({
           disabled={disabled}
           spellCheck={false}
           autoComplete="off"
-          aria-label="Ort, Pin oder Zertifizierungen suchen"
+          aria-label="Stadt, Region oder Land suchen"
         />
 
         {isLoading && (
@@ -363,7 +375,13 @@ export default function MapSearch({
             </div>
           ) : (
             results.map((result, index) => {
-              const isPin = result.placeId !== undefined;
+              const badgeLabel =
+                result.feature_type === "country"
+                  ? "Land"
+                  : result.feature_type === "region" ||
+                      result.feature_type === "district"
+                    ? "Region"
+                    : "Ort";
               return (
                 <div
                   key={result.id}
@@ -375,11 +393,7 @@ export default function MapSearch({
                   }`}
                 >
                   <div
-                    className={`${styles.suggestionIcon} ${
-                      isPin
-                        ? styles.suggestionIconPin
-                        : styles.suggestionIconGeo
-                    }`}
+                    className={`${styles.suggestionIcon} ${styles.suggestionIconGeo}`}
                   >
                     <svg
                       width="15"
@@ -399,13 +413,9 @@ export default function MapSearch({
                   <div className={styles.suggestionContent}>
                     <div className={styles.suggestionTitleRow}>
                       <span
-                        className={`${styles.suggestionBadge} ${
-                          isPin
-                            ? styles.suggestionBadgePin
-                            : styles.suggestionBadgeGeo
-                        }`}
+                        className={`${styles.suggestionBadge} ${styles.suggestionBadgeGeo}`}
                       >
-                        {isPin ? "Audiopin" : "Ort"}
+                        {badgeLabel}
                       </span>
                       <div className={styles.suggestionTitle}>
                         {result.name}

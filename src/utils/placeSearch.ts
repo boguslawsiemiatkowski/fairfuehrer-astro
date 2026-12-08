@@ -25,7 +25,12 @@ function cleanBase(input: string): string {
   return input
     .replace(/[\u00AD\u200B-\u200D\uFEFF]/g, "")
     .toLowerCase()
-    .replace(/ß/g, "ss");
+    .replace(/ß/g, "ss")
+    .replace(/ł/g, "l")
+    .replace(/đ/g, "d")
+    .replace(/ø/g, "o")
+    .replace(/œ/g, "oe")
+    .replace(/æ/g, "ae");
 }
 
 export function foldAscii(input: string): string {
@@ -354,21 +359,253 @@ export function searchIndexedPins(
   };
 }
 
+export interface IndexedGeoLocation {
+  id: string;
+  name: string;
+  land: string;
+  feature_type: "place" | "country";
+  count: number;
+  lat: number;
+  lon: number;
+  bbox: [number, number, number, number] | null;
+  nameAscii: string;
+  nameGerman: string;
+  fullAscii: string;
+  fullGerman: string;
+  place_formatted: string;
+}
+
+export function buildGeoIndex(places: Place[]): IndexedGeoLocation[] {
+  type Bucket = {
+    name: string;
+    land: string;
+    feature_type: "place" | "country";
+    coords: [number, number][];
+  };
+
+  const cityBuckets = new Map<string, Bucket>();
+  const countryBuckets = new Map<string, Bucket>();
+
+  for (const place of places) {
+    const coords = place.location?.coordinates;
+    if (!coords || coords.length < 2) continue;
+
+    const rawCity = place.Stadt?.trim() ?? "";
+    const rawLand = place.Land?.trim() ?? "";
+
+    if (rawCity) {
+      const cityKey = `${foldAscii(rawCity)}|${foldAscii(rawLand)}`;
+      const existing = cityBuckets.get(cityKey);
+      if (existing) {
+        existing.coords.push(coords);
+      } else {
+        cityBuckets.set(cityKey, {
+          name: rawCity,
+          land: rawLand,
+          feature_type: "place",
+          coords: [coords],
+        });
+      }
+    }
+
+    if (rawLand) {
+      const landKey = foldAscii(rawLand);
+      const existing = countryBuckets.get(landKey);
+      if (existing) {
+        existing.coords.push(coords);
+      } else {
+        countryBuckets.set(landKey, {
+          name: rawLand,
+          land: rawLand,
+          feature_type: "country",
+          coords: [coords],
+        });
+      }
+    }
+  }
+
+  const toIndexed = (key: string, bucket: Bucket): IndexedGeoLocation => {
+    let minLon = Infinity;
+    let maxLon = -Infinity;
+    let minLat = Infinity;
+    let maxLat = -Infinity;
+    let sumLon = 0;
+    let sumLat = 0;
+
+    for (const [lon, lat] of bucket.coords) {
+      sumLon += lon;
+      sumLat += lat;
+      if (lon < minLon) minLon = lon;
+      if (lon > maxLon) maxLon = lon;
+      if (lat < minLat) minLat = lat;
+      if (lat > maxLat) maxLat = lat;
+    }
+
+    const count = bucket.coords.length;
+    const avgLon = sumLon / count;
+    const avgLat = sumLat / count;
+    const hasSpread = maxLon - minLon > 0.02 || maxLat - minLat > 0.02;
+    const bbox: [number, number, number, number] | null = hasSpread
+      ? [minLon, minLat, maxLon, maxLat]
+      : null;
+
+    const countLabel = count === 1 ? "1 Ort" : `${count} Orte`;
+    const place_formatted =
+      bucket.feature_type === "country"
+        ? `Land · ${countLabel}`
+        : [bucket.land, countLabel].filter(Boolean).join(" · ");
+
+    const nameAscii = foldAscii(bucket.name);
+    const nameGerman = foldGerman(bucket.name);
+    const fullAscii = foldAscii(`${bucket.name} ${bucket.land}`);
+    const fullGerman = foldGerman(`${bucket.name} ${bucket.land}`);
+
+    return {
+      id: `geo-${bucket.feature_type}-${key}`,
+      name: bucket.name,
+      land: bucket.land,
+      feature_type: bucket.feature_type,
+      count,
+      lat: avgLat,
+      lon: avgLon,
+      bbox,
+      nameAscii,
+      nameGerman,
+      fullAscii,
+      fullGerman,
+      place_formatted,
+    };
+  };
+
+  const result: IndexedGeoLocation[] = [];
+  for (const [key, bucket] of cityBuckets) {
+    result.push(toIndexed(key, bucket));
+  }
+  for (const [key, bucket] of countryBuckets) {
+    result.push(toIndexed(key, bucket));
+  }
+  return result;
+}
+
+export function searchGeoLocations(
+  query: string,
+  indexedGeo: IndexedGeoLocation[],
+): SearchSuggestion[] {
+  const qAscii = foldAscii(query);
+  const qGerman = foldGerman(query);
+  if (qAscii.length < 2) return [];
+
+  const tokensAscii = qAscii.split(/\s+/).filter(Boolean);
+  const tokensGerman = qGerman.split(/\s+/).filter(Boolean);
+  if (tokensAscii.length === 0) return [];
+
+  const scored: { score: number; item: IndexedGeoLocation }[] = [];
+
+  for (const item of indexedGeo) {
+    let allMatched = true;
+    for (let i = 0; i < tokensAscii.length; i++) {
+      const tA = tokensAscii[i];
+      const tG = tokensGerman[i] ?? tA;
+      const hit =
+        item.fullAscii.includes(tA) ||
+        item.fullGerman.includes(tG) ||
+        item.fullGerman.includes(tA) ||
+        item.fullAscii.includes(tG);
+      if (!hit) {
+        allMatched = false;
+        break;
+      }
+    }
+    if (!allMatched) continue;
+
+    let score = 0;
+    if (
+      item.nameAscii === qAscii ||
+      item.nameGerman === qGerman ||
+      item.nameGerman === qAscii
+    ) {
+      score += 120;
+    } else if (
+      item.nameAscii.startsWith(qAscii) ||
+      item.nameGerman.startsWith(qGerman) ||
+      item.nameGerman.startsWith(qAscii)
+    ) {
+      score += 80;
+    } else if (
+      item.nameAscii.includes(qAscii) ||
+      item.nameGerman.includes(qGerman) ||
+      item.nameGerman.includes(qAscii)
+    ) {
+      score += 40;
+    } else {
+      score += 15;
+    }
+
+    if (item.feature_type === "place") score += 5;
+    score += Math.min(item.count, 10);
+
+    scored.push({ score, item });
+  }
+
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return a.item.name.localeCompare(b.item.name, "de");
+  });
+
+  return scored.slice(0, 6).map(({ item }) => ({
+    id: item.id,
+    name: item.name,
+    place_formatted: item.place_formatted,
+    lat: item.lat,
+    lon: item.lon,
+    bbox: item.bbox,
+    feature_type: item.feature_type,
+  }));
+}
+
+export function mergeGeoSuggestions(
+  localGeo: SearchSuggestion[],
+  mapboxGeo: SearchSuggestion[],
+): SearchSuggestion[] {
+  const seen = new Set<string>();
+  const merged: SearchSuggestion[] = [];
+
+  for (const item of localGeo) {
+    const key = `${foldAscii(item.name)}|${item.feature_type}`;
+    seen.add(key);
+    merged.push(item);
+  }
+
+  for (const item of mapboxGeo) {
+    const normalizedType =
+      item.feature_type === "locality" ? "place" : item.feature_type;
+    const key = `${foldAscii(item.name)}|${normalizedType}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(item);
+  }
+
+  return merged.slice(0, 8);
+}
+
 export async function fetchMapboxSuggestions(
   query: string,
   signal: AbortSignal,
+  options?: { types?: string },
 ): Promise<SearchSuggestion[]> {
   const token = PUBLIC_MAPBOX_TOKEN ?? "";
   if (!token || query.trim().length < 2) return [];
+
+  const types =
+    options?.types ?? "country,region,district,place,locality,address";
 
   const url =
     `https://api.mapbox.com/search/geocode/v6/forward` +
     `?q=${encodeURIComponent(query.trim())}` +
     `&language=de` +
-    `&country=DE,AT,CH,FR,LI,IT` +
     `&proximity=9.5,47.65` +
     `&limit=5` +
-    `&types=country,region,district,place,locality,address` +
+    `&types=${encodeURIComponent(types)}` +
     `&autocomplete=true` +
     `&access_token=${token}`;
 

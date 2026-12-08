@@ -21,7 +21,27 @@ interface OrteListeProps {
   categories: Category[];
 }
 
-const LAENDER = ["Deutschland", "Österreich", "Schweiz"] as const;
+const PREFERRED_LAENDER = ["Deutschland", "Österreich", "Schweiz"] as const;
+const GPS_STORAGE_KEY = "ff_liste_gps_v1";
+
+function readSavedGps(): { lat: number; lon: number } | null {
+  try {
+    const raw = sessionStorage.getItem(GPS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { lat?: unknown; lon?: unknown };
+    if (
+      typeof parsed.lat === "number" &&
+      typeof parsed.lon === "number" &&
+      Number.isFinite(parsed.lat) &&
+      Number.isFinite(parsed.lon)
+    ) {
+      return { lat: parsed.lat, lon: parsed.lon };
+    }
+  } catch {
+    // Ignorujemy brak dostępu lub uszkodzone dane w sessionStorage
+  }
+  return null;
+}
 
 export default function OrteListe({ places, categories }: OrteListeProps) {
   // Stan query string synchronizowany po hydracji (utrzymuje pełną cache-owalność HTML na CDN).
@@ -85,6 +105,14 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
   const menuClipRef = useRef<HTMLDivElement>(null);
   const kategorieBarRef = useRef<HTMLDivElement>(null);
 
+  const closeCategoryMenu = useCallback(() => {
+    const active = document.activeElement as HTMLElement | null;
+    if (active && menuClipRef.current?.contains(active)) {
+      active.blur();
+    }
+    setMenuOpen(false);
+  }, []);
+
   useEffect(() => {
     if (!menuOpen) return;
 
@@ -96,10 +124,10 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
       ) {
         return;
       }
-      setMenuOpen(false);
+      closeCategoryMenu();
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") closeCategoryMenu();
     };
 
     document.addEventListener("pointerdown", onPointerDown);
@@ -108,7 +136,7 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [menuOpen]);
+  }, [menuOpen, closeCategoryMenu]);
 
   const [gps, setGps] = useState<
     | { state: "off" }
@@ -117,6 +145,13 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
     | { state: "error"; message: string }
   >({ state: "off" });
 
+  useEffect(() => {
+    const saved = readSavedGps();
+    if (saved) {
+      setGps({ state: "on", lat: saved.lat, lon: saved.lon });
+    }
+  }, []);
+
   const requestLocation = useCallback(() => {
     if (!("geolocation" in navigator)) {
       setGps({ state: "error", message: "Standort wird nicht unterstützt." });
@@ -124,12 +159,22 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
     }
     setGps({ state: "locating" });
     navigator.geolocation.getCurrentPosition(
-      (pos) =>
-        setGps({
-          state: "on",
+      (pos) => {
+        const coords = {
           lat: pos.coords.latitude,
           lon: pos.coords.longitude,
-        }),
+        };
+        try {
+          sessionStorage.setItem(GPS_STORAGE_KEY, JSON.stringify(coords));
+        } catch {
+          // Ignorujemy brak dostępu do sessionStorage
+        }
+        setGps({
+          state: "on",
+          lat: coords.lat,
+          lon: coords.lon,
+        });
+      },
       () =>
         setGps({
           state: "error",
@@ -137,6 +182,15 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
         }),
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 },
     );
+  }, []);
+
+  const clearLocation = useCallback(() => {
+    try {
+      sessionStorage.removeItem(GPS_STORAGE_KEY);
+    } catch {
+      // Ignorujemy brak dostępu do sessionStorage
+    }
+    setGps({ state: "off" });
   }, []);
 
   const setParam = useCallback(
@@ -169,7 +223,26 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
     ? categories.find((c) => cityToSegment(c.name) === kategorieParam)
     : undefined;
 
-  const activeLand = LAENDER.find((l) => cityToSegment(l) === landParam);
+  const availableLaender = useMemo(() => {
+    const unique = new Set<string>();
+    for (const place of places) {
+      const land = place.Land?.trim();
+      if (land) unique.add(land);
+    }
+    const preferredOrder = new Map<string, number>(
+      PREFERRED_LAENDER.map((land, idx) => [land, idx]),
+    );
+    return [...unique].sort((a, b) => {
+      const ia = preferredOrder.get(a);
+      const ib = preferredOrder.get(b);
+      if (ia !== undefined && ib !== undefined) return ia - ib;
+      if (ia !== undefined) return -1;
+      if (ib !== undefined) return 1;
+      return a.localeCompare(b, "de");
+    });
+  }, [places]);
+
+  const activeLand = availableLaender.find((l) => cityToSegment(l) === landParam);
 
   const matchesZert = useCallback(
     (place: Place) =>
@@ -184,7 +257,7 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
     () =>
       places.filter((place) => {
         if (stadtParam && cityToSegment(place.Stadt) !== stadtParam) return false;
-        if (activeLand && place.Land !== activeLand) return false;
+        if (activeLand && place.Land?.trim() !== activeLand) return false;
         if (
           activeCategory &&
           !place.Kategorie.some((c) => c.id === activeCategory.id)
@@ -238,7 +311,7 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
   const cityOptions = useMemo<CityOption[]>(() => {
     const map = new Map<string, CityOption>();
     for (const place of places) {
-      if (activeLand && place.Land !== activeLand) continue;
+      if (activeLand && place.Land?.trim() !== activeLand) continue;
       if (
         activeCategory &&
         !place.Kategorie.some((c) => c.id === activeCategory.id)
@@ -254,7 +327,7 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
         map.set(segment, {
           segment,
           name: place.Stadt!.trim(),
-          land: place.Land,
+          land: place.Land?.trim(),
           count: 1,
         });
     }
@@ -265,18 +338,20 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
 
   const landChips = useMemo(
     () =>
-      LAENDER.map((land) => ({
-        land,
-        segment: cityToSegment(land),
-        count: places.filter(
-          (p) =>
-            p.Land === land &&
-            (!activeCategory ||
-              p.Kategorie.some((c) => c.id === activeCategory.id)) &&
-            matchesZert(p),
-        ).length,
-      })).filter((l) => l.count > 0),
-    [places, activeCategory, matchesZert],
+      availableLaender
+        .map((land) => ({
+          land,
+          segment: cityToSegment(land),
+          count: places.filter(
+            (p) =>
+              p.Land?.trim() === land &&
+              (!activeCategory ||
+                p.Kategorie.some((c) => c.id === activeCategory.id)) &&
+              matchesZert(p),
+          ).length,
+        }))
+        .filter((l) => l.count > 0),
+    [availableLaender, places, activeCategory, matchesZert],
   );
 
   const landResetCount = useMemo(
@@ -293,7 +368,7 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
   const categoryResetCount = useMemo(
     () =>
       places.filter(
-        (p) => (!activeLand || p.Land === activeLand) && matchesZert(p),
+        (p) => (!activeLand || p.Land?.trim() === activeLand) && matchesZert(p),
       ).length,
     [places, activeLand, matchesZert],
   );
@@ -305,7 +380,7 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
         cat.id,
         places.filter(
           (p) =>
-            (!activeLand || p.Land === activeLand) &&
+            (!activeLand || p.Land?.trim() === activeLand) &&
             p.Kategorie.some((c) => c.id === cat.id) &&
             matchesZert(p),
         ).length,
@@ -335,10 +410,10 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
 
   const chooseCategory = useCallback(
     (cat: Category | null) => {
-      setMenuOpen(false);
+      closeCategoryMenu();
       setParam("kategorie", cat ? cityToSegment(cat.name) : "");
     },
-    [setParam],
+    [setParam, closeCategoryMenu],
   );
 
   const toggleZert = useCallback(() => setZertOpen((v) => !v), []);
@@ -355,7 +430,24 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
       {/* Über den Karten: Standort-Sortierung & Zertifikate */}
       <div className={styles.aboveCards}>
         {gps.state === "on" ? (
-          <span className={styles.gpsLabel}>Nach Entfernung sortiert</span>
+          <button
+            type="button"
+            className={styles.gpsBtn}
+            onClick={clearLocation}
+            title="Entfernungssortierung zurücksetzen"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" stroke="#fc6c14" strokeWidth="2" />
+              <circle cx="12" cy="12" r="3.5" fill="#fc6c14" />
+            </svg>
+            Nach Entfernung sortiert ✕
+          </button>
         ) : (
           <button
             type="button"
@@ -501,7 +593,10 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
             type="button"
             className={styles.kategorieBar}
             style={barColor ? { backgroundColor: barColor } : undefined}
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={() => {
+              if (menuOpen) closeCategoryMenu();
+              else setMenuOpen(true);
+            }}
             aria-haspopup="true"
             aria-expanded={menuOpen}
           >
