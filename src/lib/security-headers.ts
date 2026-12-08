@@ -81,7 +81,8 @@ export function buildCspHeader(
 ): string {
   const scriptSources = [
     "'self'",
-    ...(isDev ? ["'unsafe-inline'", "'unsafe-eval'"] : scriptHashes),
+    ...(scriptHashes.length > 0 && !isDev ? scriptHashes : ["'unsafe-inline'"]),
+    ...(isDev ? ["'unsafe-eval'"] : []),
     "https://challenges.cloudflare.com",
     "https://static.cloudflareinsights.com",
   ].join(" ");

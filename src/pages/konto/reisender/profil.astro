@@ -56,12 +56,14 @@ const profile = user.profile;
 
   <script>
     import { logoutUser } from "@/stores/auth";
-    document.querySelectorAll<HTMLAnchorElement>("[data-ff-logout]").forEach((el) => {
-      if (el.dataset.ffLogoutBound) return;
-      el.dataset.ffLogoutBound = "1";
-      el.addEventListener("click", (e) => {
-        e.preventDefault();
-        void logoutUser("/");
+    document.addEventListener("astro:page-load", () => {
+      document.querySelectorAll<HTMLAnchorElement>("[data-ff-logout]").forEach((el) => {
+        if (el.dataset.ffLogoutBound) return;
+        el.dataset.ffLogoutBound = "1";
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          void logoutUser("/");
+        });
       });
     });
   </script>
