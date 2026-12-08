@@ -1,5 +1,28 @@
 /* Enhanced reset.css with iPhone Safari optimizations */
 
+/* Native MPA View Transitions API (compatible with strict SHA-256 CSP & Cloudflare Zaraz) */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+  animation-timing-function: ease-out;
+}
+
+::view-transition-old(ff-header),
+::view-transition-new(ff-header) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
 html {
   box-sizing: border-box;
   -webkit-font-smoothing: antialiased;

@@ -5,12 +5,7 @@
 import UserMenu from "./auth/UserMenu";
 ---
 
-<header
-  class="header"
-  transition:persist="ff-header"
-  transition:name="ff-header"
-  transition:animate="none"
->
+<header class="header">
   <div class="logo">
     <a href="/">
       <img
@@ -225,19 +220,15 @@ import UserMenu from "./auth/UserMenu";
         setOpen(false);
       }
     });
-
-    document.addEventListener("astro:before-preparation", () => {
-      if (isOpen) setOpen(false);
-    });
   }
 
   initMobileMenu();
-  document.addEventListener("astro:page-load", initMobileMenu);
 </script>
 
 <style>
   .header {
     position: relative;
+    view-transition-name: ff-header;
     padding-left: max(2vw, env(safe-area-inset-left));
     padding-right: max(2vw, env(safe-area-inset-right));
     height: 90px;

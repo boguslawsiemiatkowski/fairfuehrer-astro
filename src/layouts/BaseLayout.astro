@@ -1,7 +1,6 @@
 ---
 // src/layouts/BaseLayout.astro
 import { Font } from "astro:assets";
-import { ClientRouter } from "astro:transitions";
 import "../styles/reset.css";
 import "../styles/ios-safari-fixes.css";
 import Header from "../components/Header.astro";
@@ -89,9 +88,6 @@ const organizationJsonLd = JSON.stringify({
     <Font cssVariable="--font-anton" preload />
     <Font cssVariable="--font-fira" />
 
-    <!-- Astro View Transitions: płynna nawigacja SPA-like z zachowaniem Header i stanu -->
-    <ClientRouter />
-
     <!-- Structured Data: Organization -->
     <script type="application/ld+json" is:inline set:html={organizationJsonLd} />
 
@@ -104,8 +100,8 @@ const organizationJsonLd = JSON.stringify({
     </main>
     <Footer />
     <ScrollToTop />
-    <CookieBanner client:load transition:persist="ff-cookie-banner" />
-    <AppPromoModal client:idle transition:persist="ff-app-promo" />
+    <CookieBanner client:load />
+    <AppPromoModal client:idle />
 
     <!-- Bundled client utilities (loaded via 'self', zero inline JS for strict CSP):
          iPhone Safari --vh fix, iOS AudioContext unlock, 1st-party error reporter, Zaraz SPA pageview -->
@@ -163,7 +159,6 @@ const organizationJsonLd = JSON.stringify({
       // 3. Global 1st-party error reporter -> Directus web_error_logs
       const win = window as unknown as {
         __ffErrorReporterAttached?: boolean;
-        zaraz?: { spaPageview?: () => void };
       };
       if (!win.__ffErrorReporterAttached) {
         win.__ffErrorReporterAttached = true;
@@ -203,20 +198,6 @@ const organizationJsonLd = JSON.stringify({
           sendReport("window:unhandledrejection", msg);
         });
       }
-
-      // 4. Cloudflare Zaraz SPA pageview tracking on ClientRouter navigations
-      let isInitialPageLoad = true;
-      document.addEventListener("astro:page-load", () => {
-        if (isInitialPageLoad) {
-          isInitialPageLoad = false;
-          return;
-        }
-        try {
-          win.zaraz?.spaPageview?.();
-        } catch {
-          // Zaraz not active (e.g. local dev)
-        }
-      });
     </script>
   </body>
 </html>

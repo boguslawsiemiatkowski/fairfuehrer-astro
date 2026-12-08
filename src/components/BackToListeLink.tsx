@@ -3,7 +3,6 @@
 // Przywraca ostatnio wybrane przez użytkownika filtry na /liste (miasto, kategoria, kraj, certyfikat).
 
 import { useSyncExternalStore } from "react";
-import { navigate } from "astro:transitions/client";
 import { MoveLeft } from "lucide-react";
 
 export const LAST_LISTE_URL_KEY = "fairfuehrer:lastListeUrl";
@@ -76,7 +75,7 @@ export default function BackToListeLink({
       );
       if (latestUrl !== backHref) {
         e.preventDefault();
-        void navigate(latestUrl);
+        window.location.assign(latestUrl);
       }
     } catch {
       // Ignorujemy brak dostępu do sessionStorage
