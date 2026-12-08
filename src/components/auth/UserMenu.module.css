@@ -11,15 +11,23 @@
 }
 
 .loginLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 96px;
+  height: 35px;
+  box-sizing: border-box;
   font-family: var(--font-fira);
   font-size: 0.9rem;
   font-weight: 600;
   background-color: #fc6c14;
   color: #ffffff;
   text-decoration: none;
-  padding: 0.4rem 1rem;
+  padding: 0 1rem;
   border: 1px solid #000000;
   border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition:
     background-color 0.2s,
     color 0.2s;

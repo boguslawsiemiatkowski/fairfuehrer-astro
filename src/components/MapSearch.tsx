@@ -375,13 +375,30 @@ export default function MapSearch({
             </div>
           ) : (
             results.map((result, index) => {
-              const badgeLabel =
+              const geoStyle =
                 result.feature_type === "country"
-                  ? "Land"
-                  : result.feature_type === "region" ||
-                      result.feature_type === "district"
-                    ? "Region"
-                    : "Ort";
+                  ? {
+                      label: "Land",
+                      iconClass: styles.suggestionIconCountry,
+                      badgeClass: styles.suggestionBadgeCountry,
+                    }
+                  : result.feature_type === "region"
+                    ? {
+                        label: "Region",
+                        iconClass: styles.suggestionIconRegion,
+                        badgeClass: styles.suggestionBadgeRegion,
+                      }
+                    : result.feature_type === "district"
+                      ? {
+                          label: "Kreis",
+                          iconClass: styles.suggestionIconDistrict,
+                          badgeClass: styles.suggestionBadgeDistrict,
+                        }
+                      : {
+                          label: "Ort",
+                          iconClass: styles.suggestionIconPlace,
+                          badgeClass: styles.suggestionBadgePlace,
+                        };
               return (
                 <div
                   key={result.id}
@@ -393,7 +410,7 @@ export default function MapSearch({
                   }`}
                 >
                   <div
-                    className={`${styles.suggestionIcon} ${styles.suggestionIconGeo}`}
+                    className={`${styles.suggestionIcon} ${geoStyle.iconClass}`}
                   >
                     <svg
                       width="15"
@@ -413,9 +430,9 @@ export default function MapSearch({
                   <div className={styles.suggestionContent}>
                     <div className={styles.suggestionTitleRow}>
                       <span
-                        className={`${styles.suggestionBadge} ${styles.suggestionBadgeGeo}`}
+                        className={`${styles.suggestionBadge} ${geoStyle.badgeClass}`}
                       >
-                        {badgeLabel}
+                        {geoStyle.label}
                       </span>
                       <div className={styles.suggestionTitle}>
                         {result.name}

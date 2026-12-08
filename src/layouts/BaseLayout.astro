@@ -134,7 +134,11 @@ const organizationJsonLd = JSON.stringify({
     <slot name="head" />
   </head>
   <body>
-    <Header transition:persist="ff-header" />
+    <Header
+      transition:persist="ff-header"
+      transition:name="ff-header"
+      transition:animate="none"
+    />
     <main>
       <slot />
     </main>
