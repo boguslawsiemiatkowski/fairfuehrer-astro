@@ -1,6 +1,7 @@
 // src/components/auth/LoginForm.tsx
 import { useState, useCallback, useRef } from "react";
 import { actions } from "astro:actions";
+import { refreshAuth } from "@/stores/auth";
 import { PUBLIC_TURNSTILE_SITE_KEY } from "astro:env/client";
 import type { FormErrors } from "@/types/auth";
 import TurnstileWidget, {
@@ -94,9 +95,8 @@ export default function LoginForm({
       password,
       turnstileToken,
     });
-    setIsSubmitting(false);
-
     if (error || !data?.success) {
+      setIsSubmitting(false);
       setErrors({
         general:
           data?.error ??
@@ -107,7 +107,13 @@ export default function LoginForm({
       return;
     }
 
-    window.location.assign(redirectTo);
+    try {
+      await refreshAuth();
+      const { navigate } = await import("astro:transitions/client");
+      await navigate(redirectTo);
+    } catch {
+      window.location.assign(redirectTo);
+    }
   }
 
   async function handleMagicLink(e: React.FormEvent) {

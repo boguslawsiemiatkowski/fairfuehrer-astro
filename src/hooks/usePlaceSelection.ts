@@ -194,7 +194,7 @@ export function usePlaceSelection(
       closePanelTimeoutRef.current = setTimeout(() => {
         closePanelTimeoutRef.current = null;
         setIsPanelOpen(false);
-      }, 580);
+      }, 760);
     },
     [mapRef, animatePinSize, syncUrl],
   );

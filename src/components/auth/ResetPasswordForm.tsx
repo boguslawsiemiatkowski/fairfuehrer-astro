@@ -1,6 +1,7 @@
 // src/components/auth/ResetPasswordForm.tsx
 import { useEffect, useState } from "react";
 import { actions } from "astro:actions";
+import { refreshAuth } from "@/stores/auth";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { strongPasswordSchema, firstZodError } from "@/lib/validations/api";
 import type { FormErrors } from "@/types/auth";
@@ -62,10 +63,16 @@ export default function ResetPasswordForm() {
     }
 
     setSuccess(true);
-    setTimeout(
-      () => window.location.assign(data.redirectTo ?? "/konto"),
-      2000,
-    );
+    setTimeout(async () => {
+      const target = data.redirectTo ?? "/konto";
+      try {
+        await refreshAuth();
+        const { navigate } = await import("astro:transitions/client");
+        await navigate(target);
+      } catch {
+        window.location.assign(target);
+      }
+    }, 2000);
   }
 
   if (isInvalidLink) {
