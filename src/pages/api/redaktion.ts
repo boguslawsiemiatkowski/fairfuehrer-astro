@@ -5,6 +5,7 @@ import { sanitizeWordHtml } from "@/lib/orte-shared";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getDirectusEnv } from "@/lib/env";
+import { resolveUniquePlaceSlug } from "@/lib/directus-slug";
 import { createRedaktionSchema, firstZodError } from "@/lib/validations/api";
 
 // Sehenswertes = id 1 w Directus (wymuszane serwerowo).
@@ -85,8 +86,15 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       Authorization: `Bearer ${directusToken}`,
     };
 
+    const generatedSlug = await resolveUniquePlaceSlug(
+      directusUrl,
+      directusToken,
+      String(body.Name).trim(),
+    );
+
     const pinData: Record<string, unknown> = {
       Name: String(body.Name).trim(),
+      slug: generatedSlug,
       Adresse: String(body.Adresse).trim(),
       Stadt: String(body.Stadt).trim(),
       Land: body.Land ?? null,

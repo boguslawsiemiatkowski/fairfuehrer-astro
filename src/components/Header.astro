@@ -22,11 +22,11 @@ import UserMenu from "./auth/UserMenu";
 
   <!-- Desktop Navigation -->
   <nav class="nav" aria-label="Hauptnavigation">
-    <a href="/" class="nav-link">Home</a>
-    <a href="/karte" class="nav-link">Karte</a>
-    <a href="/liste" class="nav-link">Liste</a>
-    <a href="/partner-werden" class="nav-link">Partner</a>
-    <a href="/ueber-uns" class="nav-link">Über uns</a>
+    <a href="/" class="nav-link" data-astro-prefetch="hover">Home</a>
+    <a href="/karte" class="nav-link" data-astro-prefetch="hover">Karte</a>
+    <a href="/liste" class="nav-link" data-astro-prefetch="hover">Liste</a>
+    <a href="/partner-werden" class="nav-link" data-astro-prefetch="hover">Partner</a>
+    <a href="/ueber-uns" class="nav-link" data-astro-prefetch="hover">Über uns</a>
 
     <UserMenu client:load />
 

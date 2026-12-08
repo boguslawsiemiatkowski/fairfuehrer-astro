@@ -10,7 +10,7 @@ export default defineConfig({
   output: "server",
   prefetch: {
     prefetchAll: true,
-    defaultStrategy: "hover",
+    defaultStrategy: "tap",
   },
   integrations: [react()],
   adapter: cloudflare({

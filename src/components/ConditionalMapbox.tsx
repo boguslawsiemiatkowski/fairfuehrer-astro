@@ -1,5 +1,5 @@
 // src/components/ConditionalMapbox.tsx
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useStore } from "@nanostores/react";
 import { $hasConsented, $showBanner, initCookieStore } from "@/stores/cookies";
 import { MapSkeleton } from "./MapWithFilters";
@@ -10,14 +10,16 @@ interface ConditionalMapboxProps {
 }
 
 export function ConditionalMapbox({ children }: ConditionalMapboxProps) {
+  const [hydrated, setHydrated] = useState(false);
   const hasConsented = useStore($hasConsented);
   const showBanner = useStore($showBanner);
 
   useEffect(() => {
     initCookieStore();
+    setHydrated(true);
   }, []);
 
-  if (!hasConsented && !showBanner) {
+  if (!hydrated || (!hasConsented && !showBanner)) {
     return <MapSkeleton />;
   }
 

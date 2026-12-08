@@ -1,5 +1,5 @@
 // src/components/ConditionalMuxVideo.tsx
-import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useStore } from "@nanostores/react";
 import {
   $cookiePreferences,
@@ -58,15 +58,17 @@ export function ConditionalMuxVideo({
   fill,
   className,
 }: ConditionalMuxVideoProps) {
+  const [hydrated, setHydrated] = useState(false);
   const preferences = useStore($cookiePreferences);
   const hasConsented = useStore($hasConsented);
   const showBanner = useStore($showBanner);
 
   useEffect(() => {
     initCookieStore();
+    setHydrated(true);
   }, []);
 
-  if (!hasConsented && !showBanner) {
+  if (!hydrated || (!hasConsented && !showBanner)) {
     return (
       <div style={{ ...noticeBoxStyle, minHeight: "220px" }} aria-busy="true" />
     );

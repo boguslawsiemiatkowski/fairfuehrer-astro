@@ -5,6 +5,7 @@ import { sanitizeExternalUrl, sanitizeWordHtml } from "@/lib/orte-shared";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getDirectusEnv } from "@/lib/env";
+import { resolveUniquePlaceSlug } from "@/lib/directus-slug";
 import { LINK_TEXT } from "@/lib/audiopin-constants";
 import { createAudiopinSchema, firstZodError } from "@/lib/validations/api";
 import { isPremiumActiveForDates } from "@/types/auth";
@@ -110,8 +111,15 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       Authorization: `Bearer ${directusToken}`,
     };
 
+    const generatedSlug = await resolveUniquePlaceSlug(
+      directusUrl,
+      directusToken,
+      String(body.Name).trim(),
+    );
+
     const pinData: Record<string, unknown> = {
       Name: String(body.Name).trim(),
+      slug: generatedSlug,
       Adresse: String(body.Adresse).trim(),
       Stadt: String(body.Stadt).trim(),
       Land:

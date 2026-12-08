@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { getSiteUrl } from "@/lib/env";
+import { getDirectusEnv, getSiteUrl } from "@/lib/env";
 import { getCountry, getTaxBucket } from "@/lib/countries";
 import {
   authEmailSchema,
@@ -730,6 +730,46 @@ export const authActions = {
           success: false,
           error: "Partnerprofil konnte nicht gespeichert werden.",
         };
+      }
+
+      // Synchronizuj Unternehmensname / Email w powiązanym pinie w Directusie (non-blocking)
+      if ("company_name" in safeUpdate || "business_email" in safeUpdate) {
+        try {
+          const { data: partnerRow } = await supabase
+            .from("partner_profiles")
+            .select("pin_id")
+            .eq("id", user.id)
+            .maybeSingle();
+
+          const pinId = partnerRow?.pin_id;
+          if (pinId) {
+            const { DIRECTUS_URL: directusUrl, DIRECTUS_TOKEN: directusToken } =
+              getDirectusEnv();
+            if (directusToken) {
+              const directusPatch: Record<string, unknown> = {};
+              if ("company_name" in safeUpdate) {
+                directusPatch.Unternehmensname = safeUpdate.company_name;
+              }
+              if ("business_email" in safeUpdate) {
+                directusPatch.Email = safeUpdate.business_email;
+              }
+              await fetch(`${directusUrl}/items/Orte/${pinId}`, {
+                method: "PATCH",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${directusToken}`,
+                },
+                body: JSON.stringify(directusPatch),
+                signal: AbortSignal.timeout(4000),
+              });
+            }
+          }
+        } catch (syncErr) {
+          console.warn(
+            "updatePartnerProfile Directus sync failed:",
+            syncErr instanceof Error ? syncErr.message : String(syncErr),
+          );
+        }
       }
 
       return { success: true };

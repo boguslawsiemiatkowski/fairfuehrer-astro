@@ -4,6 +4,7 @@ import { sanitizeExternalUrl, sanitizeWordHtml } from "@/lib/orte-shared";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getDirectusEnv } from "@/lib/env";
+import { resolveUniquePlaceSlug } from "@/lib/directus-slug";
 import { LINK_TEXT } from "@/lib/audiopin-constants";
 import { firstZodError, patchAudiopinSchema } from "@/lib/validations/api";
 import { isPremiumActiveForDates } from "@/types/auth";
@@ -101,15 +102,23 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
     }
 
     let istEntwurf = false;
+    let existingSlug: string | null = null;
+    let existingName: string | null = null;
     const statusRes = await fetch(
-      `${directusUrl}/items/Orte/${pinId}?fields=Bearbeitungsstatus`,
+      `${directusUrl}/items/Orte/${pinId}?fields=Bearbeitungsstatus,slug,Name`,
       { headers: { Authorization: `Bearer ${directusToken}` } },
     );
     if (statusRes.ok) {
       const statusJson = (await statusRes.json()) as {
-        data?: { Bearbeitungsstatus?: string };
+        data?: {
+          Bearbeitungsstatus?: string;
+          slug?: string | null;
+          Name?: string | null;
+        };
       };
       istEntwurf = statusJson.data?.Bearbeitungsstatus === "entwurf";
+      existingSlug = statusJson.data?.slug?.trim() || null;
+      existingName = statusJson.data?.Name?.trim() || null;
     }
 
     if (!isPremium && !istEntwurf) {
@@ -244,6 +253,24 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
       patchData.Bearbeitungsstatus = isPremium
         ? "veroeffentlicht"
         : "ausstehend";
+    }
+
+    // Upewnij się, że pin zawsze ma poprawny `slug`:
+    // - jeśli w Directusie `slug` jest pusty, generujemy go z nowej lub istniejącej nazwy,
+    // - jeśli pin jest jeszcze szkicem i zmieniono nazwę, aktualizujemy `slug` do nowej nazwy.
+    const effectiveName =
+      (typeof patchData.Name === "string" ? patchData.Name.trim() : null) ||
+      existingName;
+    if (
+      effectiveName &&
+      (!existingSlug || (istEntwurf && typeof patchData.Name === "string"))
+    ) {
+      patchData.slug = await resolveUniquePlaceSlug(
+        directusUrl,
+        directusToken,
+        effectiveName,
+        pinId,
+      );
     }
 
     const response = await fetch(`${directusUrl}/items/Orte/${pinId}`, {

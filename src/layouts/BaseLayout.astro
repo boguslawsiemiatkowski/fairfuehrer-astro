@@ -192,5 +192,46 @@ const organizationJsonLd = JSON.stringify({
         });
       })();
     </script>
+
+    <!-- Global 1st-party error reporter -> Directus web_error_logs -->
+    <script is:inline>
+      (function () {
+        if (window.__ffErrorReporterAttached) return;
+        window.__ffErrorReporterAttached = true;
+        var sent = 0;
+        var seen = {};
+        function sendReport(context, message) {
+          if (sent >= 5) return;
+          var key = context + ":" + message;
+          if (seen[key]) return;
+          seen[key] = true;
+          sent++;
+          try {
+            fetch("/api/error-report", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                context: context,
+                message: String(message || "Unknown error").slice(0, 1000),
+                url: window.location.pathname + window.location.search,
+              }),
+              keepalive: true,
+            }).catch(function () {});
+          } catch (_e) {}
+        }
+        window.addEventListener("error", function (event) {
+          if (!event || !event.message) return;
+          sendReport("window:error", event.message);
+        });
+        window.addEventListener("unhandledrejection", function (event) {
+          var reason = event && event.reason;
+          var msg =
+            reason && typeof reason === "object" && "message" in reason
+              ? reason.message
+              : String(reason || "Unhandled promise rejection");
+          sendReport("window:unhandledrejection", msg);
+        });
+      })();
+    </script>
   </body>
 </html>
