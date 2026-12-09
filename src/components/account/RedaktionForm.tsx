@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { MailCheck, RefreshCw } from "lucide-react";
 import StudioTipps from "@/components/account/StudioTipps";
 import ErrorModal from "@/components/account/ErrorModal";
 import type { AuthUser } from "@/types/auth";
@@ -297,14 +298,35 @@ export default function RedaktionForm({
 
       {success ? (
         <div className={styles.form} role="status">
-          <div className={styles.successBox}>
-            <p className={styles.successText}>{t.success_message}</p>
+          <div
+            className={styles.successBox}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "1rem",
+              textAlign: "center",
+              padding: "2rem 1.5rem",
+            }}
+          >
+            <MailCheck size={42} color="#166534" aria-hidden="true" />
+            <p className={styles.successText} style={{ textAlign: "center" }}>
+              {t.success_message}
+            </p>
             <button
               type="button"
               className={styles.newPinBtn}
+              style={{
+                display: "inline-flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "0.4rem",
+                padding: "0.75rem 1.2rem",
+              }}
               onClick={() => setSuccess(false)}
             >
-              Neuen Pin einreichen
+              <RefreshCw size={22} aria-hidden="true" />
+              <span>Neuen Pin einreichen</span>
             </button>
           </div>
         </div>

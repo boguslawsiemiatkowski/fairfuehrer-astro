@@ -1,6 +1,7 @@
 // src/components/auth/UserMenu.tsx
 import { useState, useRef, useEffect } from "react";
 import { useStore } from "@nanostores/react";
+import { Sparkles } from "lucide-react";
 import {
   $authLoading,
   $authUser,
@@ -85,13 +86,14 @@ export default function UserMenu() {
                 isPro ? styles.userBadgePremium : styles.userBadgeStandard
               }
             >
+              <Sparkles size={12} aria-hidden="true" />
               {isPartner
                 ? isPro
-                  ? "★ Partner-Pin Aktiv"
-                  : "Partner*in (Basis)"
+                  ? "Partner-Pin Aktiv (Pro)"
+                  : "Basis-Konto"
                 : isPro
-                  ? "★ Fairführer+"
-                  : "Reisende*r"}
+                  ? "Fairführer+ (Pro)"
+                  : "Basis-Konto"}
             </span>
           </div>
           <div className={styles.divider} />

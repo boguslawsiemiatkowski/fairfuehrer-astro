@@ -1,5 +1,6 @@
 // src/components/account/AccountContactForm.tsx
 import { useState } from "react";
+import { MailCheck, RefreshCw } from "lucide-react";
 import type { AccountContactFormContent } from "@/types";
 import type { AuthUser } from "@/types/auth";
 import ErrorModal from "./ErrorModal";
@@ -128,13 +129,15 @@ export default function AccountContactForm({
 
       {status === "success" ? (
         <div className={styles.successBox} role="status">
+          <MailCheck size={42} color="#166534" aria-hidden="true" />
           <p className={styles.successText}>{t.success_message}</p>
           <button
             type="button"
-            className={styles.button}
+            className={styles.resetFormBtn}
             onClick={() => setStatus("idle")}
           >
-            Neue Nachricht schreiben
+            <RefreshCw size={22} aria-hidden="true" />
+            <span>Neue Nachricht schreiben</span>
           </button>
         </div>
       ) : (

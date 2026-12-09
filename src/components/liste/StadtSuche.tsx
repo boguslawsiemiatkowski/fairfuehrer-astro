@@ -2,6 +2,7 @@
 // Suchfeld mit Vorschlagsliste für Städte auf /liste.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Search } from "lucide-react";
 import { normalizeForSearch } from "@/lib/orte-shared";
 import styles from "./OrteListe.module.css";
 
@@ -123,20 +124,12 @@ export default function StadtSuche({
       </div>
 
       <div className={styles.searchBar}>
-        <svg
+        <Search
           className={styles.searchIcon}
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinecap="round"
+          size={22}
+          strokeWidth={2.4}
           aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="m21 21-4.3-4.3" />
-        </svg>
+        />
 
         <input
           type="text"

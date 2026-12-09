@@ -1,4 +1,5 @@
 // src/components/CookieSettings.tsx
+import { Cookie } from "lucide-react";
 import { openCookieSettings } from "@/stores/cookies";
 import styles from "./CookieSettings.module.css";
 
@@ -10,7 +11,8 @@ export default function CookieSettings() {
       onClick={openCookieSettings}
       aria-label="Cookies"
     >
-      🍪 Cookies
+      <Cookie size={15} aria-hidden="true" />
+      Cookies
     </button>
   );
 }

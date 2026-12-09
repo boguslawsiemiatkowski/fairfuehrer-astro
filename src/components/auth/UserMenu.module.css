@@ -121,28 +121,33 @@
 }
 
 .userBadgePremium {
-  display: inline-block;
-  padding: 0.1rem 0.55rem 0.12rem;
-  background: #2e7d32;
-  border: 0.5px solid #18222f;
-  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.55rem;
+  background: #fc6c14;
+  border: 1.5px solid #18222f;
+  color: #ffffff;
   font-family: var(--font-fira);
   font-size: 0.68rem;
   font-weight: 700;
-  border-radius: 999px;
-  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .userBadgeStandard {
-  display: inline-block;
-  padding: 0.12rem 0.55rem;
-  background: #f5ebd0;
-  color: #18222f;
-  border: 0.5px solid #18222f;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.55rem;
+  background: #18222f;
+  color: #ffffff;
+  border: 1.5px solid #18222f;
   font-family: var(--font-fira);
   font-size: 0.68rem;
-  font-weight: 600;
-  border-radius: 999px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .item {

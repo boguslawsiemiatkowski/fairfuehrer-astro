@@ -1,5 +1,6 @@
 // src/components/account/PartnerSubscriptionForm.tsx
 import { useState, useEffect } from "react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { refreshAuth } from "@/stores/auth";
 import type { CompanySize, TaxBucket } from "@/types/auth";
 import ErrorModal from "./ErrorModal";
@@ -218,7 +219,9 @@ export default function PartnerSubscriptionForm({
 
     return (
       <div className={styles.activeBox}>
-        <span className={styles.activeIcon}>✓</span>
+        <span className={styles.activeIcon}>
+          <Check size={24} strokeWidth={2.6} aria-hidden="true" />
+        </span>
         <h3 className={styles.activeTitle}>Partner Pin — aktiv</h3>
 
         {justActivated && (
@@ -235,8 +238,18 @@ export default function PartnerSubscriptionForm({
         )}
 
         <div className={styles.activeActions}>
-          <a href="/konto/partner/audiopin" className={styles.studioCtaButton}>
-            Zum Partner-Pin Studio (Live-Vorschau &amp; Bearbeitung) →
+          <a
+            href="/konto/partner/audiopin"
+            className={styles.studioCtaButton}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "0.45rem",
+            }}
+          >
+            Zum Partner-Pin Studio (Live-Vorschau &amp; Bearbeitung)
+            <ArrowRight size={17} aria-hidden="true" />
           </a>
 
           <button
@@ -276,13 +289,19 @@ export default function PartnerSubscriptionForm({
           <button
             type="button"
             className={styles.backButton}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.35rem",
+            }}
             onClick={() => {
               setError(null);
               setStep("active");
             }}
             disabled={savingSize}
           >
-            ← Zurück zum Abo-Status
+            <ArrowLeft size={15} aria-hidden="true" />
+            Zurück zum Abo-Status
           </button>
         )}
 
@@ -356,22 +375,34 @@ export default function PartnerSubscriptionForm({
         <button
           type="button"
           className={styles.backButton}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.35rem",
+          }}
           onClick={() => setStep("size")}
           disabled={loadingPayment}
         >
-          ← Unternehmensgröße ändern
+          <ArrowLeft size={15} aria-hidden="true" />
+          Unternehmensgröße ändern
         </button>
         {hasActiveAbo && (
           <button
             type="button"
             className={styles.backButton}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.35rem",
+            }}
             onClick={() => {
               setError(null);
               setStep("active");
             }}
             disabled={loadingPayment}
           >
-            ← Zurück zum Abo-Status
+            <ArrowLeft size={15} aria-hidden="true" />
+            Zurück zum Abo-Status
           </button>
         )}
       </div>

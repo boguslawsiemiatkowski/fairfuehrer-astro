@@ -4,6 +4,7 @@
 // ohne Neuladen über window.history.replaceState + popstate synchronisiert.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronRight, CircleX, Globe } from "lucide-react";
 import type { Category, Place } from "@/types";
 import {
   LAST_LISTE_URL_KEY,
@@ -436,17 +437,9 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
             onClick={clearLocation}
             title="Entfernungssortierung zurücksetzen"
           >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" stroke="#fc6c14" strokeWidth="2" />
-              <circle cx="12" cy="12" r="3.5" fill="#fc6c14" />
-            </svg>
-            Nach Entfernung sortiert ✕
+            <Globe size={14} color="#fc6c14" aria-hidden="true" />
+            Nach Entfernung sortiert
+            <CircleX size={14} aria-hidden="true" />
           </button>
         ) : (
           <button
@@ -455,16 +448,7 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
             onClick={requestLocation}
             disabled={gps.state === "locating"}
           >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" stroke="#fc6c14" strokeWidth="2" />
-              <circle cx="12" cy="12" r="3.5" fill="#fc6c14" />
-            </svg>
+            <Globe size={14} color="#fc6c14" aria-hidden="true" />
             {gps.state === "locating"
               ? "Standort wird ermittelt …"
               : gps.state === "error"
@@ -630,12 +614,20 @@ export default function OrteListe({ places, categories }: OrteListeProps) {
                     }
                   }}
                 >
-                  ✕
+                  <CircleX size={18} aria-hidden="true" />
                 </span>
               </>
             ) : (
-              <span className={styles.kategorieBarText}>
-                Kategorie wählen ›
+              <span
+                className={styles.kategorieBarText}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.3rem",
+                }}
+              >
+                Kategorie wählen
+                <ChevronRight size={18} aria-hidden="true" />
               </span>
             )}
           </button>
