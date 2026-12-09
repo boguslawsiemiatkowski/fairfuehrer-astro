@@ -26,7 +26,7 @@ interface StudioHubProps {
   isPremium: boolean;
   busyAction: "unpublish" | "delete" | null;
   statusMessage: string | null;
-  statusSource?: "hero" | "manage";
+  statusSource?: "top" | "hero" | "manage";
   errorMessage: string | null;
   onClearError: () => void;
   onStartWizard: (stepId: StudioStepId) => void;
@@ -116,6 +116,12 @@ export default function StudioHub({
     <div className={styles.hub}>
       <ErrorModal message={errorMessage} onClose={onClearError} />
 
+      {statusMessage && statusSource === "top" && (
+        <div className={styles.noticeBanner} role="status">
+          {statusMessage}
+        </div>
+      )}
+
       <section className={styles.heroCard}>
         <div className={styles.badgeRow}>
           <span className={`${styles.statusBadge} ${statusClass}`}>
@@ -171,13 +177,13 @@ export default function StudioHub({
               <ExternalLink size={16} aria-hidden="true" />
             </a>
           )}
-        </div>
 
-        {statusMessage && statusSource === "hero" && (
-          <div className={styles.noticeBanner} role="status">
-            {statusMessage}
-          </div>
-        )}
+          {statusMessage && statusSource === "hero" && (
+            <div className={styles.noticeBanner} role="status">
+              {statusMessage}
+            </div>
+          )}
+        </div>
       </section>
 
       {pin && (
@@ -243,13 +249,13 @@ export default function StudioHub({
               <Trash2 size={16} aria-hidden="true" />
               Audiopin dauerhaft löschen
             </button>
-          </div>
 
-          {statusMessage && statusSource === "manage" && (
-            <div className={styles.noticeBanner} role="status">
-              {statusMessage}
-            </div>
-          )}
+            {statusMessage && statusSource === "manage" && (
+              <div className={styles.noticeBanner} role="status">
+                {statusMessage}
+              </div>
+            )}
+          </div>
         </section>
       )}
 

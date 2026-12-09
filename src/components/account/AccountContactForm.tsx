@@ -125,61 +125,71 @@ export default function AccountContactForm({
       />
 
       <h4 className={styles.title}>{t.title}</h4>
-      <p className={styles.lead}>{t.lead_text}</p>
 
-      <form onSubmit={handleSubmit} className={styles.form} noValidate>
-        <div className={styles.infoRow}>
-          <span className={styles.infoLabel}>{t.label_absender}</span>
-          <span className={styles.infoValue}>
-            {displayName ? `${displayName} (${displayEmail})` : displayEmail}
-          </span>
+      {status === "success" ? (
+        <div className={styles.successBox} role="status">
+          <p className={styles.successText}>{t.success_message}</p>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => setStatus("idle")}
+          >
+            Neue Nachricht schreiben
+          </button>
         </div>
+      ) : (
+        <>
+          <p className={styles.lead}>{t.lead_text}</p>
 
-        <div className={styles.field}>
-          <label htmlFor="ac-subject" className={styles.label}>
-            {t.label_betreff}
-          </label>
-          <input
-            id="ac-subject"
-            type="text"
-            className={styles.input}
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            disabled={status === "submitting"}
-            autoComplete="off"
-            required
-          />
-        </div>
+          <form onSubmit={handleSubmit} className={styles.form} noValidate>
+            <div className={styles.infoRow}>
+              <span className={styles.infoLabel}>{t.label_absender}</span>
+              <span className={styles.infoValue}>
+                {displayName ? `${displayName} (${displayEmail})` : displayEmail}
+              </span>
+            </div>
 
-        <div className={styles.field}>
-          <label htmlFor="ac-message" className={styles.label}>
-            {t.label_nachricht}
-          </label>
-          <textarea
-            id="ac-message"
-            className={styles.textarea}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            rows={6}
-            disabled={status === "submitting"}
-            required
-          />
-        </div>
+            <div className={styles.field}>
+              <label htmlFor="ac-subject" className={styles.label}>
+                {t.label_betreff}
+              </label>
+              <input
+                id="ac-subject"
+                type="text"
+                className={styles.input}
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                disabled={status === "submitting"}
+                autoComplete="off"
+                required
+              />
+            </div>
 
-        <button
-          type="submit"
-          className={styles.button}
-          disabled={status === "submitting"}
-        >
-          {status === "submitting" ? t.button_sending_text : t.button_text}
-        </button>
+            <div className={styles.field}>
+              <label htmlFor="ac-message" className={styles.label}>
+                {t.label_nachricht}
+              </label>
+              <textarea
+                id="ac-message"
+                className={styles.textarea}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                rows={6}
+                disabled={status === "submitting"}
+                required
+              />
+            </div>
 
-        {status === "success" && (
-          <div className={styles.successBox} role="status">
-            <p className={styles.successText}>{t.success_message}</p>
-          </div>
-        )}
-      </form>
+            <button
+              type="submit"
+              className={styles.button}
+              disabled={status === "submitting"}
+            >
+              {status === "submitting" ? t.button_sending_text : t.button_text}
+            </button>
+          </form>
+        </>
+      )}
     </div>
   );
 }

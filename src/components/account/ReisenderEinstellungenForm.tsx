@@ -148,18 +148,20 @@ export default function ReisenderEinstellungenForm({ initialUser }: Props) {
               autoComplete="email"
             />
           </div>
-          <button
-            type="submit"
-            className={styles.button}
-            disabled={isEmailSubmitting}
-          >
-            {isEmailSubmitting ? "Wird gesendet…" : "Ändern"}
-          </button>
-          {emailSuccess && (
-            <p className={styles.successMessage} role="status">
-              Bestätigungslink wurde an Ihre neue Adresse gesendet.
-            </p>
-          )}
+          <div className={styles.actionRow}>
+            <button
+              type="submit"
+              className={styles.button}
+              disabled={isEmailSubmitting}
+            >
+              {isEmailSubmitting ? "Wird gesendet…" : "Ändern"}
+            </button>
+            {emailSuccess && (
+              <p className={styles.successMessage} role="status">
+                Bestätigungslink wurde an Ihre neue Adresse gesendet.
+              </p>
+            )}
+          </div>
         </form>
       </section>
 
@@ -203,18 +205,20 @@ export default function ReisenderEinstellungenForm({ initialUser }: Props) {
               </span>
             )}
           </div>
-          <button
-            type="submit"
-            className={styles.button}
-            disabled={isPwSubmitting}
-          >
-            {isPwSubmitting ? "Wird gespeichert…" : "Passwort aktualisieren"}
-          </button>
-          {pwSuccess && (
-            <p className={styles.successMessage} role="status">
-              Passwort erfolgreich geändert.
-            </p>
-          )}
+          <div className={styles.actionRow}>
+            <button
+              type="submit"
+              className={styles.button}
+              disabled={isPwSubmitting}
+            >
+              {isPwSubmitting ? "Wird gespeichert…" : "Passwort aktualisieren"}
+            </button>
+            {pwSuccess && (
+              <p className={styles.successMessage} role="status">
+                Passwort erfolgreich geändert.
+              </p>
+            )}
+          </div>
         </form>
       </section>
 

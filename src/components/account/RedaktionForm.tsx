@@ -295,7 +295,21 @@ export default function RedaktionForm({
         }}
       />
 
-      <form onSubmit={handleSubmit} className={styles.form} noValidate>
+      {success ? (
+        <div className={styles.form} role="status">
+          <div className={styles.successBox}>
+            <p className={styles.successText}>{t.success_message}</p>
+            <button
+              type="button"
+              className={styles.newPinBtn}
+              onClick={() => setSuccess(false)}
+            >
+              Neuen Pin einreichen
+            </button>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className={styles.form} noValidate>
         {/* Name — na gorze, poniewaz to najwazniejsze pole. */}
         <div className={styles.field}>
           <label htmlFor="name" className={styles.label}>
@@ -528,14 +542,9 @@ export default function RedaktionForm({
           {isSubmitting ? t.button_sending_text : t.button_text}
         </button>
 
-        {success && (
-          <div className={styles.successBox} role="status">
-            <p className={styles.successText}>{t.success_message}</p>
-          </div>
-        )}
-
         <p className={styles.hintCentered}>{t.hint_moderation}</p>
       </form>
+      )}
     </div>
   );
 }

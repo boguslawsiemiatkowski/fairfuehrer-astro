@@ -124,9 +124,9 @@ export default function AudioPinStudio({
     null,
   );
   const [hubStatus, setHubStatus] = useState<string | null>(null);
-  const [hubStatusSource, setHubStatusSource] = useState<"hero" | "manage">(
-    "hero",
-  );
+  const [hubStatusSource, setHubStatusSource] = useState<
+    "top" | "hero" | "manage"
+  >("hero");
   const [hubError, setHubError] = useState<string | null>(null);
 
   // Śledzenie usuniętych zdjęć z galerii (do wysłania w PATCH Galerie_delete)
@@ -523,7 +523,7 @@ export default function AudioPinStudio({
       setPin(null);
       setFormState(EMPTY_FORM_STATE);
       deletedGalleryIdsRef.current = [];
-      setHubStatusSource("hero");
+      setHubStatusSource("top");
       setHubStatus(
         "Dein Audiopin und alle zugehörigen Dateien wurden dauerhaft gelöscht.",
       );

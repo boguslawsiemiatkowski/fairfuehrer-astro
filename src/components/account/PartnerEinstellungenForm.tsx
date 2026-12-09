@@ -71,17 +71,6 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
   const [companySuccess, setCompanySuccess] = useState(false);
   const [isCompanySubmitting, setIsCompanySubmitting] = useState(false);
 
-  // --- Social Media ---
-  const [instagramUrl, setInstagramUrl] = useState(
-    partner?.instagram_url ?? "",
-  );
-  const [facebookUrl, setFacebookUrl] = useState(partner?.facebook_url ?? "");
-  const [tiktokUrl, setTiktokUrl] = useState(partner?.tiktok_url ?? "");
-  const [youtubeUrl, setYoutubeUrl] = useState(partner?.youtube_url ?? "");
-  const [socialErrors, setSocialErrors] = useState<FormErrors>({});
-  const [socialSuccess, setSocialSuccess] = useState(false);
-  const [isSocialSubmitting, setIsSocialSubmitting] = useState(false);
-
   // --- Konto löschen ---
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -208,31 +197,6 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
     setCompanySuccess(true);
   }
 
-  async function handleSocialUpdate(e: React.FormEvent) {
-    e.preventDefault();
-    setSocialErrors({});
-    setSocialSuccess(false);
-    setIsSocialSubmitting(true);
-    const { data, error } = await actions.auth.updatePartnerProfile({
-      instagram_url: instagramUrl.trim() || null,
-      facebook_url: facebookUrl.trim() || null,
-      tiktok_url: tiktokUrl.trim() || null,
-      youtube_url: youtubeUrl.trim() || null,
-    });
-    setIsSocialSubmitting(false);
-    if (error || !data?.success) {
-      setSocialErrors({
-        general:
-          data?.error ??
-          error?.message ??
-          "Social-Media-Links konnten nicht gespeichert werden.",
-      });
-      return;
-    }
-    await refreshAuth();
-    setSocialSuccess(true);
-  }
-
   async function handleDeleteAccount() {
     if (deleteConfirm !== "LÖSCHEN") {
       setDeleteError('Bitte geben Sie "LÖSCHEN" zur Bestätigung ein.');
@@ -257,7 +221,6 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
     pwErrors.general ??
     contactErrors.general ??
     companyErrors.general ??
-    socialErrors.general ??
     deleteError ??
     null;
 
@@ -266,7 +229,6 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
     setPwErrors((prev) => ({ ...prev, general: undefined }));
     setContactErrors((prev) => ({ ...prev, general: undefined }));
     setCompanyErrors((prev) => ({ ...prev, general: undefined }));
-    setSocialErrors((prev) => ({ ...prev, general: undefined }));
     setDeleteError(undefined);
   };
 
@@ -298,18 +260,20 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
               autoComplete="email"
             />
           </div>
-          <button
-            type="submit"
-            className={styles.button}
-            disabled={isLoginEmailSubmitting}
-          >
-            {isLoginEmailSubmitting ? "Wird gesendet…" : "Ändern"}
-          </button>
-          {loginEmailSuccess && (
-            <p className={styles.successMessage} role="status">
-              Bestätigungslink wurde an Ihre neue Adresse gesendet.
-            </p>
-          )}
+          <div className={styles.actionRow}>
+            <button
+              type="submit"
+              className={styles.button}
+              disabled={isLoginEmailSubmitting}
+            >
+              {isLoginEmailSubmitting ? "Wird gesendet…" : "Ändern"}
+            </button>
+            {loginEmailSuccess && (
+              <p className={styles.successMessage} role="status">
+                Bestätigungslink wurde an Ihre neue Adresse gesendet.
+              </p>
+            )}
+          </div>
         </form>
       </section>
 
@@ -354,18 +318,20 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
               </span>
             )}
           </div>
-          <button
-            type="submit"
-            className={styles.button}
-            disabled={isPwSubmitting}
-          >
-            {isPwSubmitting ? "Wird gespeichert…" : "Passwort aktualisieren"}
-          </button>
-          {pwSuccess && (
-            <p className={styles.successMessage} role="status">
-              Passwort erfolgreich geändert.
-            </p>
-          )}
+          <div className={styles.actionRow}>
+            <button
+              type="submit"
+              className={styles.button}
+              disabled={isPwSubmitting}
+            >
+              {isPwSubmitting ? "Wird gespeichert…" : "Passwort aktualisieren"}
+            </button>
+            {pwSuccess && (
+              <p className={styles.successMessage} role="status">
+                Passwort erfolgreich geändert.
+              </p>
+            )}
+          </div>
         </form>
       </section>
 
@@ -429,18 +395,20 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
               autoComplete="tel"
             />
           </div>
-          <button
-            type="submit"
-            className={styles.button}
-            disabled={isContactSubmitting}
-          >
-            {isContactSubmitting ? "Wird gespeichert…" : "Aktualisieren"}
-          </button>
-          {contactSuccess && (
-            <p className={styles.successMessage} role="status">
-              Kontaktdaten erfolgreich aktualisiert.
-            </p>
-          )}
+          <div className={styles.actionRow}>
+            <button
+              type="submit"
+              className={styles.button}
+              disabled={isContactSubmitting}
+            >
+              {isContactSubmitting ? "Wird gespeichert…" : "Aktualisieren"}
+            </button>
+            {contactSuccess && (
+              <p className={styles.successMessage} role="status">
+                Kontaktdaten erfolgreich aktualisiert.
+              </p>
+            )}
+          </div>
         </form>
       </section>
 
@@ -583,93 +551,20 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
               NL usw.). Nicht anwendbar für die Schweiz und Liechtenstein.
             </span>
           </div>
-          <button
-            type="submit"
-            className={styles.button}
-            disabled={isCompanySubmitting}
-          >
-            {isCompanySubmitting ? "Wird gespeichert…" : "Aktualisieren"}
-          </button>
-          {companySuccess && (
-            <p className={styles.successMessage} role="status">
-              Unternehmensdaten erfolgreich aktualisiert.
-            </p>
-          )}
-        </form>
-      </section>
-
-      {/* Social Media */}
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Social Media</h2>
-        <form onSubmit={handleSocialUpdate} className={styles.form} noValidate>
-          <div className={styles.field}>
-            <label htmlFor="instagram-url" className={styles.label}>
-              Instagram
-            </label>
-            <input
-              id="instagram-url"
-              type="url"
-              className={styles.input}
-              value={instagramUrl}
-              onChange={(e) => setInstagramUrl(e.target.value)}
-              placeholder="https://instagram.com/..."
-              autoComplete="off"
-            />
+          <div className={styles.actionRow}>
+            <button
+              type="submit"
+              className={styles.button}
+              disabled={isCompanySubmitting}
+            >
+              {isCompanySubmitting ? "Wird gespeichert…" : "Aktualisieren"}
+            </button>
+            {companySuccess && (
+              <p className={styles.successMessage} role="status">
+                Unternehmensdaten erfolgreich aktualisiert.
+              </p>
+            )}
           </div>
-          <div className={styles.field}>
-            <label htmlFor="facebook-url" className={styles.label}>
-              Facebook
-            </label>
-            <input
-              id="facebook-url"
-              type="url"
-              className={styles.input}
-              value={facebookUrl}
-              onChange={(e) => setFacebookUrl(e.target.value)}
-              placeholder="https://facebook.com/..."
-              autoComplete="off"
-            />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="tiktok-url" className={styles.label}>
-              TikTok
-            </label>
-            <input
-              id="tiktok-url"
-              type="url"
-              className={styles.input}
-              value={tiktokUrl}
-              onChange={(e) => setTiktokUrl(e.target.value)}
-              placeholder="https://tiktok.com/@..."
-              autoComplete="off"
-            />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="youtube-url" className={styles.label}>
-              YouTube
-            </label>
-            <input
-              id="youtube-url"
-              type="url"
-              className={styles.input}
-              value={youtubeUrl}
-              onChange={(e) => setYoutubeUrl(e.target.value)}
-              placeholder="https://youtube.com/..."
-              autoComplete="off"
-            />
-          </div>
-          <button
-            type="submit"
-            className={styles.button}
-            disabled={isSocialSubmitting}
-          >
-            {isSocialSubmitting ? "Wird gespeichert…" : "Aktualisieren"}
-          </button>
-          {socialSuccess && (
-            <p className={styles.successMessage} role="status">
-              Social-Media-Links erfolgreich aktualisiert.
-            </p>
-          )}
         </form>
       </section>
 
