@@ -1,0 +1,110 @@
+/* src/components/account/ErrorModal.module.css */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(24, 34, 47, 0.62);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: fadeIn 0.16s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border: 2px solid #18222f;
+  box-shadow: 6px 6px 0 #b91c1c;
+  padding: 1.5rem 1.6rem;
+  font-family: var(--font-fira);
+  color: #18222f;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.icon {
+  color: #b91c1c;
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-anton);
+  font-size: 1.45rem;
+  font-weight: 400;
+  color: #18222f;
+  line-height: 1.15;
+}
+
+.closeIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: #ffffff;
+  border: 1.5px solid #18222f;
+  color: #18222f;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.closeIconBtn:hover {
+  background: #f1f5f9;
+}
+
+.message {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.25rem;
+}
+
+.confirmBtn {
+  padding: 0.65rem 1.25rem;
+  background: #18222f;
+  color: #ffffff;
+  border: 2px solid #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.confirmBtn:hover {
+  background: #b91c1c;
+  border-color: #18222f;
+}

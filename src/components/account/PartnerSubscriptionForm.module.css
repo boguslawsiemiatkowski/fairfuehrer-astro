@@ -5,16 +5,16 @@
   padding: 1.5rem 1.75rem;
   background-color: #ffffff;
   border: 2px solid #18222f;
-  box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  box-shadow: 5px 5px 0 #18222f;
 }
 
 .stepLabel {
   font-family: var(--font-fira);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: #2e7d32;
+  letter-spacing: 0.08em;
+  color: #fc6c14;
   margin: 0;
 }
 

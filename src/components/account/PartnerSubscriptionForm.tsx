@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { refreshAuth } from "@/stores/auth";
 import type { CompanySize, TaxBucket } from "@/types/auth";
+import ErrorModal from "./ErrorModal";
 import styles from "./PartnerSubscriptionForm.module.css";
 
 const COMPANY_SIZE_OPTIONS: {
@@ -264,9 +265,27 @@ export default function PartnerSubscriptionForm({
     );
   }
 
+  const hasActiveAbo = isPremiumActive || Boolean(activatedUntil);
+
   if (step === "size") {
     return (
       <div className={styles.form}>
+        <ErrorModal message={error} onClose={() => setError(null)} />
+
+        {hasActiveAbo && (
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={() => {
+              setError(null);
+              setStep("active");
+            }}
+            disabled={savingSize}
+          >
+            ← Zurück zum Abo-Status
+          </button>
+        )}
+
         <p className={styles.stepLabel}>Schritt 1 von 2</p>
         <h3 className={styles.stepTitle}>Wie groß ist Ihr Unternehmen?</h3>
         <p className={styles.stepHint}>
@@ -313,8 +332,6 @@ export default function PartnerSubscriptionForm({
           })}
         </div>
 
-        {error && <p className={styles.error}>{error}</p>}
-
         <button
           type="button"
           className={styles.primaryButton}
@@ -333,14 +350,31 @@ export default function PartnerSubscriptionForm({
 
   return (
     <div className={styles.form}>
-      <button
-        type="button"
-        className={styles.backButton}
-        onClick={() => setStep("size")}
-        disabled={loadingPayment}
-      >
-        ← Zurück
-      </button>
+      <ErrorModal message={error} onClose={() => setError(null)} />
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
+        <button
+          type="button"
+          className={styles.backButton}
+          onClick={() => setStep("size")}
+          disabled={loadingPayment}
+        >
+          ← Unternehmensgröße ändern
+        </button>
+        {hasActiveAbo && (
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={() => {
+              setError(null);
+              setStep("active");
+            }}
+            disabled={loadingPayment}
+          >
+            ← Zurück zum Abo-Status
+          </button>
+        )}
+      </div>
 
       <p className={styles.stepLabel}>Schritt 2 von 2</p>
       <h3 className={styles.stepTitle}>Jährliche Partnerschaft abschließen</h3>
@@ -447,8 +481,6 @@ export default function PartnerSubscriptionForm({
           verlängern.
         </p>
       </div>
-
-      {error && <p className={styles.error}>{error}</p>}
 
       <button
         type="button"

@@ -1,6 +1,7 @@
 // src/components/account/studio/StudioFullscreenWizard.tsx
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Save, Send, X } from "lucide-react";
+import ErrorModal from "@/components/account/ErrorModal";
 import {
   isStepFilled,
   STUDIO_STEPS,
@@ -31,6 +32,7 @@ interface StudioFullscreenWizardProps {
   publishing: boolean;
   draftSavedAt: number | null;
   submitError: string | null;
+  onClearErrors: () => void;
   onChange: (patch: Partial<StudioFormState>) => void;
   onUploadTitelbild: (file: File) => Promise<void>;
   onRemoveTitelbild: () => void;
@@ -56,6 +58,7 @@ export default function StudioFullscreenWizard({
   publishing,
   draftSavedAt,
   submitError,
+  onClearErrors,
   onChange,
   onUploadTitelbild,
   onRemoveTitelbild,
@@ -161,6 +164,8 @@ export default function StudioFullscreenWizard({
         ? "Jetzt veröffentlichen"
         : "Zur Prüfung einreichen";
 
+  const activeError = validationError || submitError || uploadError;
+
   return (
     <div
       className={styles.overlay}
@@ -168,6 +173,14 @@ export default function StudioFullscreenWizard({
       aria-modal="true"
       aria-label="FairFührer Audiopin Studio"
     >
+      <ErrorModal
+        message={activeError}
+        onClose={() => {
+          setValidationError(null);
+          onClearErrors();
+        }}
+      />
+
       <div className={styles.topProgressTrack} aria-hidden="true">
         <div
           className={styles.topProgressFill}
@@ -265,8 +278,8 @@ export default function StudioFullscreenWizard({
               kategorienOptions={kategorienOptions}
               zertOptions={zertOptions}
               uploading={uploading}
-              uploadError={uploadError}
-              validationError={validationError || submitError}
+              uploadError={null}
+              validationError={null}
               onChange={onChange}
               onUploadTitelbild={onUploadTitelbild}
               onRemoveTitelbild={onRemoveTitelbild}
@@ -284,7 +297,7 @@ export default function StudioFullscreenWizard({
               kategorienOptions={kategorienOptions}
               zertOptions={zertOptions}
               isPremium={isPremium}
-              submitError={submitError || validationError}
+              submitError={null}
               onJumpToStep={goToStepId}
             />
           )}

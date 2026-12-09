@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import StudioTipps from "@/components/account/StudioTipps";
+import ErrorModal from "@/components/account/ErrorModal";
 import type { AuthUser } from "@/types/auth";
 import {
   fetchMapboxGeoSuggestions,
@@ -266,26 +267,20 @@ export default function RedaktionForm({
 
   if (!user) return null;
 
-  if (success) {
-    return (
-      <div className={styles.wrapper}>
-        <h1 className={styles.title}>{t.title}</h1>
-        <div className={styles.successBox}>
-          <p className={styles.successText}>{t.success_message}</p>
-          <button
-            type="button"
-            className={styles.newPinBtn}
-            onClick={() => setSuccess(false)}
-          >
-            Neuen Pin einreichen
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const activeModalError =
+    submitError ?? titelbildError ?? audioError ?? galerieError ?? null;
+
+  const clearModalError = () => {
+    setSubmitError(null);
+    setTitelbildError(null);
+    setAudioError(null);
+    setGalerieError(null);
+  };
 
   return (
     <div className={styles.wrapper}>
+      <ErrorModal message={activeModalError} onClose={clearModalError} />
+
       <h1 className={styles.title}>{t.title}</h1>
       <div
         className={styles.subtitle}
@@ -301,8 +296,6 @@ export default function RedaktionForm({
       />
 
       <form onSubmit={handleSubmit} className={styles.form} noValidate>
-        {submitError && <p className={styles.errorMessage}>{submitError}</p>}
-
         {/* Name — na gorze, poniewaz to najwazniejsze pole. */}
         <div className={styles.field}>
           <label htmlFor="name" className={styles.label}>
@@ -534,6 +527,12 @@ export default function RedaktionForm({
         <button type="submit" className={styles.button} disabled={isSubmitting}>
           {isSubmitting ? t.button_sending_text : t.button_text}
         </button>
+
+        {success && (
+          <div className={styles.successBox} role="status">
+            <p className={styles.successText}>{t.success_message}</p>
+          </div>
+        )}
 
         <p className={styles.hintCentered}>{t.hint_moderation}</p>
       </form>

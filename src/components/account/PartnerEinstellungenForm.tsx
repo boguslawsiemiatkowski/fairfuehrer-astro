@@ -6,6 +6,7 @@ import { COUNTRIES } from "@/lib/countries";
 import type { AuthUser, FormErrors } from "@/types/auth";
 import PasswordInput from "@/components/PasswordInput";
 import PasswordChecklist from "@/components/PasswordChecklist";
+import ErrorModal from "./ErrorModal";
 import styles from "./Einstellungen.module.css";
 
 function validatePassword(password: string): string | null {
@@ -251,22 +252,34 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
     window.location.assign("/");
   }
 
+  const activeModalError =
+    loginEmailError ??
+    pwErrors.general ??
+    contactErrors.general ??
+    companyErrors.general ??
+    socialErrors.general ??
+    deleteError ??
+    null;
+
+  const clearModalError = () => {
+    setLoginEmailError(undefined);
+    setPwErrors((prev) => ({ ...prev, general: undefined }));
+    setContactErrors((prev) => ({ ...prev, general: undefined }));
+    setCompanyErrors((prev) => ({ ...prev, general: undefined }));
+    setSocialErrors((prev) => ({ ...prev, general: undefined }));
+    setDeleteError(undefined);
+  };
+
   return (
     <div className={styles.wrapper}>
+      <ErrorModal message={activeModalError} onClose={clearModalError} />
+
       {/* Anmelde-E-Mail */}
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Anmelde-E-Mail ändern</h2>
         <p className={styles.currentValue}>
           Aktuelle Adresse: <strong>{initialUser.email ?? "—"}</strong>
         </p>
-        {loginEmailError && (
-          <p className={styles.errorMessage}>{loginEmailError}</p>
-        )}
-        {loginEmailSuccess && (
-          <p className={styles.successMessage}>
-            Bestätigungslink wurde an Ihre neue Adresse gesendet.
-          </p>
-        )}
         <form
           onSubmit={handleLoginEmailChange}
           className={styles.form}
@@ -292,18 +305,17 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
           >
             {isLoginEmailSubmitting ? "Wird gesendet…" : "Ändern"}
           </button>
+          {loginEmailSuccess && (
+            <p className={styles.successMessage} role="status">
+              Bestätigungslink wurde an Ihre neue Adresse gesendet.
+            </p>
+          )}
         </form>
       </section>
 
       {/* Passwort */}
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Passwort ändern</h2>
-        {pwErrors.general && (
-          <p className={styles.errorMessage}>{pwErrors.general}</p>
-        )}
-        {pwSuccess && (
-          <p className={styles.successMessage}>Passwort erfolgreich geändert.</p>
-        )}
         <form
           onSubmit={handlePasswordChange}
           className={styles.form}
@@ -349,20 +361,17 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
           >
             {isPwSubmitting ? "Wird gespeichert…" : "Passwort aktualisieren"}
           </button>
+          {pwSuccess && (
+            <p className={styles.successMessage} role="status">
+              Passwort erfolgreich geändert.
+            </p>
+          )}
         </form>
       </section>
 
       {/* Kontaktdaten */}
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Kontaktdaten</h2>
-        {contactErrors.general && (
-          <p className={styles.errorMessage}>{contactErrors.general}</p>
-        )}
-        {contactSuccess && (
-          <p className={styles.successMessage}>
-            Kontaktdaten erfolgreich aktualisiert.
-          </p>
-        )}
         <form
           onSubmit={handleContactUpdate}
           className={styles.form}
@@ -427,20 +436,17 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
           >
             {isContactSubmitting ? "Wird gespeichert…" : "Aktualisieren"}
           </button>
+          {contactSuccess && (
+            <p className={styles.successMessage} role="status">
+              Kontaktdaten erfolgreich aktualisiert.
+            </p>
+          )}
         </form>
       </section>
 
       {/* Unternehmensdaten */}
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Unternehmensdaten</h2>
-        {companyErrors.general && (
-          <p className={styles.errorMessage}>{companyErrors.general}</p>
-        )}
-        {companySuccess && (
-          <p className={styles.successMessage}>
-            Unternehmensdaten erfolgreich aktualisiert.
-          </p>
-        )}
         <form
           onSubmit={handleCompanyUpdate}
           className={styles.form}
@@ -584,20 +590,17 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
           >
             {isCompanySubmitting ? "Wird gespeichert…" : "Aktualisieren"}
           </button>
+          {companySuccess && (
+            <p className={styles.successMessage} role="status">
+              Unternehmensdaten erfolgreich aktualisiert.
+            </p>
+          )}
         </form>
       </section>
 
       {/* Social Media */}
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Social Media</h2>
-        {socialErrors.general && (
-          <p className={styles.errorMessage}>{socialErrors.general}</p>
-        )}
-        {socialSuccess && (
-          <p className={styles.successMessage}>
-            Social-Media-Links erfolgreich aktualisiert.
-          </p>
-        )}
         <form onSubmit={handleSocialUpdate} className={styles.form} noValidate>
           <div className={styles.field}>
             <label htmlFor="instagram-url" className={styles.label}>
@@ -662,6 +665,11 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
           >
             {isSocialSubmitting ? "Wird gespeichert…" : "Aktualisieren"}
           </button>
+          {socialSuccess && (
+            <p className={styles.successMessage} role="status">
+              Social-Media-Links erfolgreich aktualisiert.
+            </p>
+          )}
         </form>
       </section>
 
@@ -672,7 +680,6 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
           Diese Aktion ist <strong>unwiderruflich</strong>. Alle Ihre Daten
           werden dauerhaft gelöscht.
         </p>
-        {deleteError && <p className={styles.errorMessage}>{deleteError}</p>}
         <div className={styles.field}>
           <label htmlFor="delete-confirm" className={styles.label}>
             Geben Sie <strong>LÖSCHEN</strong> ein, um fortzufahren:

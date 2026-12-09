@@ -124,6 +124,9 @@ export default function AudioPinStudio({
     null,
   );
   const [hubStatus, setHubStatus] = useState<string | null>(null);
+  const [hubStatusSource, setHubStatusSource] = useState<"hero" | "manage">(
+    "hero",
+  );
   const [hubError, setHubError] = useState<string | null>(null);
 
   // Śledzenie usuniętych zdjęć z galerii (do wysłania w PATCH Galerie_delete)
@@ -446,6 +449,7 @@ export default function AudioPinStudio({
           setDraftSavedAt(Date.now());
           if (closeAfter) {
             setWizardOpen(false);
+            setHubStatusSource("hero");
             setHubStatus("Dein Entwurf wurde gespeichert.");
           }
         }
@@ -463,6 +467,7 @@ export default function AudioPinStudio({
       const ok = await persistPin("publish");
       if (ok) {
         setWizardOpen(false);
+        setHubStatusSource("hero");
         setHubStatus(
           isPremium
             ? "Dein Audiopin ist live veröffentlicht!"
@@ -492,6 +497,7 @@ export default function AudioPinStudio({
         return;
       }
       await loadPinById(pin.id);
+      setHubStatusSource("manage");
       setHubStatus(
         "Dein Audiopin wurde wieder in einen unveröffentlichten Entwurf umgewandelt.",
       );
@@ -517,6 +523,7 @@ export default function AudioPinStudio({
       setPin(null);
       setFormState(EMPTY_FORM_STATE);
       deletedGalleryIdsRef.current = [];
+      setHubStatusSource("hero");
       setHubStatus(
         "Dein Audiopin und alle zugehörigen Dateien wurden dauerhaft gelöscht.",
       );
@@ -558,7 +565,9 @@ export default function AudioPinStudio({
         isPremium={isPremium}
         busyAction={busyAction}
         statusMessage={hubStatus}
+        statusSource={hubStatusSource}
         errorMessage={hubError}
+        onClearError={() => setHubError(null)}
         onStartWizard={handleStartWizard}
         onUnpublish={handleUnpublish}
         onDeletePin={handleDeletePin}
@@ -578,6 +587,10 @@ export default function AudioPinStudio({
           publishing={publishing}
           draftSavedAt={draftSavedAt}
           submitError={submitError}
+          onClearErrors={() => {
+            setSubmitError(null);
+            setUploadError(null);
+          }}
           onChange={handleFieldChange}
           onUploadTitelbild={handleUploadTitelbild}
           onRemoveTitelbild={handleRemoveTitelbild}

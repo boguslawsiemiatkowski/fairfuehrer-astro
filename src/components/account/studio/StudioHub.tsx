@@ -10,6 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { cityToSegment } from "@/lib/orte-shared";
+import ErrorModal from "@/components/account/ErrorModal";
 import {
   CONTENT_STEPS,
   isStepFilled,
@@ -25,7 +26,9 @@ interface StudioHubProps {
   isPremium: boolean;
   busyAction: "unpublish" | "delete" | null;
   statusMessage: string | null;
+  statusSource?: "hero" | "manage";
   errorMessage: string | null;
+  onClearError: () => void;
   onStartWizard: (stepId: StudioStepId) => void;
   onUnpublish: () => Promise<void>;
   onDeletePin: () => Promise<void>;
@@ -37,7 +40,9 @@ export default function StudioHub({
   isPremium,
   busyAction,
   statusMessage,
+  statusSource = "hero",
   errorMessage,
+  onClearError,
   onStartWizard,
   onUnpublish,
   onDeletePin,
@@ -109,16 +114,7 @@ export default function StudioHub({
 
   return (
     <div className={styles.hub}>
-      {statusMessage && (
-        <div className={styles.noticeBanner} role="status">
-          {statusMessage}
-        </div>
-      )}
-      {errorMessage && (
-        <div className={styles.errorBanner} role="alert">
-          {errorMessage}
-        </div>
-      )}
+      <ErrorModal message={errorMessage} onClose={onClearError} />
 
       <section className={styles.heroCard}>
         <div className={styles.badgeRow}>
@@ -176,6 +172,12 @@ export default function StudioHub({
             </a>
           )}
         </div>
+
+        {statusMessage && statusSource === "hero" && (
+          <div className={styles.noticeBanner} role="status">
+            {statusMessage}
+          </div>
+        )}
       </section>
 
       {pin && (
@@ -242,6 +244,12 @@ export default function StudioHub({
               Audiopin dauerhaft löschen
             </button>
           </div>
+
+          {statusMessage && statusSource === "manage" && (
+            <div className={styles.noticeBanner} role="status">
+              {statusMessage}
+            </div>
+          )}
         </section>
       )}
 

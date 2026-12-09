@@ -1,6 +1,7 @@
 .wrapper {
   width: 100%;
-  max-width: 860px;
+  max-width: 820px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -50,21 +51,20 @@
 .section {
   background-color: #ffffff;
   border: 2px solid #18222f;
-  box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+  box-shadow: 5px 5px 0 #18222f;
   padding: 1.5rem 1.75rem;
   margin: 0;
 }
 
 .sectionTitle {
-  font-family: var(--font-fira);
-  font-weight: 700;
-  font-size: 0.88rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-family: var(--font-anton);
+  font-weight: 400;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
   color: #18222f;
   margin: -1.5rem -1.75rem 1.35rem;
   padding: 0.95rem 1.75rem;
-  background-color: #f8faf8;
+  background-color: #f8f8ff;
   border-bottom: 2px solid #18222f;
 }
 
@@ -112,23 +112,22 @@
 
 .input {
   width: 100%;
-  padding: 0.75rem 1rem;
-  border: 1.5px solid #18222f;
+  padding: 0.78rem 0.95rem;
+  border: 2px solid #18222f;
   font-family: var(--font-fira);
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   color: #18222f;
-  background-color: #f9fffb;
+  background-color: #ffffff;
   transition:
     border-color 0.15s,
-    box-shadow 0.15s,
-    background-color 0.15s;
+    box-shadow 0.15s;
   box-sizing: border-box;
 }
 
 .input:focus {
   outline: none;
   border-color: #fc6c14;
-  box-shadow: 0 0 0 3px rgba(252, 108, 20, 0.12);
+  box-shadow: 0 0 0 3px rgba(252, 108, 20, 0.15);
   background-color: #ffffff;
 }
 
@@ -144,28 +143,26 @@
 }
 
 .button {
-  padding: 0.75rem 1.5rem;
-  background-color: #2e7d32;
+  padding: 0.8rem 1.5rem;
+  background-color: #fc6c14;
   color: #ffffff;
   border: 2px solid #18222f;
-  box-shadow: 3px 3px 0 #18222f;
+  box-shadow: 4px 4px 0 #18222f;
   font-family: var(--font-fira);
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   cursor: pointer;
   align-self: flex-start;
   transition:
     background-color 0.15s,
-    transform 0.15s,
-    box-shadow 0.15s;
+    transform 0.14s,
+    box-shadow 0.14s;
 }
 
 .button:hover:not(:disabled) {
-  background-color: #1b5e20;
+  background-color: #e55b08;
   transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 #18222f;
+  box-shadow: 5px 5px 0 #18222f;
 }
 
 .button:focus-visible {
@@ -197,32 +194,32 @@
 }
 
 .successMessage {
-  background: #f0fff4;
-  color: #1b5e20;
-  border: 1.5px solid #a5d6a7;
+  background: #dcfce7;
+  color: #14532d;
+  border: 1.5px solid #166534;
   padding: 0.75rem 1rem;
   font-family: var(--font-fira);
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   font-weight: 600;
-  margin-bottom: 0.75rem;
+  margin: 0.25rem 0 0;
 }
 
 .dangerZone {
-  border-color: #b22222;
-  background-color: #fffafa;
+  border-color: #b91c1c;
+  box-shadow: 5px 5px 0 #b91c1c;
+  background-color: #ffffff;
 }
 
 .sectionTitleDanger {
-  font-family: var(--font-fira);
-  font-size: 0.88rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #b22222;
+  font-family: var(--font-anton);
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #b91c1c;
   margin: -1.5rem -1.75rem 1.25rem;
   padding: 0.95rem 1.75rem;
-  background-color: #fff0f0;
-  border-bottom: 2px solid #b22222;
+  background-color: #fee2e2;
+  border-bottom: 2px solid #b91c1c;
 }
 
 .dangerText {

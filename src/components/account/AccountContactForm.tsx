@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { AccountContactFormContent } from "@/types";
 import type { AuthUser } from "@/types/auth";
+import ErrorModal from "./ErrorModal";
 import styles from "./AccountContactForm.module.css";
 
 const DEFAULTS = {
@@ -113,26 +114,20 @@ export default function AccountContactForm({
     ? `${styles.section} ${styles.sectionNoBorder}`
     : styles.section;
 
-  if (status === "success") {
-    return (
-      <div className={sectionClass}>
-        <div className={styles.successBox}>
-          <p className={styles.successText}>{t.success_message}</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className={sectionClass}>
+      <ErrorModal
+        message={status === "error" ? errorMsg : null}
+        onClose={() => {
+          setErrorMsg(undefined);
+          setStatus("idle");
+        }}
+      />
+
       <h4 className={styles.title}>{t.title}</h4>
       <p className={styles.lead}>{t.lead_text}</p>
 
       <form onSubmit={handleSubmit} className={styles.form} noValidate>
-        {status === "error" && errorMsg && (
-          <p className={styles.errorMsg}>{errorMsg}</p>
-        )}
-
         <div className={styles.infoRow}>
           <span className={styles.infoLabel}>{t.label_absender}</span>
           <span className={styles.infoValue}>
@@ -178,6 +173,12 @@ export default function AccountContactForm({
         >
           {status === "submitting" ? t.button_sending_text : t.button_text}
         </button>
+
+        {status === "success" && (
+          <div className={styles.successBox} role="status">
+            <p className={styles.successText}>{t.success_message}</p>
+          </div>
+        )}
       </form>
     </div>
   );

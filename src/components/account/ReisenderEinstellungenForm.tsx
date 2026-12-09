@@ -5,6 +5,7 @@ import { refreshAuth } from "@/stores/auth";
 import type { AuthUser, FormErrors } from "@/types/auth";
 import PasswordInput from "@/components/PasswordInput";
 import PasswordChecklist from "@/components/PasswordChecklist";
+import ErrorModal from "./ErrorModal";
 import styles from "./Einstellungen.module.css";
 
 function validatePassword(password: string): string | null {
@@ -115,19 +116,24 @@ export default function ReisenderEinstellungenForm({ initialUser }: Props) {
     window.location.assign("/");
   }
 
+  const activeModalError =
+    emailError ?? pwErrors.general ?? deleteError ?? null;
+
+  const clearModalError = () => {
+    setEmailError(undefined);
+    setPwErrors((prev) => ({ ...prev, general: undefined }));
+    setDeleteError(undefined);
+  };
+
   return (
     <div className={styles.wrapper}>
+      <ErrorModal message={activeModalError} onClose={clearModalError} />
+
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>E-Mail-Adresse ändern</h2>
         <p className={styles.currentValue}>
           Aktuelle Adresse: <strong>{initialUser.email ?? "—"}</strong>
         </p>
-        {emailError && <p className={styles.errorMessage}>{emailError}</p>}
-        {emailSuccess && (
-          <p className={styles.successMessage}>
-            Bestätigungslink wurde an Ihre neue Adresse gesendet.
-          </p>
-        )}
         <form onSubmit={handleEmailChange} className={styles.form} noValidate>
           <div className={styles.field}>
             <label htmlFor="new-email" className={styles.label}>
@@ -149,17 +155,16 @@ export default function ReisenderEinstellungenForm({ initialUser }: Props) {
           >
             {isEmailSubmitting ? "Wird gesendet…" : "Ändern"}
           </button>
+          {emailSuccess && (
+            <p className={styles.successMessage} role="status">
+              Bestätigungslink wurde an Ihre neue Adresse gesendet.
+            </p>
+          )}
         </form>
       </section>
 
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Passwort ändern</h2>
-        {pwErrors.general && (
-          <p className={styles.errorMessage}>{pwErrors.general}</p>
-        )}
-        {pwSuccess && (
-          <p className={styles.successMessage}>Passwort erfolgreich geändert.</p>
-        )}
         <form
           onSubmit={handlePasswordChange}
           className={styles.form}
@@ -205,6 +210,11 @@ export default function ReisenderEinstellungenForm({ initialUser }: Props) {
           >
             {isPwSubmitting ? "Wird gespeichert…" : "Passwort aktualisieren"}
           </button>
+          {pwSuccess && (
+            <p className={styles.successMessage} role="status">
+              Passwort erfolgreich geändert.
+            </p>
+          )}
         </form>
       </section>
 
@@ -214,7 +224,6 @@ export default function ReisenderEinstellungenForm({ initialUser }: Props) {
           Diese Aktion ist <strong>unwiderruflich</strong>. Alle Ihre Daten
           werden dauerhaft gelöscht.
         </p>
-        {deleteError && <p className={styles.errorMessage}>{deleteError}</p>}
         <div className={styles.field}>
           <label htmlFor="delete-confirm" className={styles.label}>
             Geben Sie <strong>LÖSCHEN</strong> ein, um fortzufahren:

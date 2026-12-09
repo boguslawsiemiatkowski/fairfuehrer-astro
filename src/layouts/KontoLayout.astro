@@ -71,13 +71,30 @@ const pageTitle = title ? `${title} — Konto` : "Mein Konto";
         <div class="roleBadges">
           <span class="role">{isPartner ? "Partner*in" : "Reisende*r"}</span>
           <span class={isPremium ? "roleBadgePremium" : "roleBadgeStandard"}>
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+              <path d="M20 3v4" />
+              <path d="M22 5h-4" />
+              <path d="M4 17v2" />
+              <path d="M5 18H3" />
+            </svg>
             {
               isPartner
                 ? isPremium
-                  ? "★ Partner-Pin Aktiv"
+                  ? "Partner-Pin Aktiv (Pro)"
                   : "Basis-Konto"
                 : isPremium
-                  ? "★ Fairführer+ Aktiv"
+                  ? "Fairführer+ (Pro)"
                   : "Basis-Konto"
             }
           </span>
@@ -132,7 +149,7 @@ const pageTitle = title ? `${title} — Konto` : "Mein Konto";
     min-height: 80dvh;
     margin: 0 auto;
     padding: 2.5rem 1.5rem 4rem;
-    background-color: #fff;
+    background-color: #f8f8ff;
   }
 
   .header {
@@ -168,43 +185,47 @@ const pageTitle = title ? `${title} — Konto` : "Mein Konto";
   }
 
   .role {
-    display: inline-block;
-    background-color: #18222f;
-    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    background-color: #ffffff;
+    color: #18222f;
+    border: 1.5px solid #18222f;
     font-family: var(--font-fira);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 700;
-    padding: 0.22rem 0.75rem;
-    border-radius: 100px;
+    padding: 0.28rem 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
 
   .roleBadgePremium {
-    display: inline-block;
-    background-color: #2e7d32;
-    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: #fc6c14;
+    color: #ffffff;
     font-family: var(--font-fira);
-    border: 1px solid #18222f;
+    border: 1.5px solid #18222f;
     font-size: 0.76rem;
     font-weight: 700;
-    padding: 0.17rem 0.75rem 0.2rem;
-    border-radius: 100px;
-    letter-spacing: 0.04em;
+    padding: 0.28rem 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
   }
 
   .roleBadgeStandard {
-    display: inline-block;
-    background-color: #f5ebd0;
-    color: #18222f;
-    border: 1px solid #18222f;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: #18222f;
+    color: #ffffff;
+    border: 1.5px solid #18222f;
     font-family: var(--font-fira);
     font-size: 0.76rem;
     font-weight: 700;
-    padding: 0.2rem 0.75rem;
-    border-radius: 100px;
+    padding: 0.28rem 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
   }
 
   .bannerSuccess {
@@ -233,9 +254,9 @@ const pageTitle = title ? `${title} — Konto` : "Mein Konto";
     max-width: 960px;
     margin: 0 auto;
     padding: 0.5rem;
-    background-color: #ff6815;
+    background-color: #fc6c14;
     border: 2px solid #18222f;
-    box-shadow: 0 6px 20px rgba(24, 34, 47, 0.06);
+    box-shadow: 4px 4px 0 #18222f;
   }
 
   .navItem {
