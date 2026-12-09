@@ -130,7 +130,7 @@ export const createRedaktionSchema = z.object({
   Galerie: z
     .array(uuidSchema)
     .max(6, "Maximal 6 Galeriebilder erlaubt.")
-    .optional(),
+    .nullish(),
 });
 
 export const accountContactSchema = z.object({
