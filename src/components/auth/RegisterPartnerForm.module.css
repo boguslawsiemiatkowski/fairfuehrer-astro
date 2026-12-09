@@ -2,57 +2,93 @@
 .card {
   background: #ffffff;
   border: 2px solid #18222f;
-  box-shadow: 5px 5px 0 #18222f;
-  padding: 2.5rem 2.25rem;
+  box-shadow: 6px 6px 0 #18222f;
   width: 100%;
-  max-width: 600px;
+  max-width: 640px;
+  overflow: hidden;
+}
+
+.cardHeader {
+  background: #f8f8ff;
+  border-bottom: 2px solid #18222f;
+  padding: 1.5rem 2rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cardBody {
+  padding: 1.75rem 2rem 2rem;
 }
 
 @media (max-width: 480px) {
-  .card {
-    padding: 1.85rem 1.35rem;
+  .cardHeader {
+    padding: 1.25rem 1.35rem 1.15rem;
+  }
+
+  .cardBody {
+    padding: 1.4rem 1.35rem 1.65rem;
   }
 }
 
 .back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: flex-start;
+  background: #ffffff;
+  border: 1.5px solid #18222f;
+  padding: 0.35rem 0.7rem;
   font-family: var(--font-fira);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: #18222f;
   text-decoration: none;
-  margin-bottom: 1.15rem;
-  transition: color 0.15s;
+  margin-bottom: 0.5rem;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 
 .back:hover {
+  background: #18222f;
+  color: #ffffff;
+}
+
+.kicker {
+  font-family: var(--font-fira);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: #fc6c14;
 }
 
 .title {
   font-family: var(--font-anton);
   font-weight: 400;
-  font-size: 2.1rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
+  letter-spacing: 0.01em;
+  line-height: 1.14;
   color: #18222f;
-  margin: 0 0 1.25rem;
+  margin: 0;
 }
 
 .sectionTitle {
   font-family: var(--font-anton);
   font-weight: 400;
-  font-size: 1.25rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
   color: #18222f;
   margin: 0.85rem 0 0.25rem;
-  padding: 0.45rem 0.75rem;
+  padding: 0.55rem 0.85rem;
   background-color: #f8f8ff;
-  border: 1.5px solid #18222f;
-  border-left: 4px solid #fc6c14;
+  border: 2px solid #18222f;
+  border-left: 5px solid #fc6c14;
+}
+
+.sectionTitle:first-child {
+  margin-top: 0;
 }
 
 .optional {
@@ -67,7 +103,7 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.05rem;
 }
 
 .row {
@@ -93,7 +129,7 @@
   font-size: 0.82rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: #18222f;
 }
 
@@ -108,17 +144,16 @@
 .input,
 .select {
   width: 100%;
-  padding: 0.75rem 1rem;
-  border: 1.5px solid #18222f;
+  padding: 0.78rem 0.95rem;
+  border: 2px solid #18222f;
   border-radius: 0;
   font-family: var(--font-fira);
-  font-size: 1rem;
+  font-size: 0.98rem;
   color: #18222f;
-  background: #f8f8ff;
+  background: #ffffff;
   transition:
     border-color 0.15s,
-    box-shadow 0.15s,
-    background-color 0.15s;
+    box-shadow 0.15s;
   box-sizing: border-box;
 }
 
@@ -127,12 +162,12 @@
   outline: none;
   border-color: #fc6c14;
   box-shadow: 0 0 0 3px rgba(252, 108, 20, 0.15);
-  background: #ffffff;
 }
 
 .input:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+  background: #f1f5f9;
 }
 
 .inputError {
@@ -149,33 +184,35 @@
 
 .submitButton {
   width: 100%;
-  padding: 0.9rem 1rem;
-  background: #18222f;
-  color: #fc6c14;
+  padding: 0.9rem 1.25rem;
+  background: #fc6c14;
+  color: #ffffff;
   border: 2px solid #18222f;
-  box-shadow: 3px 3px 0 #fc6c14;
+  box-shadow: 4px 4px 0 #18222f;
   font-family: var(--font-fira);
   font-size: 0.96rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   cursor: pointer;
   transition:
     background-color 0.15s,
-    color 0.15s,
-    box-shadow 0.15s,
-    transform 0.1s;
-  margin-top: 0.5rem;
+    transform 0.14s,
+    box-shadow 0.14s;
+  margin-top: 0.4rem;
 }
 
 .submitButton:hover:not(:disabled) {
-  background: #fc6c14;
-  color: #ffffff;
-  box-shadow: 3px 3px 0 #18222f;
+  background: #e55b08;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #18222f;
+}
+
+.submitButton:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 3px;
 }
 
 .submitButton:active:not(:disabled) {
-  transform: translate(1px, 1px);
+  transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 #18222f;
 }
 
@@ -183,18 +220,7 @@
   opacity: 0.55;
   cursor: not-allowed;
   box-shadow: none;
-}
-
-.errorMessage {
-  background: #fff0f0;
-  color: #c0392b;
-  border: 1.5px solid #18222f;
-  border-left: 4px solid #c0392b;
-  padding: 0.85rem 1rem;
-  font-family: var(--font-fira);
-  font-size: 0.875rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
+  transform: none;
 }
 
 .successBox {
@@ -202,8 +228,8 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 1rem;
-  padding: 0.5rem 0;
+  gap: 0.95rem;
+  padding: 0.25rem 0;
 }
 
 .successIconWrap {
@@ -212,21 +238,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #18222f;
-  color: #fc6c14;
-  border: 2px solid #18222f;
-  box-shadow: 3px 3px 0 #fc6c14;
+  background-color: #dcfce7;
+  border: 2px solid #166534;
+  box-shadow: 3px 3px 0 #18222f;
   margin-bottom: 0.25rem;
-}
-
-.successTitle {
-  font-family: var(--font-anton);
-  font-weight: 400;
-  font-size: 1.85rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: #18222f;
-  margin: 0;
 }
 
 .successText {
@@ -240,18 +255,18 @@
 .successHint {
   font-family: var(--font-fira);
   font-size: 0.85rem;
-  color: #5c6672;
-  background-color: #f8f8ff;
-  border: 1.5px solid #18222f;
+  color: #475569;
+  background-color: #f8faf8;
+  border: 1.5px solid #d5dbe0;
   padding: 0.55rem 0.85rem;
   margin: 0.25rem 0;
 }
 
 .loginLink {
   text-align: center;
-  margin-top: 1.5rem;
+  margin: 1.5rem 0 0;
   padding-top: 1.25rem;
-  border-top: 1.5px solid rgba(24, 34, 47, 0.15);
+  border-top: 1.5px solid #e2e8f0;
   font-family: var(--font-fira);
   font-size: 0.92rem;
   color: #18222f;
@@ -269,9 +284,9 @@
 
 .checkboxField {
   margin-top: -0.15rem;
-  background-color: #f8f8ff;
-  border: 1.5px solid #18222f;
-  padding: 0.65rem 0.85rem;
+  background-color: #f8faf8;
+  border: 1.5px solid #d5dbe0;
+  padding: 0.7rem 0.9rem;
 }
 
 .checkboxLabel {

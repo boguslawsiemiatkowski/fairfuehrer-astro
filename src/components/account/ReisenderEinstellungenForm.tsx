@@ -27,6 +27,19 @@ interface Props {
 }
 
 export default function ReisenderEinstellungenForm({ initialUser }: Props) {
+  const [currentUsername, setCurrentUsername] = useState(
+    initialUser.profile?.username ?? "",
+  );
+  const [username, setUsername] = useState(
+    initialUser.profile?.username ?? "",
+  );
+  const [usernameFieldError, setUsernameFieldError] = useState<
+    string | undefined
+  >();
+  const [usernameError, setUsernameError] = useState<string | undefined>();
+  const [usernameSuccess, setUsernameSuccess] = useState(false);
+  const [isUsernameSubmitting, setIsUsernameSubmitting] = useState(false);
+
   const [newEmail, setNewEmail] = useState("");
   const [emailError, setEmailError] = useState<string | undefined>();
   const [emailSuccess, setEmailSuccess] = useState(false);
@@ -41,6 +54,47 @@ export default function ReisenderEinstellungenForm({ initialUser }: Props) {
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | undefined>();
+
+  async function handleUsernameChange(e: React.FormEvent) {
+    e.preventDefault();
+    setUsernameFieldError(undefined);
+    setUsernameError(undefined);
+    setUsernameSuccess(false);
+
+    const trimmed = username.trim();
+    if (trimmed.length < 2) {
+      setUsernameFieldError(
+        "Der Benutzername muss mindestens 2 Zeichen lang sein.",
+      );
+      return;
+    }
+    if (trimmed.length > 60) {
+      setUsernameFieldError(
+        "Der Benutzername darf höchstens 60 Zeichen lang sein.",
+      );
+      return;
+    }
+
+    setIsUsernameSubmitting(true);
+    const { data, error } = await actions.auth.updateConsumerProfile({
+      username: trimmed,
+    });
+    setIsUsernameSubmitting(false);
+
+    if (error || !data?.success) {
+      setUsernameError(
+        data?.error ??
+          error?.message ??
+          "Benutzername konnte nicht gespeichert werden.",
+      );
+      return;
+    }
+
+    setCurrentUsername(trimmed);
+    setUsername(trimmed);
+    setUsernameSuccess(true);
+    await refreshAuth();
+  }
 
   async function handleEmailChange(e: React.FormEvent) {
     e.preventDefault();
@@ -117,9 +171,10 @@ export default function ReisenderEinstellungenForm({ initialUser }: Props) {
   }
 
   const activeModalError =
-    emailError ?? pwErrors.general ?? deleteError ?? null;
+    usernameError ?? emailError ?? pwErrors.general ?? deleteError ?? null;
 
   const clearModalError = () => {
+    setUsernameError(undefined);
     setEmailError(undefined);
     setPwErrors((prev) => ({ ...prev, general: undefined }));
     setDeleteError(undefined);
@@ -128,6 +183,58 @@ export default function ReisenderEinstellungenForm({ initialUser }: Props) {
   return (
     <div className={styles.wrapper}>
       <ErrorModal message={activeModalError} onClose={clearModalError} />
+
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>Benutzername ändern</h2>
+        <p className={styles.currentValue}>
+          Aktueller Benutzername: <strong>{currentUsername || "—"}</strong>
+        </p>
+        <form
+          onSubmit={handleUsernameChange}
+          className={styles.form}
+          noValidate
+        >
+          <div className={styles.field}>
+            <label htmlFor="username" className={styles.label}>
+              Benutzername
+            </label>
+            <input
+              id="username"
+              type="text"
+              className={`${styles.input} ${usernameFieldError ? styles.inputError : ""}`}
+              value={username}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                if (usernameFieldError) setUsernameFieldError(undefined);
+                if (usernameSuccess) setUsernameSuccess(false);
+              }}
+              minLength={2}
+              maxLength={60}
+              autoComplete="username"
+            />
+            <span className={styles.fieldHint}>
+              Dein öffentlich sichtbarer Name in der Community (2–60 Zeichen).
+            </span>
+            {usernameFieldError && (
+              <span className={styles.fieldError}>{usernameFieldError}</span>
+            )}
+          </div>
+          <div className={styles.actionRow}>
+            <button
+              type="submit"
+              className={styles.button}
+              disabled={isUsernameSubmitting}
+            >
+              {isUsernameSubmitting ? "Wird gespeichert…" : "Speichern"}
+            </button>
+            {usernameSuccess && (
+              <p className={styles.successMessage} role="status">
+                Benutzername erfolgreich geändert.
+              </p>
+            )}
+          </div>
+        </form>
+      </section>
 
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>E-Mail-Adresse ändern</h2>

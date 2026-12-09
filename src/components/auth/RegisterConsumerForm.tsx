@@ -1,6 +1,6 @@
 // src/components/auth/RegisterConsumerForm.tsx
 import { useState, useCallback, useRef } from "react";
-import { Mail } from "lucide-react";
+import { ArrowLeft, MailCheck } from "lucide-react";
 import { actions } from "astro:actions";
 import { PUBLIC_TURNSTILE_SITE_KEY } from "astro:env/client";
 import type { FormErrors } from "@/types/auth";
@@ -9,6 +9,7 @@ import TurnstileWidget, {
 } from "@/components/TurnstileWidget";
 import PasswordInput from "@/components/PasswordInput";
 import PasswordChecklist from "@/components/PasswordChecklist";
+import ErrorModal from "@/components/account/ErrorModal";
 import styles from "./RegisterConsumerForm.module.css";
 
 function getSafeRedirectPath(value: string | null): string | null {
@@ -132,34 +133,39 @@ export default function RegisterConsumerForm({
   if (success) {
     return (
       <div className={styles.card}>
-        <div className={styles.successBox}>
-          <div className={styles.successIconWrap}>
-            <Mail size={32} />
+        <div className={styles.cardHeader}>
+          <span className={styles.kicker}>Registrierung abgeschlossen</span>
+          <h2 className={styles.title}>Fast geschafft!</h2>
+        </div>
+        <div className={styles.cardBody}>
+          <div className={styles.successBox} role="status">
+            <div className={styles.successIconWrap}>
+              <MailCheck size={34} color="#166534" aria-hidden="true" />
+            </div>
+            <p className={styles.successText}>
+              Wir haben eine Bestätigungs-E-Mail an{" "}
+              <strong>{fields.email}</strong> gesendet.
+            </p>
+            <p className={styles.successText}>
+              Bitte klicke auf den Link in der E-Mail, um dein Konto zu
+              aktivieren. Danach kannst du dich anmelden.
+            </p>
+            <p className={styles.successHint}>
+              Keine E-Mail erhalten? Bitte prüfe deinen Spam-Ordner.
+            </p>
+            <a
+              href={`/login${redirectQuery}`}
+              className={styles.submitButton}
+              style={{
+                textAlign: "center",
+                textDecoration: "none",
+                display: "block",
+                boxSizing: "border-box",
+              }}
+            >
+              Zur Anmeldung
+            </a>
           </div>
-          <h2 className={styles.successTitle}>Fast geschafft!</h2>
-          <p className={styles.successText}>
-            Wir haben eine Bestätigungs-E-Mail an{" "}
-            <strong>{fields.email}</strong> gesendet.
-          </p>
-          <p className={styles.successText}>
-            Bitte klicke auf den Link in der E-Mail, um dein Konto zu
-            aktivieren. Danach kannst du dich anmelden.
-          </p>
-          <p className={styles.successHint}>
-            Keine E-Mail erhalten? Bitte prüfe deinen Spam-Ordner.
-          </p>
-          <a
-            href={`/login${redirectQuery}`}
-            className={styles.submitButton}
-            style={{
-              textAlign: "center",
-              textDecoration: "none",
-              display: "block",
-              boxSizing: "border-box",
-            }}
-          >
-            Zur Anmeldung
-          </a>
         </div>
       </div>
     );
@@ -167,16 +173,21 @@ export default function RegisterConsumerForm({
 
   return (
     <div className={styles.card}>
-      <a href={`/register${redirectQuery}`} className={styles.back}>
-        ← Zurück
-      </a>
-      <h1 className={styles.title}>Werde Teil der Fairführer-Community</h1>
+      <ErrorModal
+        message={errors.general ?? null}
+        onClose={() => setErrors((prev) => ({ ...prev, general: undefined }))}
+      />
+      <div className={styles.cardHeader}>
+        <a href={`/register${redirectQuery}`} className={styles.back}>
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>Zurück</span>
+        </a>
+        <span className={styles.kicker}>Reisenden-Konto</span>
+        <h1 className={styles.title}>Werde Teil der Fairführer-Community</h1>
+      </div>
 
-      {errors.general && (
-        <p className={styles.errorMessage}>{errors.general}</p>
-      )}
-
-      <form onSubmit={handleSubmit} className={styles.form} noValidate>
+      <div className={styles.cardBody}>
+        <form onSubmit={handleSubmit} className={styles.form} noValidate>
         <div className={styles.field}>
           <label htmlFor="username" className={styles.label}>
             Benutzername *
@@ -263,12 +274,13 @@ export default function RegisterConsumerForm({
         </button>
       </form>
 
-      <p className={styles.loginLink}>
-        Bereits registriert?{" "}
-        <a href={`/login${redirectQuery}`} className={styles.link}>
-          Anmelden
-        </a>
-      </p>
+        <p className={styles.loginLink}>
+          Bereits registriert?{" "}
+          <a href={`/login${redirectQuery}`} className={styles.link}>
+            Anmelden
+          </a>
+        </p>
+      </div>
     </div>
   );
 }

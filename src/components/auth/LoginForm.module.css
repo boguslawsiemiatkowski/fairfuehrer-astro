@@ -2,27 +2,77 @@
 .card {
   background: #ffffff;
   border: 2px solid #18222f;
-  box-shadow: 5px 5px 0 #18222f;
-  padding: 2.5rem 2.25rem;
+  box-shadow: 6px 6px 0 #18222f;
   width: 100%;
-  max-width: 450px;
+  max-width: 460px;
+  overflow: hidden;
+}
+
+.cardHeader {
+  background: #f8f8ff;
+  border-bottom: 2px solid #18222f;
+  padding: 1.5rem 2rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cardBody {
+  padding: 1.75rem 2rem 2rem;
 }
 
 @media (max-width: 480px) {
-  .card {
-    padding: 1.85rem 1.35rem;
+  .cardHeader {
+    padding: 1.25rem 1.35rem 1.15rem;
   }
+
+  .cardBody {
+    padding: 1.4rem 1.35rem 1.65rem;
+  }
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: flex-start;
+  background: #ffffff;
+  border: 1.5px solid #18222f;
+  padding: 0.35rem 0.7rem;
+  font-family: var(--font-fira);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #18222f;
+  text-decoration: none;
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.back:hover {
+  background: #18222f;
+  color: #ffffff;
+}
+
+.kicker {
+  font-family: var(--font-fira);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #fc6c14;
 }
 
 .title {
   font-family: var(--font-anton);
   font-weight: 400;
-  font-size: 2.2rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-size: clamp(1.75rem, 3vw, 2.2rem);
+  letter-spacing: 0.01em;
+  line-height: 1.12;
   color: #18222f;
-  margin: 0 0 1.5rem;
-  text-align: center;
+  margin: 0;
 }
 
 .tabs {
@@ -30,7 +80,7 @@
   grid-template-columns: 1fr 1fr;
   border: 2px solid #18222f;
   background-color: #f8f8ff;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.4rem;
 }
 
 .tab {
@@ -38,10 +88,8 @@
   border: none;
   padding: 0.7rem 0.75rem;
   font-family: var(--font-fira);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: #18222f;
   cursor: pointer;
   transition:
@@ -54,12 +102,13 @@
 }
 
 .tab:hover:not(.tabActive) {
-  background-color: rgba(252, 108, 20, 0.1);
+  background-color: #fff4ed;
 }
 
 .tabActive {
   background-color: #18222f;
-  color: #fc6c14;
+  color: #ffffff;
+  box-shadow: inset 0 -3px 0 #fc6c14;
 }
 
 .form {
@@ -79,23 +128,22 @@
   font-size: 0.82rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: #18222f;
 }
 
 .input {
   width: 100%;
-  padding: 0.75rem 1rem;
-  border: 1.5px solid #18222f;
+  padding: 0.78rem 0.95rem;
+  border: 2px solid #18222f;
   border-radius: 0;
   font-family: var(--font-fira);
-  font-size: 1rem;
+  font-size: 0.98rem;
   color: #18222f;
-  background: #f8f8ff;
+  background: #ffffff;
   transition:
     border-color 0.15s,
-    box-shadow 0.15s,
-    background-color 0.15s;
+    box-shadow 0.15s;
   box-sizing: border-box;
 }
 
@@ -103,7 +151,6 @@
   outline: none;
   border-color: #fc6c14;
   box-shadow: 0 0 0 3px rgba(252, 108, 20, 0.15);
-  background: #ffffff;
 }
 
 .forgotRow {
@@ -125,33 +172,35 @@
 
 .submitButton {
   width: 100%;
-  padding: 0.9rem 1rem;
-  background: #18222f;
-  color: #fc6c14;
+  padding: 0.9rem 1.25rem;
+  background: #fc6c14;
+  color: #ffffff;
   border: 2px solid #18222f;
-  box-shadow: 3px 3px 0 #fc6c14;
+  box-shadow: 4px 4px 0 #18222f;
   font-family: var(--font-fira);
   font-size: 0.96rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   cursor: pointer;
   transition:
     background-color 0.15s,
-    color 0.15s,
-    box-shadow 0.15s,
-    transform 0.1s;
-  margin-top: 0.35rem;
+    transform 0.14s,
+    box-shadow 0.14s;
+  margin-top: 0.25rem;
 }
 
 .submitButton:hover:not(:disabled) {
-  background: #fc6c14;
-  color: #ffffff;
-  box-shadow: 3px 3px 0 #18222f;
+  background: #e55b08;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #18222f;
+}
+
+.submitButton:focus-visible {
+  outline: 2px solid #fc6c14;
+  outline-offset: 3px;
 }
 
 .submitButton:active:not(:disabled) {
-  transform: translate(1px, 1px);
+  transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 #18222f;
 }
 
@@ -159,46 +208,35 @@
   opacity: 0.55;
   cursor: not-allowed;
   box-shadow: none;
+  transform: none;
 }
 
 .errorBox {
-  background: #fff0f0;
-  color: #c0392b;
-  border: 1.5px solid #18222f;
-  border-left: 4px solid #c0392b;
-  padding: 0.85rem 1rem;
+  background: #fee2e2;
+  color: #991b1b;
+  border: 2px solid #b91c1c;
+  padding: 0.95rem 1rem;
   font-family: var(--font-fira);
   font-size: 0.875rem;
   font-weight: 600;
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-}
-
-.errorMessage {
-  background: #fff0f0;
-  color: #c0392b;
-  border: 1.5px solid #18222f;
-  border-left: 4px solid #c0392b;
-  padding: 0.85rem 1rem;
-  font-family: var(--font-fira);
-  font-size: 0.875rem;
-  font-weight: 600;
-  margin-bottom: 1.15rem;
+  gap: 0.65rem;
 }
 
 .inlineActionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   align-self: flex-start;
   background: #ffffff;
   color: #18222f;
   border: 1.5px solid #18222f;
-  padding: 0.35rem 0.75rem;
+  padding: 0.45rem 0.8rem;
   font-family: var(--font-fira);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   cursor: pointer;
   transition:
     background-color 0.15s,
@@ -207,40 +245,47 @@
 
 .inlineActionBtn:hover {
   background: #18222f;
-  color: #fc6c14;
+  color: #ffffff;
 }
 
-.successMessage {
-  background: #f0fff4;
-  color: #1b5e20;
-  border: 1.5px solid #18222f;
-  border-left: 4px solid #2e7d32;
+.successBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  padding: 1rem;
+  gap: 0.85rem;
+  background: #dcfce7;
+  color: #14532d;
+  border: 2px solid #166534;
+  padding: 1.5rem 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.successText {
   font-family: var(--font-fira);
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   font-weight: 600;
   line-height: 1.55;
-  margin-bottom: 1rem;
+  margin: 0;
 }
 
 .magicDescription {
   font-family: var(--font-fira);
   font-size: 0.9rem;
-  color: #18222f;
+  color: #334155;
   line-height: 1.55;
-  margin: 0 0 0.25rem;
-  background-color: #f8f8ff;
-  border: 1.5px solid #18222f;
+  margin: 0;
+  background-color: #f8faf8;
+  border: 1.5px solid #d5dbe0;
   border-left: 4px solid #fc6c14;
   padding: 0.75rem 0.95rem;
 }
 
 .registerLink {
   text-align: center;
-  margin-top: 1.5rem;
+  margin: 1.5rem 0 0;
   padding-top: 1.25rem;
-  border-top: 1.5px solid rgba(24, 34, 47, 0.15);
+  border-top: 1.5px solid #e2e8f0;
   font-family: var(--font-fira);
   font-size: 0.92rem;
   color: #18222f;
