@@ -72,8 +72,8 @@ export const createAudiopinSchema = z
 
 export const patchAudiopinSchema = z.object({
   Name: z.string().trim().min(1).max(200).optional(),
-  Adresse: z.string().trim().min(1).max(300).optional(),
-  Stadt: z.string().trim().min(1).max(120).optional(),
+  Adresse: z.string().trim().max(300).optional(),
+  Stadt: z.string().trim().max(120).optional(),
   Land: z.string().trim().max(120).nullish(),
   Telefon: z.string().trim().max(80).nullish(),
   Vollbeschreibung: z
@@ -96,6 +96,7 @@ export const patchAudiopinSchema = z.object({
   Galerie_add: z.array(uuidSchema).max(6).optional(),
   Galerie_delete: z.array(z.coerce.number().int().positive()).optional(),
   publish: z.boolean().optional(),
+  unpublish: z.boolean().optional(),
 });
 
 export const createRedaktionSchema = z.object({

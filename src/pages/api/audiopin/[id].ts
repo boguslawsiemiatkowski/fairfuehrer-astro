@@ -236,7 +236,11 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
       }
     }
 
-    if (Object.keys(patchData).length === 0 && body.publish !== true) {
+    if (
+      Object.keys(patchData).length === 0 &&
+      body.publish !== true &&
+      body.unpublish !== true
+    ) {
       return Response.json(
         { error: "Keine Änderungen." },
         { status: 400, headers: NO_STORE },
@@ -247,7 +251,9 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
       patchData.Pin_Typ = "premium";
     }
 
-    if (!istEntwurf) {
+    if (body.unpublish === true) {
+      patchData.Bearbeitungsstatus = "entwurf";
+    } else if (!istEntwurf) {
       patchData.Bearbeitungsstatus = "veroeffentlicht";
     } else if (body.publish === true) {
       patchData.Bearbeitungsstatus = isPremium
@@ -411,6 +417,169 @@ export const GET: APIRoute = async ({ params, request, cookies }) => {
     );
   } catch (error) {
     console.error("GET audiopin error:", error);
+    return Response.json(
+      { error: "Es ist ein Serverfehler aufgetreten." },
+      { status: 500, headers: NO_STORE },
+    );
+  }
+};
+
+export const DELETE: APIRoute = async ({ params, request, cookies }) => {
+  try {
+    const pinId = params.id ?? "";
+
+    if (!PIN_ID_REGEX.test(pinId)) {
+      return Response.json(
+        { error: "Ungültige Pin-ID." },
+        { status: 400, headers: NO_STORE },
+      );
+    }
+
+    const supabase = createSupabaseServerClient(request, cookies);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return Response.json(
+        { error: "Nicht autorisiert." },
+        { status: 401, headers: NO_STORE },
+      );
+    }
+
+    const rate = await checkRateLimit(`audiopin-delete:${user.id}`, "api");
+    if (!rate.allowed) {
+      return Response.json(
+        {
+          error:
+            "Zu viele Anfragen in kurzer Zeit. Bitte warten Sie einen Moment.",
+        },
+        {
+          status: 429,
+          headers: {
+            ...NO_STORE,
+            "Retry-After": String(rate.retryAfterSeconds),
+          },
+        },
+      );
+    }
+
+    const { data: partnerProfile } = await supabase
+      .from("partner_profiles")
+      .select("pin_id")
+      .eq("id", user.id)
+      .single();
+
+    if (String(partnerProfile?.pin_id) !== String(pinId)) {
+      return Response.json(
+        { error: "Zugriff verweigert." },
+        { status: 403, headers: NO_STORE },
+      );
+    }
+
+    const { DIRECTUS_URL: directusUrl, DIRECTUS_TOKEN: directusToken } =
+      getDirectusEnv();
+    if (!directusToken) {
+      return Response.json(
+        { error: "Serverkonfigurationsfehler." },
+        { status: 500, headers: NO_STORE },
+      );
+    }
+
+    const authHeaders = { Authorization: `Bearer ${directusToken}` };
+
+    // 1. Zbierz wszystkie powiązane pliki (Titelbild, Audio, Galerie) i rekordy łączące przed usunięciem
+    const [pinRes, galerieRes, katIds, zertIds] = await Promise.all([
+      fetch(`${directusUrl}/items/Orte/${pinId}?fields=Titelbild,Audio`, {
+        headers: authHeaders,
+      }),
+      fetch(
+        `${directusUrl}/items/Orte_files?filter[Orte_id][_eq]=${pinId}&fields=id,directus_files_id&limit=50`,
+        { headers: authHeaders },
+      ),
+      fetchJunctionIds(directusUrl, directusToken, "Orte_Kategorie", pinId),
+      fetchJunctionIds(
+        directusUrl,
+        directusToken,
+        "Orte_Zertifizierungen",
+        pinId,
+      ),
+    ]);
+
+    const fileIds = new Set<string>();
+    if (pinRes.ok) {
+      const pinJson = (await pinRes.json()) as {
+        data?: { Titelbild?: string | null; Audio?: string | null };
+      };
+      if (pinJson.data?.Titelbild) fileIds.add(pinJson.data.Titelbild);
+      if (pinJson.data?.Audio) fileIds.add(pinJson.data.Audio);
+    }
+
+    const galerieJunctionIds: number[] = [];
+    if (galerieRes.ok) {
+      const galerieJson = (await galerieRes.json()) as {
+        data?: { id: number; directus_files_id?: string | null }[];
+      };
+      for (const row of galerieJson.data ?? []) {
+        galerieJunctionIds.push(row.id);
+        if (row.directus_files_id) fileIds.add(row.directus_files_id);
+      }
+    }
+
+    // 2. Usuń rekordy w tabelach łączących (best-effort)
+    const deleteJunctionBatch = async (collection: string, ids: number[]) => {
+      if (ids.length === 0) return;
+      await fetch(`${directusUrl}/items/${collection}`, {
+        method: "DELETE",
+        headers: { ...authHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify(ids),
+      }).catch(() => {});
+    };
+
+    await Promise.all([
+      deleteJunctionBatch("Orte_Kategorie", katIds),
+      deleteJunctionBatch("Orte_Zertifizierungen", zertIds),
+      deleteJunctionBatch("Orte_files", galerieJunctionIds),
+    ]);
+
+    // 3. Usuń sam wpis Orte w Directusie
+    const deletePinRes = await fetch(`${directusUrl}/items/Orte/${pinId}`, {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+
+    if (!deletePinRes.ok && deletePinRes.status !== 404) {
+      const errText = await deletePinRes.text().catch(() => "");
+      console.error(
+        "Directus DELETE audiopin error:",
+        deletePinRes.status,
+        errText,
+      );
+      return Response.json(
+        { error: "Fehler beim Löschen des Audiopins." },
+        { status: 500, headers: NO_STORE },
+      );
+    }
+
+    // 4. Trwale usuń powiązane pliki (Titelbild, Audio, Galerie) z Directus Files
+    await Promise.all(
+      [...fileIds].map((fileId) =>
+        fetch(`${directusUrl}/files/${fileId}`, {
+          method: "DELETE",
+          headers: authHeaders,
+        }).catch(() => {}),
+      ),
+    );
+
+    // 5. Wyczyść referencję pin_id w Supabase partner_profiles
+    await supabase
+      .from("partner_profiles")
+      .update({ pin_id: null })
+      .eq("id", user.id);
+
+    return Response.json({ success: true }, { status: 200, headers: NO_STORE });
+  } catch (error) {
+    console.error("DELETE audiopin error:", error);
     return Response.json(
       { error: "Es ist ein Serverfehler aufgetreten." },
       { status: 500, headers: NO_STORE },
