@@ -10,7 +10,6 @@ import {
   initAuthStore,
   logoutUser,
 } from "@/stores/auth";
-import styles from "./UserMenu.module.css";
 
 export default function UserMenu() {
   const user = useStore($authUser);
@@ -37,12 +36,12 @@ export default function UserMenu() {
   }, []);
 
   if (!hydrated || isLoading) {
-    return <span className={styles.skeleton} aria-hidden="true" />;
+    return <span className="ff-um-skeleton" aria-hidden="true" />;
   }
 
   if (!isAuthenticated || !user) {
     return (
-      <a href="/login" className={styles.loginLink}>
+      <a href="/login" className="ff-um-login-link">
         Anmelden
       </a>
     );
@@ -63,29 +62,25 @@ export default function UserMenu() {
   const base = isPartner ? "/konto/partner" : "/konto/reisender";
 
   return (
-    <div className={styles.wrapper} ref={menuRef}>
+    <div className="ff-um-wrapper" ref={menuRef}>
       <button
         type="button"
-        className={styles.trigger}
+        className="ff-um-trigger"
         onClick={() => setIsOpen((v) => !v)}
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
-        <span className={styles.avatarFallback}>
+        <span className="ff-um-avatar">
           {displayName.charAt(0).toUpperCase()}
         </span>
-        <span className={styles.chevron}>{isOpen ? "▲" : "▼"}</span>
+        <span className="ff-um-chevron">{isOpen ? "▲" : "▼"}</span>
       </button>
 
       {isOpen && (
-        <div className={styles.dropdown}>
-          <div className={styles.userHeader}>
-            <span className={styles.userName}>{displayName}</span>
-            <span
-              className={
-                isPro ? styles.userBadgePremium : styles.userBadgeStandard
-              }
-            >
+        <div className="ff-um-dropdown">
+          <div className="ff-um-header">
+            <span className="ff-um-name">{displayName}</span>
+            <span className={isPro ? "ff-um-badge-pro" : "ff-um-badge-basis"}>
               <Sparkles size={12} aria-hidden="true" />
               {isPartner
                 ? isPro
@@ -96,41 +91,41 @@ export default function UserMenu() {
                   : "Basis-Konto"}
             </span>
           </div>
-          <div className={styles.divider} />
+          <div className="ff-um-divider" />
 
           {isPartner ? (
             <>
               <a
                 href="/konto/partner/audiopin"
-                className={`${styles.item} ${styles.itemHighlight}`}
+                className="ff-um-item ff-um-item-highlight"
                 onClick={() => setIsOpen(false)}
               >
                 <span>{isPro ? "Studio+" : "Studio"}</span>
               </a>
               <a
                 href={`${base}/profil`}
-                className={styles.item}
+                className="ff-um-item"
                 onClick={() => setIsOpen(false)}
               >
                 Profil
               </a>
               <a
                 href="/konto/partner/premium"
-                className={styles.item}
+                className="ff-um-item"
                 onClick={() => setIsOpen(false)}
               >
                 {isPro ? "Partner-Pin Abo" : "Upgrade"}
               </a>
               <a
                 href={`${base}/einstellungen`}
-                className={styles.item}
+                className="ff-um-item"
                 onClick={() => setIsOpen(false)}
               >
                 Einstellungen
               </a>
               <a
                 href="/konto/partner/hilfe"
-                className={styles.item}
+                className="ff-um-item"
                 onClick={() => setIsOpen(false)}
               >
                 Hilfe
@@ -140,45 +135,45 @@ export default function UserMenu() {
             <>
               <a
                 href={`${base}/profil`}
-                className={styles.item}
+                className="ff-um-item"
                 onClick={() => setIsOpen(false)}
               >
                 Profil
               </a>
               <a
                 href={`${base}/einstellungen`}
-                className={styles.item}
+                className="ff-um-item"
                 onClick={() => setIsOpen(false)}
               >
                 Einstellungen
               </a>
               <a
                 href="/konto/reisender/redaktion"
-                className={styles.item}
+                className="ff-um-item"
                 onClick={() => setIsOpen(false)}
               >
                 PIN erstellen
               </a>
               <a
                 href="/konto/reisender/premium"
-                className={styles.item}
+                className="ff-um-item"
                 onClick={() => setIsOpen(false)}
               >
                 Fairführer+
               </a>
               <a
                 href="/konto/reisender/hilfe"
-                className={styles.item}
+                className="ff-um-item"
                 onClick={() => setIsOpen(false)}
               >
                 Hilfe
               </a>
             </>
           )}
-          <div className={styles.divider} />
+          <div className="ff-um-divider" />
           <button
             type="button"
-            className={`${styles.item} ${styles.logout}`}
+            className="ff-um-item ff-um-logout"
             onClick={() => {
               setIsOpen(false);
               logoutUser("/");

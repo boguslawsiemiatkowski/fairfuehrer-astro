@@ -3,18 +3,19 @@
 // Współdzielony między niezależnymi wyspami Astro/React (np. UserMenu w Header + strony /konto).
 
 import { atom, computed } from "nanostores";
-import type { AuthUser } from "@/types/auth";
+import { isPremiumActiveForDates, type AuthUser } from "@/types/auth";
 
 export const $authUser = atom<AuthUser | null>(null);
 export const $authLoading = atom<boolean>(true);
 
 export const $isAuthenticated = computed($authUser, (user) => user !== null);
 
-export const $isPro = computed($authUser, (user) => {
-  const until = user?.profile?.premium_until;
-  if (!until) return false;
-  return new Date(until).getTime() > Date.now();
-});
+export const $isPro = computed($authUser, (user) =>
+  isPremiumActiveForDates(
+    user?.profile?.premium_until,
+    user?.partnerProfile?.premium_until,
+  ),
+);
 
 let initPromise: Promise<void> | null = null;
 

@@ -1,7 +1,11 @@
-/* src/components/auth/UserMenu.module.css */
+/* src/styles/user-menu.css
+ * Stabilne (niehashowane) klasy dla UserMenu w Header (transition:persist).
+ * Zapobiegają utracie stylów przy przejściach SPA (<ClientRouter />) między
+ * stronami cache'owanymi na CDN (/, /liste, /karte) a stronami no-store (/login, /konto)
+ * po nowym deployu.
+ */
 
-/* Stały placeholder zapobiegający przeskokowi linków w Headerze podczas sprawdzania sesji */
-.skeleton {
+.ff-um-skeleton {
   display: inline-block;
   width: 96px;
   height: 35px;
@@ -10,7 +14,7 @@
   flex-shrink: 0;
 }
 
-.loginLink {
+.ff-um-login-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -33,25 +37,25 @@
     color 0.2s;
 }
 
-.loginLink:hover {
+.ff-um-login-link:hover {
   background-color: #fc6d1431;
   color: #000000;
 }
 
 @media (max-width: 400px) {
-  .loginLink {
+  .ff-um-login-link {
     padding: 0.2rem 0.5rem;
     font-size: 0.8rem;
   }
 }
 
-.wrapper {
+.ff-um-wrapper {
   position: relative;
   display: flex;
   justify-content: center;
 }
 
-.trigger {
+.ff-um-trigger {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -64,11 +68,11 @@
   transition: background 0.2s;
 }
 
-.trigger:hover {
+.ff-um-trigger:hover {
   background: rgba(0, 0, 0, 0.05);
 }
 
-.avatarFallback {
+.ff-um-avatar {
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -82,12 +86,12 @@
   justify-content: center;
 }
 
-.chevron {
+.ff-um-chevron {
   font-size: 0.6rem;
   color: #888;
 }
 
-.dropdown {
+.ff-um-dropdown {
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
@@ -100,7 +104,7 @@
   overflow: hidden;
 }
 
-.userHeader {
+.ff-um-header {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -109,7 +113,7 @@
   background: #f9fafb;
 }
 
-.userName {
+.ff-um-name {
   font-family: var(--font-fira);
   font-size: 0.85rem;
   font-weight: 700;
@@ -120,7 +124,7 @@
   white-space: nowrap;
 }
 
-.userBadgePremium {
+.ff-um-badge-pro {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -135,7 +139,7 @@
   letter-spacing: 0.05em;
 }
 
-.userBadgeStandard {
+.ff-um-badge-basis {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -150,7 +154,7 @@
   letter-spacing: 0.05em;
 }
 
-.item {
+.ff-um-item {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -172,22 +176,22 @@
   box-sizing: border-box;
 }
 
-.item:hover {
+.ff-um-item:hover {
   background-color: #f5f5f0;
   color: #fc6c14;
 }
 
-.itemHighlight {
+.ff-um-item-highlight {
   font-weight: 700;
 }
 
-.divider {
+.ff-um-divider {
   height: 1px;
   background: #eee;
   margin: 0.25rem 0;
 }
 
-.logout {
+.ff-um-logout {
   color: #c0392b;
   font-weight: 600;
 }
