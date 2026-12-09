@@ -210,15 +210,30 @@ export default function StudioFullscreenWizard({
           })}
         </nav>
 
-        <button
-          type="button"
-          className={styles.closeBtn}
-          disabled={anyBusy}
-          onClick={handleSaveAndClose}
-        >
-          <X size={16} aria-hidden="true" />
-          {state.name.trim() ? "Speichern & schließen" : "Schließen"}
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          {state.name.trim() && (
+            <button
+              type="button"
+              className={styles.closeBtn}
+              disabled={anyBusy}
+              onClick={handleSaveAndClose}
+            >
+              <Save size={15} aria-hidden="true" />
+              Speichern & schließen
+            </button>
+          )}
+          <button
+            type="button"
+            className={styles.closeBtn}
+            disabled={anyBusy}
+            onClick={onClose}
+            aria-label="Studio schließen"
+            title="Ohne Speichern schließen"
+          >
+            <X size={16} aria-hidden="true" />
+            {!state.name.trim() && "Schließen"}
+          </button>
+        </div>
       </header>
 
       <div className={styles.body}>
@@ -251,7 +266,7 @@ export default function StudioFullscreenWizard({
               zertOptions={zertOptions}
               uploading={uploading}
               uploadError={uploadError}
-              validationError={validationError}
+              validationError={validationError || submitError}
               onChange={onChange}
               onUploadTitelbild={onUploadTitelbild}
               onRemoveTitelbild={onRemoveTitelbild}

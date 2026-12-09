@@ -12,19 +12,102 @@ import { isPremiumActiveForDates } from "@/types/auth";
 const PIN_ID_REGEX = /^\d+$/;
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
+async function fetchJunctionRows<T extends Record<string, unknown>>(
+  directusUrl: string,
+  directusToken: string,
+  collection: "Orte_Kategorie" | "Orte_Zertifizierungen" | "Orte_files",
+  pinId: string,
+  fields: string,
+): Promise<T[]> {
+  const res = await fetch(
+    `${directusUrl}/items/${collection}?filter[Orte_id][_eq]=${pinId}&fields=${fields}&limit=50`,
+    { headers: { Authorization: `Bearer ${directusToken}` } },
+  );
+  if (!res.ok) return [];
+  const json = (await res.json()) as { data?: T[] };
+  return json.data ?? [];
+}
+
 async function fetchJunctionIds(
   directusUrl: string,
   directusToken: string,
   collection: "Orte_Kategorie" | "Orte_Zertifizierungen" | "Orte_files",
   pinId: string,
 ): Promise<number[]> {
-  const res = await fetch(
-    `${directusUrl}/items/${collection}?filter[Orte_id][_eq]=${pinId}&fields=id&limit=50`,
-    { headers: { Authorization: `Bearer ${directusToken}` } },
+  const rows = await fetchJunctionRows<{ id: number }>(
+    directusUrl,
+    directusToken,
+    collection,
+    pinId,
+    "id",
   );
-  if (!res.ok) return [];
-  const json = (await res.json()) as { data?: { id: number }[] };
-  return (json.data ?? []).map((row) => row.id);
+  return rows.map((row) => row.id);
+}
+
+async function syncJunctionCollection(
+  directusUrl: string,
+  directusToken: string,
+  collection: "Orte_Kategorie" | "Orte_Zertifizierungen",
+  pinId: string,
+  fkField: "Kategorie_id" | "Zertifizierungen_id",
+  desiredValues: (number | string)[],
+): Promise<boolean> {
+  const existing = await fetchJunctionRows<{
+    id: number;
+    Kategorie_id?: number;
+    Zertifizierungen_id?: string;
+  }>(directusUrl, directusToken, collection, pinId, `id,${fkField}`);
+
+  const uniqueDesired = [...new Set(desiredValues.map((v) => String(v)))];
+  const existingValues = existing.map((row) => String(row[fkField] ?? ""));
+
+  // Jeśli lista (i jej kolejność) nie uległa zmianie, nie dotykamy tabeli łączącej
+  if (
+    uniqueDesired.length === existingValues.length &&
+    uniqueDesired.every((val, idx) => val === existingValues[idx])
+  ) {
+    return false;
+  }
+
+  const headers = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${directusToken}`,
+  };
+
+  // Najpierw usuwamy stare powiązania w osobnym żądaniu, aby uniknąć kolizji UNIQUE (Orte_id, fkField)
+  if (existing.length > 0) {
+    const delRes = await fetch(`${directusUrl}/items/${collection}`, {
+      method: "DELETE",
+      headers,
+      body: JSON.stringify(existing.map((row) => row.id)),
+    });
+    if (!delRes.ok) {
+      const errText = await delRes.text().catch(() => "");
+      throw new Error(
+        `Directus DELETE ${collection} error (${delRes.status}): ${errText}`,
+      );
+    }
+  }
+
+  // Następnie wstawiamy nowe powiązania w dokładnej kolejności wybranej przez użytkownika
+  for (const val of uniqueDesired) {
+    const createRes = await fetch(`${directusUrl}/items/${collection}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        Orte_id: Number(pinId),
+        [fkField]: fkField === "Kategorie_id" ? Number(val) : String(val),
+      }),
+    });
+    if (!createRes.ok) {
+      const errText = await createRes.text().catch(() => "");
+      throw new Error(
+        `Directus POST ${collection} error (${createRes.status}): ${errText}`,
+      );
+    }
+  }
+
+  return true;
 }
 
 export const PATCH: APIRoute = async ({ params, request, cookies }) => {
@@ -183,34 +266,29 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
       patchData.Link_Text = safeUrl ? LINK_TEXT : null;
     }
 
+    let junctionsUpdated = false;
     if (Array.isArray(body.Kategorie)) {
-      const existingJunctionIds = await fetchJunctionIds(
+      const changed = await syncJunctionCollection(
         directusUrl,
         directusToken,
         "Orte_Kategorie",
         pinId,
+        "Kategorie_id",
+        body.Kategorie.map((id: number) => Number(id)),
       );
-      patchData.Kategorie = {
-        delete: existingJunctionIds,
-        create: body.Kategorie.map((id: number) => ({
-          Kategorie_id: Number(id),
-        })),
-      };
+      if (changed) junctionsUpdated = true;
     }
 
     if (Array.isArray(body.Zertifizierungen)) {
-      const existingJunctionIds = await fetchJunctionIds(
+      const changed = await syncJunctionCollection(
         directusUrl,
         directusToken,
         "Orte_Zertifizierungen",
         pinId,
+        "Zertifizierungen_id",
+        body.Zertifizierungen.map((id: string) => String(id)),
       );
-      patchData.Zertifizierungen = {
-        delete: existingJunctionIds,
-        create: body.Zertifizierungen.map((id: string) => ({
-          Zertifizierungen_id: String(id),
-        })),
-      };
+      if (changed) junctionsUpdated = true;
     }
 
     if (Array.isArray(body.Galerie_add) && body.Galerie_add.length > 0) {
@@ -238,6 +316,7 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
 
     if (
       Object.keys(patchData).length === 0 &&
+      !junctionsUpdated &&
       body.publish !== true &&
       body.unpublish !== true
     ) {
