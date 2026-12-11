@@ -642,9 +642,9 @@
   padding: 1.4rem 1.25rem;
 }
 
-/* Krok 10 — Podgląd & Publikacja (wzorowany na PlaceInfoPanel) */
+/* Krok 10 — Podgląd & Publikacja (1:1 z PlaceInfoPanel) */
 .reviewCard {
-  background: #f8f8ff;
+  background: #ffffff;
   border: 2px solid #18222f;
   box-shadow: 5px 5px 0 #18222f;
   overflow: hidden;
@@ -677,16 +677,19 @@
 }
 
 .reviewCatBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-family: var(--font-fira);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: #ffffff;
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 999px;
-  padding: 0.2rem 0.65rem;
+  padding: 0.22rem 0.65rem 0.22rem 0.3rem;
 }
 
 .reviewName {
@@ -706,24 +709,16 @@
   color: rgba(255, 255, 255, 0.92);
 }
 
-.reviewContactPills {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.45rem;
-  margin-top: 0.15rem;
-}
-
-.reviewContactPill {
+.reviewPhonePill {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.28rem 0.7rem;
+  padding: 0.28rem 0.75rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   font-family: var(--font-fira);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: #ffffff;
 }
@@ -733,14 +728,48 @@
   display: flex;
   justify-content: center;
   margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.reviewActionsBar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 1.35rem;
+  background-color: #f8faf8;
+  border-bottom: 2px solid #18222f;
+}
+
+.reviewWebsiteBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.58rem 0.8rem;
+  background-color: #ffffff;
+  color: #18222f;
+  border: 1.5px solid #18222f;
+  font-family: var(--font-fira);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.reviewWebsiteBtn:hover {
+  background-color: #18222f;
+  color: #ffffff;
 }
 
 .reviewBody {
-  padding: 1.15rem 1.35rem;
+  padding: 1.25rem 1.35rem;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  background: #f8f8ff;
+  gap: 1.15rem;
+  background: #ffffff;
 }
 
 .reviewDesc {

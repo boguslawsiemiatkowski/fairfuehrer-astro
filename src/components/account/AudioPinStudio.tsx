@@ -133,6 +133,18 @@ export default function AudioPinStudio({
   const deletedGalleryIdsRef = useRef<number[]>([]);
   const dirtyRef = useRef(false);
 
+  // Ostrzeżenie przeglądarki przed zamknięciem karty, gdy w otwartym kreatorze są niezapisane zmiany
+  useEffect(() => {
+    if (!wizardOpen) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!dirtyRef.current) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [wizardOpen]);
+
   const loadPinById = useCallback(async (pinId: number | string) => {
     const res = await fetch(`/api/audiopin/${pinId}`, { cache: "no-store" });
     if (!res.ok) {

@@ -1,9 +1,10 @@
 // src/components/account/studio/StudioReviewStep.tsx
 import { Check, ExternalLink, Phone } from "lucide-react";
-import { categoryColorFor } from "@/components/CategoryIcon";
+import CategoryIcon, { categoryColorFor } from "@/components/CategoryIcon";
 import ColumnAudioPlayer from "@/components/ColumnAudioPlayer";
 import PlaceGallery from "@/components/PlaceGallery";
 import { directusImageUrl } from "@/lib/media";
+import { sanitizeExternalUrl } from "@/lib/orte-shared";
 import {
   CONTENT_STEPS,
   isStepFilled,
@@ -46,6 +47,10 @@ export default function StudioReviewStep({
     .filter((z): z is ZertOption => Boolean(z));
 
   const zertNames = selectedZerts.map((z) => z.name).join(", ");
+  const safeLinkUrl =
+    isPremium && state.linkUrl.trim()
+      ? sanitizeExternalUrl(state.linkUrl.trim())
+      : undefined;
 
   const summaryFor = (stepId: StudioStepId): string => {
     switch (stepId) {
@@ -114,7 +119,13 @@ export default function StudioReviewStep({
             <div className={styles.reviewCatBadges}>
               {selectedKats.map((kat) => (
                 <span key={kat.id} className={styles.reviewCatBadge}>
-                  {kat.name}
+                  <CategoryIcon
+                    categoryId={kat.id}
+                    color="rgba(255,255,255,0.22)"
+                    strokeColor="#fff"
+                    size={22}
+                  />
+                  <span>{kat.name}</span>
                 </span>
               ))}
             </div>
@@ -126,27 +137,22 @@ export default function StudioReviewStep({
 
           {(state.adresse.trim() || state.stadt.trim()) && (
             <p className={styles.reviewAddress}>
-              {[state.adresse, state.stadt, state.land]
-                .filter(Boolean)
-                .join(", ")}
+              {state.adresse.trim()}
+              {state.stadt.trim() && (
+                <>
+                  {state.adresse.trim() && <br />}
+                  {state.stadt.trim()}
+                  {state.land.trim() ? `, ${state.land.trim()}` : ""}
+                </>
+              )}
             </p>
           )}
 
-          {isPremium && (state.telefon.trim() || state.linkUrl.trim()) && (
-            <div className={styles.reviewContactPills}>
-              {state.telefon.trim() && (
-                <span className={styles.reviewContactPill}>
-                  <Phone size={13} aria-hidden="true" />
-                  {state.telefon.trim()}
-                </span>
-              )}
-              {state.linkUrl.trim() && (
-                <span className={styles.reviewContactPill}>
-                  <ExternalLink size={13} aria-hidden="true" />
-                  Website besuchen
-                </span>
-              )}
-            </div>
+          {isPremium && state.telefon.trim() && (
+            <span className={styles.reviewPhonePill}>
+              <Phone size={15} aria-hidden="true" />
+              <span>{state.telefon.trim()}</span>
+            </span>
           )}
 
           {state.audioPreview && (
@@ -158,6 +164,20 @@ export default function StudioReviewStep({
             </div>
           )}
         </div>
+
+        {safeLinkUrl && (
+          <div className={styles.reviewActionsBar}>
+            <a
+              href={safeLinkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.reviewWebsiteBtn}
+            >
+              <ExternalLink size={15} aria-hidden="true" />
+              <span>Website besuchen</span>
+            </a>
+          </div>
+        )}
 
         {(state.vollbeschreibung.trim() ||
           (isPremium && selectedZerts.length > 0) ||

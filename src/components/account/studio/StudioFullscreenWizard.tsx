@@ -1,5 +1,5 @@
 // src/components/account/studio/StudioFullscreenWizard.tsx
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Save, Send, X } from "lucide-react";
 import ErrorModal from "@/components/account/ErrorModal";
 import {
@@ -78,6 +78,7 @@ export default function StudioFullscreenWizard({
   const [stepIndex, setStepIndex] = useState(initialIndex);
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const [validationError, setValidationError] = useState<string | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   const currentStep = STUDIO_STEPS[stepIndex] ?? STUDIO_STEPS[0];
   const nextStep = STUDIO_STEPS[stepIndex + 1];
@@ -99,6 +100,35 @@ export default function StudioFullscreenWizard({
       document.body.style.overflow = prevOverflow;
     };
   }, []);
+
+  // Przewiń treść kreatora na górę przy każdej zmianie kroku
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [stepIndex]);
+
+  // Obsługa klawisza Escape (zamyka okno, gdy nie trwa zapis/upload i brak aktywnego modalu błędu)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (validationError || submitError || uploadError) return;
+      if (savingDraft || publishing || uploading.titelbild || uploading.audio || uploading.galerie) {
+        return;
+      }
+      onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    onClose,
+    publishing,
+    savingDraft,
+    submitError,
+    uploadError,
+    uploading.audio,
+    uploading.galerie,
+    uploading.titelbild,
+    validationError,
+  ]);
 
   const goToIndex = (targetIdx: number) => {
     if (targetIdx < 0 || targetIdx >= STUDIO_STEPS.length) return;
@@ -253,7 +283,7 @@ export default function StudioFullscreenWizard({
         </div>
       </header>
 
-      <div className={styles.body}>
+      <div ref={bodyRef} className={styles.body}>
         <div
           key={currentStep.id}
           className={`${styles.stepContainer} ${
@@ -341,7 +371,8 @@ export default function StudioFullscreenWizard({
 
           {draftSavedAt && !savingDraft && (
             <span className={styles.savedToast} role="status">
-              Entwurf gespeichert ✓
+              <Check size={14} strokeWidth={2.75} aria-hidden="true" />
+              Entwurf gespeichert
             </span>
           )}
         </div>
