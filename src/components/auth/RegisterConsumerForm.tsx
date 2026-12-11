@@ -81,7 +81,7 @@ export default function RegisterConsumerForm({
       setFields((prev) => ({ ...prev, [key]: e.target.value }));
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrors({});
 

@@ -149,8 +149,8 @@ export const authEmailSchema = z
   .string({ error: "Bitte geben Sie eine gültige E-Mail-Adresse ein." })
   .trim()
   .min(1, "Bitte geben Sie Ihre E-Mail-Adresse ein.")
-  .email("Bitte geben Sie eine gültige E-Mail-Adresse ein.")
-  .max(254, "Bitte geben Sie eine gültige E-Mail-Adresse ein.");
+  .max(254, "Bitte geben Sie eine gültige E-Mail-Adresse ein.")
+  .pipe(z.email("Bitte geben Sie eine gültige E-Mail-Adresse ein."));
 
 export const strongPasswordSchema = z
   .string({ error: "Das Passwort muss mindestens 8 Zeichen lang sein." })

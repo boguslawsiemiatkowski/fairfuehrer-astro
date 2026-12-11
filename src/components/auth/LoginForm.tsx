@@ -82,7 +82,7 @@ export default function LoginForm({
     turnstileRef.current?.reset();
   }, []);
 
-  async function handlePasswordLogin(e: React.FormEvent) {
+  async function handlePasswordLogin(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrors({});
 
@@ -118,7 +118,7 @@ export default function LoginForm({
     }
   }
 
-  async function handleMagicLink(e: React.FormEvent) {
+  async function handleMagicLink(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrors({});
 
@@ -148,7 +148,7 @@ export default function LoginForm({
     setMagicSent(true);
   }
 
-  async function handleResendConfirmation(e: React.FormEvent) {
+  async function handleResendConfirmation(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrors({});
 

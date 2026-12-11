@@ -101,7 +101,7 @@ export default function RegisterPartnerForm({
 
   const selectedCountry = getCountry(fields.country);
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrors({});
 

@@ -69,7 +69,7 @@ export default function AccountContactForm({
   >("idle");
   const [errorMsg, setErrorMsg] = useState<string | undefined>();
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!subject.trim() || !message.trim()) {
       setErrorMsg(t.validation_message);

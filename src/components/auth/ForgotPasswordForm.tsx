@@ -48,7 +48,7 @@ export default function ForgotPasswordForm({
     turnstileRef.current?.reset();
   }, []);
 
-  async function handleReset(e: React.FormEvent) {
+  async function handleReset(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrors({});
 
@@ -78,7 +78,7 @@ export default function ForgotPasswordForm({
     setSent(true);
   }
 
-  async function handleMagic(e: React.FormEvent) {
+  async function handleMagic(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrors({});
 

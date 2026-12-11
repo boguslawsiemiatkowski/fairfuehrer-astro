@@ -55,7 +55,7 @@ export default function ReisenderEinstellungenForm({ initialUser }: Props) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | undefined>();
 
-  async function handleUsernameChange(e: React.FormEvent) {
+  async function handleUsernameChange(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setUsernameFieldError(undefined);
     setUsernameError(undefined);
@@ -96,7 +96,7 @@ export default function ReisenderEinstellungenForm({ initialUser }: Props) {
     await refreshAuth();
   }
 
-  async function handleEmailChange(e: React.FormEvent) {
+  async function handleEmailChange(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setEmailError(undefined);
     setEmailSuccess(false);
@@ -121,7 +121,7 @@ export default function ReisenderEinstellungenForm({ initialUser }: Props) {
     setNewEmail("");
   }
 
-  async function handlePasswordChange(e: React.FormEvent) {
+  async function handlePasswordChange(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setPwErrors({});
     setPwSuccess(false);

@@ -58,7 +58,6 @@ export const clientEnvSchema = z.object({
     .url()
     .transform(trimTrailingSlashes)
     .optional(),
-  PUBLIC_GOOGLE_TAG_ID: z.string().min(1).optional(),
 });
 
 export const directusEnvSchema = z.object({
@@ -162,7 +161,6 @@ function rawClientEnv(source?: Record<string, unknown>) {
     PUBLIC_MAPBOX_TOKEN: read("PUBLIC_MAPBOX_TOKEN"),
     PUBLIC_TURNSTILE_SITE_KEY: read("PUBLIC_TURNSTILE_SITE_KEY"),
     PUBLIC_SITE_URL: read("PUBLIC_SITE_URL"),
-    PUBLIC_GOOGLE_TAG_ID: read("PUBLIC_GOOGLE_TAG_ID"),
   };
 }
 

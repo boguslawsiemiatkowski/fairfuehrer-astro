@@ -26,8 +26,8 @@ export default function ResetPasswordForm() {
       setIsInvalidLink(true);
       return;
     }
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) {
         setIsReady(true);
       } else {
         setIsInvalidLink(true);
@@ -35,7 +35,7 @@ export default function ResetPasswordForm() {
     });
   }, []);
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrors({});
 

@@ -206,7 +206,7 @@ export default function RedaktionForm({
   }
 
   // ── Submit ──
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setSubmitError(null);
 
@@ -285,10 +285,12 @@ export default function RedaktionForm({
       <h1 className={styles.title}>{t.title}</h1>
       <div
         className={styles.subtitle}
-        // Markdown z Directus renderowany prosto — same paragrafy + bold.
-        // Uzywamy dangerouslySetInnerHTML tylko dla contentu z Directus (trusted).
+        // Markdown z Directus renderowany prosto — najpierw escapujemy HTML, potem zamieniamy **bold** i akapity.
         dangerouslySetInnerHTML={{
           __html: t.subtitle
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
             .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
             .replace(/\n{2,}/g, "</p><p>")
             .replace(/^/, "<p>")

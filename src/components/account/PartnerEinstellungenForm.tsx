@@ -76,7 +76,7 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | undefined>();
 
-  async function handleLoginEmailChange(e: React.FormEvent) {
+  async function handleLoginEmailChange(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoginEmailError(undefined);
     setLoginEmailSuccess(false);
@@ -101,7 +101,7 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
     setNewLoginEmail("");
   }
 
-  async function handlePasswordChange(e: React.FormEvent) {
+  async function handlePasswordChange(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setPwErrors({});
     setPwSuccess(false);
@@ -131,7 +131,7 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
     setConfirmPassword("");
   }
 
-  async function handleContactUpdate(e: React.FormEvent) {
+  async function handleContactUpdate(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setContactErrors({});
     setContactSuccess(false);
@@ -167,7 +167,7 @@ export default function PartnerEinstellungenForm({ initialUser }: Props) {
     setContactSuccess(true);
   }
 
-  async function handleCompanyUpdate(e: React.FormEvent) {
+  async function handleCompanyUpdate(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setCompanyErrors({});
     setCompanySuccess(false);
