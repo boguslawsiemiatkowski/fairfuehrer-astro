@@ -751,43 +751,55 @@
   white-space: pre-line;
 }
 
-.reviewMiniZerts {
+.reviewSection {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
+  flex-direction: column;
+  gap: 0.65rem;
 }
 
-.reviewMiniZertChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.25rem 0.6rem;
-  background: #ffffff;
-  border: 1.5px solid #cbd5e1;
-  font-family: var(--font-fira);
-  font-size: 0.78rem;
-  font-weight: 600;
+.reviewSectionTitle {
+  margin: 0;
+  font-family: var(--font-anton);
+  font-size: 1.05rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: #18222f;
 }
 
-.reviewMiniZertLogo {
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-}
-
-.reviewMiniGallery {
+.reviewZertGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  gap: 0.45rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
 }
 
-.reviewMiniGalleryImg {
+.reviewZertItem {
+  position: relative;
   width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border: 1.5px solid #18222f;
+  height: 76px;
+  padding: 0.35rem;
+  background-color: #f8faf8;
+  border: 1.5px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reviewZertLogo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
+  padding: 0.25rem;
+}
+
+.reviewZertName {
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: center;
+  color: #334155;
+  font-family: var(--font-fira);
+  padding: 0.25rem;
 }
 
 .reviewRowLabel {

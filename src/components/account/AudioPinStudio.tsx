@@ -384,7 +384,9 @@ export default function AudioPinStudio({
           setSubmitError(json.error || "Fehler beim Speichern.");
           return false;
         }
-        await loadPinById(json.id);
+        dirtyRef.current = false;
+        deletedGalleryIdsRef.current = [];
+        void loadPinById(json.id);
         return true;
       }
 

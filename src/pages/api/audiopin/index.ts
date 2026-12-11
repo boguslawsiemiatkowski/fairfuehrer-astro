@@ -185,39 +185,49 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const created = (await response.json()) as { data?: { id?: number } };
     const pinId = created.data?.id;
 
-    if (Array.isArray(body.Kategorie) && body.Kategorie.length > 0 && pinId) {
-      for (const kategorieId of body.Kategorie) {
-        await fetch(`${directusUrl}/items/Orte_Kategorie`, {
-          method: "POST",
-          headers: authHeaders,
-          body: JSON.stringify({ Orte_id: pinId, Kategorie_id: kategorieId }),
-        });
-      }
-    }
-
-    if (
-      isPremium &&
-      Array.isArray(body.Zertifizierungen) &&
-      body.Zertifizierungen.length > 0 &&
-      pinId
-    ) {
-      for (const zertId of body.Zertifizierungen) {
-        await fetch(`${directusUrl}/items/Orte_Zertifizierungen`, {
-          method: "POST",
-          headers: authHeaders,
-          body: JSON.stringify({
-            Orte_id: pinId,
-            Zertifizierungen_id: zertId,
-          }),
-        });
-      }
-    }
-
     if (pinId) {
-      await supabase
-        .from("partner_profiles")
-        .update({ pin_id: pinId })
-        .eq("id", user.id);
+      const followUps: PromiseLike<unknown>[] = [
+        supabase
+          .from("partner_profiles")
+          .update({ pin_id: pinId })
+          .eq("id", user.id),
+      ];
+
+      if (Array.isArray(body.Kategorie) && body.Kategorie.length > 0) {
+        followUps.push(
+          fetch(`${directusUrl}/items/Orte_Kategorie`, {
+            method: "POST",
+            headers: authHeaders,
+            body: JSON.stringify(
+              body.Kategorie.map((kategorieId: number) => ({
+                Orte_id: pinId,
+                Kategorie_id: kategorieId,
+              })),
+            ),
+          }),
+        );
+      }
+
+      if (
+        isPremium &&
+        Array.isArray(body.Zertifizierungen) &&
+        body.Zertifizierungen.length > 0
+      ) {
+        followUps.push(
+          fetch(`${directusUrl}/items/Orte_Zertifizierungen`, {
+            method: "POST",
+            headers: authHeaders,
+            body: JSON.stringify(
+              body.Zertifizierungen.map((zertId: string) => ({
+                Orte_id: pinId,
+                Zertifizierungen_id: zertId,
+              })),
+            ),
+          }),
+        );
+      }
+
+      await Promise.all(followUps);
     }
 
     return Response.json(

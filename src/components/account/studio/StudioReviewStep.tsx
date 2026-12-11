@@ -2,6 +2,7 @@
 import { Check, ExternalLink, Phone } from "lucide-react";
 import { categoryColorFor } from "@/components/CategoryIcon";
 import ColumnAudioPlayer from "@/components/ColumnAudioPlayer";
+import PlaceGallery from "@/components/PlaceGallery";
 import { directusImageUrl } from "@/lib/media";
 import {
   CONTENT_STEPS,
@@ -169,39 +170,48 @@ export default function StudioReviewStep({
               </p>
             )}
 
-            {isPremium && selectedZerts.length > 0 && (
-              <div className={styles.reviewMiniZerts}>
-                {selectedZerts.map((z) => {
-                  const logoUrl = z.imageUuid
-                    ? directusImageUrl(z.imageUuid, { width: 100 })
-                    : null;
-                  return (
-                    <span key={z.id} className={styles.reviewMiniZertChip}>
-                      {logoUrl && (
-                        <img
-                          src={logoUrl}
-                          alt=""
-                          className={styles.reviewMiniZertLogo}
-                        />
-                      )}
-                      {z.name}
-                    </span>
-                  );
-                })}
-              </div>
+            {isPremium && state.galerieItems.length > 0 && (
+              <section className={styles.reviewSection}>
+                <h4 className={styles.reviewSectionTitle}>Bildergalerie</h4>
+                <PlaceGallery
+                  images={state.galerieItems.map((item) => item.preview)}
+                  name={state.name.trim() || "Audiopin"}
+                  variant="panel"
+                />
+              </section>
             )}
 
-            {isPremium && state.galerieItems.length > 0 && (
-              <div className={styles.reviewMiniGallery}>
-                {state.galerieItems.map((item) => (
-                  <img
-                    key={item.junctionId}
-                    src={item.preview}
-                    alt="Galeriebild"
-                    className={styles.reviewMiniGalleryImg}
-                  />
-                ))}
-              </div>
+            {isPremium && selectedZerts.length > 0 && (
+              <section className={styles.reviewSection}>
+                <h4 className={styles.reviewSectionTitle}>
+                  Zertifizierungen &amp; Labels
+                </h4>
+                <div className={styles.reviewZertGrid}>
+                  {selectedZerts.map((z) => {
+                    const logoUrl = z.imageUuid
+                      ? directusImageUrl(z.imageUuid, { width: 240 })
+                      : null;
+                    return (
+                      <div key={z.id} className={styles.reviewZertItem}>
+                        {logoUrl ? (
+                          <img
+                            src={logoUrl}
+                            alt={z.name}
+                            title={z.name}
+                            loading="lazy"
+                            decoding="async"
+                            className={styles.reviewZertLogo}
+                          />
+                        ) : (
+                          <span className={styles.reviewZertName}>
+                            {z.name}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
             )}
           </div>
         )}
