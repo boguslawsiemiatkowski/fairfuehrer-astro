@@ -50,7 +50,6 @@ export interface StudioStepDef {
   title: string;
   subtitle: string;
   proOnly?: boolean;
-  required?: boolean;
 }
 
 export const STUDIO_STEPS: StudioStepDef[] = [
@@ -60,7 +59,6 @@ export const STUDIO_STEPS: StudioStepDef[] = [
     shortLabel: "Name",
     title: "Wie heißt dein Ort?",
     subtitle: "Der Name erscheint auf der Karte, in der Liste und in der URL.",
-    required: true,
   },
   {
     id: "kategorien",
@@ -69,7 +67,6 @@ export const STUDIO_STEPS: StudioStepDef[] = [
     title: "Welche Kategorien passen am besten?",
     subtitle:
       "Die erste gewählte Kategorie bestimmt die Farbe und das Symbol deines Pins.",
-    required: true,
   },
   {
     id: "adresse",
@@ -78,7 +75,6 @@ export const STUDIO_STEPS: StudioStepDef[] = [
     title: "Wo finden Gäste deinen Ort?",
     subtitle:
       "Wähle einen Vorschlag aus der Liste, damit dein Pin exakt auf der Karte landet.",
-    required: true,
   },
   {
     id: "titelbild",
@@ -108,7 +104,7 @@ export const STUDIO_STEPS: StudioStepDef[] = [
     id: "kontakt",
     sectionKey: "kontakt",
     shortLabel: "Kontakt",
-    title: "Telefon & Website (optional)",
+    title: "Telefon & Website",
     subtitle:
       "So können interessierte Gäste dich direkt anrufen oder deine Website öffnen.",
     proOnly: true,

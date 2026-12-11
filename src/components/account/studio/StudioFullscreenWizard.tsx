@@ -31,6 +31,7 @@ interface StudioFullscreenWizardProps {
   uploadError: string | null;
   savingDraft: boolean;
   publishing: boolean;
+  hasUnsavedChanges: boolean;
   draftSavedAt: number | null;
   submitError: string | null;
   onClearErrors: () => void;
@@ -57,6 +58,7 @@ export default function StudioFullscreenWizard({
   uploadError,
   savingDraft,
   publishing,
+  hasUnsavedChanges,
   draftSavedAt,
   submitError,
   onClearErrors,
@@ -78,6 +80,7 @@ export default function StudioFullscreenWizard({
   const [stepIndex, setStepIndex] = useState(initialIndex);
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [showUnsavedDialog, setShowUnsavedDialog] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
 
   const currentStep = STUDIO_STEPS[stepIndex] ?? STUDIO_STEPS[0];
@@ -106,22 +109,40 @@ export default function StudioFullscreenWizard({
     bodyRef.current?.scrollTo({ top: 0 });
   }, [stepIndex]);
 
+  const requestClose = () => {
+    if (hasUnsavedChanges) {
+      setShowUnsavedDialog(true);
+    } else {
+      onClose();
+    }
+  };
+
   // Obsługa klawisza Escape (zamyka okno, gdy nie trwa zapis/upload i brak aktywnego modalu błędu)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
+      if (showUnsavedDialog) {
+        setShowUnsavedDialog(false);
+        return;
+      }
       if (validationError || submitError || uploadError) return;
       if (savingDraft || publishing || uploading.titelbild || uploading.audio || uploading.galerie) {
         return;
       }
-      onClose();
+      if (hasUnsavedChanges) {
+        setShowUnsavedDialog(true);
+      } else {
+        onClose();
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
+    hasUnsavedChanges,
     onClose,
     publishing,
     savingDraft,
+    showUnsavedDialog,
     submitError,
     uploadError,
     uploading.audio,
@@ -144,11 +165,6 @@ export default function StudioFullscreenWizard({
 
   const handleNext = () => {
     setValidationError(null);
-
-    if (currentStep.id === "name" && !state.name.trim()) {
-      setValidationError("Bitte gib zuerst einen Namen für deinen Ort ein.");
-      return;
-    }
 
     if (nextStep) {
       goToIndex(stepIndex + 1);
@@ -215,6 +231,58 @@ export default function StudioFullscreenWizard({
         }}
       />
 
+      {showUnsavedDialog && (
+        <div
+          className={styles.unsavedBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="studio-unsaved-title"
+        >
+          <div className={styles.unsavedDialog}>
+            <h3 id="studio-unsaved-title" className={styles.unsavedTitle}>
+              Ungespeicherte Änderungen
+            </h3>
+            <p className={styles.unsavedText}>
+              Du hast Änderungen vorgenommen, die noch nicht gespeichert wurden.
+              Möchtest du sie als Entwurf sichern, bevor du das Studio schließt?
+            </p>
+            <div className={styles.unsavedActions}>
+              <button
+                type="button"
+                className={styles.unsavedPrimaryBtn}
+                disabled={anyBusy}
+                onClick={async () => {
+                  setShowUnsavedDialog(false);
+                  await onSaveDraft(true);
+                }}
+              >
+                <Save size={15} aria-hidden="true" />
+                Als Entwurf speichern & schließen
+              </button>
+              <button
+                type="button"
+                className={styles.unsavedDiscardBtn}
+                disabled={anyBusy}
+                onClick={() => {
+                  setShowUnsavedDialog(false);
+                  onClose();
+                }}
+              >
+                Ohne Speichern schließen
+              </button>
+              <button
+                type="button"
+                className={styles.unsavedCancelBtn}
+                disabled={anyBusy}
+                onClick={() => setShowUnsavedDialog(false)}
+              >
+                Weiter bearbeiten
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className={styles.topProgressTrack} aria-hidden="true">
         <div
           className={styles.topProgressFill}
@@ -273,9 +341,9 @@ export default function StudioFullscreenWizard({
             type="button"
             className={styles.closeBtn}
             disabled={anyBusy}
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="Studio schließen"
-            title="Ohne Speichern schließen"
+            title="Studio schließen"
           >
             <X size={16} aria-hidden="true" />
             {!canSaveDraft && "Schließen"}
@@ -293,9 +361,6 @@ export default function StudioFullscreenWizard({
           <div className={styles.stepHeader}>
             <div className={styles.stepKicker}>
               <span>Schritt {stepIndex + 1}</span>
-              {currentStep.required && (
-                <span className={styles.requiredTag}>Pflichtfeld</span>
-              )}
               {currentStep.proOnly && (
                 <span className={styles.proTag}>Pro</span>
               )}

@@ -55,21 +55,25 @@ export default function StudioReviewStep({
   const summaryFor = (stepId: StudioStepId): string => {
     switch (stepId) {
       case "name":
-        return state.name.trim() || "Noch nicht ausgefüllt (erforderlich)";
+        return state.name.trim() || "Noch nicht ausgefüllt";
       case "kategorien":
-        return katNames || "Noch keine Kategorie gewählt (erforderlich)";
+        return katNames || "Noch nicht ausgefüllt";
       case "adresse":
         return state.adresse.trim() || state.stadt.trim()
           ? [state.adresse, state.stadt, state.land].filter(Boolean).join(", ")
-          : "Noch nicht ausgefüllt (erforderlich)";
+          : "Noch nicht ausgefüllt";
       case "titelbild":
-        return state.titelbildId ? "Titelbild hochgeladen" : "Optional — leer";
+        return state.titelbildId
+          ? "Titelbild hochgeladen"
+          : "Noch nicht ausgefüllt";
       case "audio":
-        return state.audioId ? "Audiodatei hochgeladen" : "Optional — leer";
+        return state.audioId
+          ? "Audiodatei hochgeladen"
+          : "Noch nicht ausgefüllt";
       case "beschreibung":
         return state.vollbeschreibung.trim()
           ? `${state.vollbeschreibung.trim().slice(0, 85)}${state.vollbeschreibung.trim().length > 85 ? "…" : ""}`
-          : "Optional — leer";
+          : "Noch nicht ausgefüllt";
       case "kontakt":
         return !isPremium
           ? "Pro-Funktion (übersprungen)"
@@ -77,17 +81,17 @@ export default function StudioReviewStep({
             ? [state.telefon.trim(), state.linkUrl.trim()]
                 .filter(Boolean)
                 .join(" · ")
-            : "Optional — leer";
+            : "Noch nicht ausgefüllt";
       case "galerie":
         return !isPremium
           ? "Pro-Funktion (übersprungen)"
           : state.galerieItems.length > 0
             ? `${state.galerieItems.length} Bild(er) hochgeladen`
-            : "Optional — leer";
+            : "Noch nicht ausgefüllt";
       case "zertifizierungen":
         return !isPremium
           ? "Pro-Funktion (übersprungen)"
-          : zertNames || "Optional — leer";
+          : zertNames || "Noch nicht ausgefüllt";
       default:
         return "";
     }
