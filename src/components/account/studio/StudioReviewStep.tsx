@@ -49,21 +49,19 @@ export default function StudioReviewStep({
       case "titelbild":
         return state.titelbildId ? "Titelbild hochgeladen ✓" : "Optional — leer";
       case "audio":
-        return !isPremium
-          ? "Pro-Funktion (übersprungen)"
-          : state.audioId
-            ? "Audiodatei hochgeladen ✓"
-            : "Optional — leer";
+        return state.audioId ? "Audiodatei hochgeladen ✓" : "Optional — leer";
       case "beschreibung":
         return state.vollbeschreibung.trim()
           ? `${state.vollbeschreibung.trim().slice(0, 85)}${state.vollbeschreibung.trim().length > 85 ? "…" : ""}`
           : "Optional — leer";
       case "kontakt":
-        return state.telefon.trim() || state.linkUrl.trim()
-          ? [state.telefon.trim(), state.linkUrl.trim()]
-              .filter(Boolean)
-              .join(" · ")
-          : "Optional — leer";
+        return !isPremium
+          ? "Pro-Funktion (übersprungen)"
+          : state.telefon.trim() || state.linkUrl.trim()
+            ? [state.telefon.trim(), state.linkUrl.trim()]
+                .filter(Boolean)
+                .join(" · ")
+            : "Optional — leer";
       case "galerie":
         return !isPremium
           ? "Pro-Funktion (übersprungen)"
@@ -105,7 +103,7 @@ export default function StudioReviewStep({
               .join(", ") || "Adresse fehlt noch"}
             {katNames ? ` · ${katNames}` : ""}
           </p>
-          {state.audioPreview && isPremium && (
+          {state.audioPreview && (
             <ColumnAudioPlayer
               src={state.audioPreview}
               title={state.name || "Audioguide"}

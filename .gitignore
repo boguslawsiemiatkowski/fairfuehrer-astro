@@ -32,3 +32,6 @@ worker-configuration.d.ts
 
 # local planning notes
 ROADMAP.md
+
+# Supabase CLI cache
+supabase/.temp/

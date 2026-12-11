@@ -95,7 +95,6 @@ export const STUDIO_STEPS: StudioStepDef[] = [
     title: "Erzähl deine Geschichte in 100 Sekunden",
     subtitle:
       "Lade deine Audio-Aufnahme (MP3, M4A, WAV oder OGG) direkt hoch.",
-    proOnly: true,
   },
   {
     id: "beschreibung",
@@ -112,6 +111,7 @@ export const STUDIO_STEPS: StudioStepDef[] = [
     title: "Telefon & Website (optional)",
     subtitle:
       "So können interessierte Gäste dich direkt anrufen oder deine Website öffnen.",
+    proOnly: true,
   },
   {
     id: "galerie",

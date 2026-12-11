@@ -227,9 +227,8 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
       "Adresse",
       "Stadt",
       "Land",
-      "Telefon",
+      ...(isPremium ? (["Telefon", "Link_URL"] as const) : ([] as const)),
       "Vollbeschreibung",
-      "Link_URL",
       "Titelbild",
       "Audio",
       "location",
@@ -250,7 +249,7 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
           : null;
     }
 
-    if (body.Link_URL !== undefined) {
+    if (isPremium && body.Link_URL !== undefined) {
       const rawUrl =
         typeof body.Link_URL === "string" ? body.Link_URL.trim() : "";
       const safeUrl = rawUrl ? sanitizeExternalUrl(rawUrl) : undefined;
@@ -279,7 +278,7 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
       if (changed) junctionsUpdated = true;
     }
 
-    if (Array.isArray(body.Zertifizierungen)) {
+    if (isPremium && Array.isArray(body.Zertifizierungen)) {
       const changed = await syncJunctionCollection(
         directusUrl,
         directusToken,
@@ -291,7 +290,7 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
       if (changed) junctionsUpdated = true;
     }
 
-    if (Array.isArray(body.Galerie_add) && body.Galerie_add.length > 0) {
+    if (isPremium && Array.isArray(body.Galerie_add) && body.Galerie_add.length > 0) {
       patchData.Galerie = {
         create: body.Galerie_add.map((fileId: string) => ({
           directus_files_id: String(fileId),

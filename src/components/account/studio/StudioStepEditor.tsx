@@ -88,7 +88,7 @@ export default function StudioStepEditor({
   const tip = STUDIO_TIPPS[sectionKey];
   const isProLocked =
     !isPremium &&
-    (sectionKey === "audio" ||
+    (sectionKey === "kontakt" ||
       sectionKey === "galerie" ||
       sectionKey === "zertifizierungen");
 
@@ -142,8 +142,8 @@ export default function StudioStepEditor({
             Exklusiv für Partner-Pin Aktiv (Pro)
           </h3>
           <p className={styles.proGateText}>
-            {sectionKey === "audio"
-              ? "Mit Partner-Pin Aktiv kannst du deine eigene 100-Sekunden-Audiogeschichte hochladen, die Gäste direkt auf der Karte und unterwegs anhören."
+            {sectionKey === "kontakt"
+              ? "Mit Partner-Pin Aktiv kannst du deine Telefonnummer und Website hinterlegen, damit Gäste dich direkt anrufen oder deine Website besuchen können."
               : sectionKey === "galerie"
                 ? "Mit Partner-Pin Aktiv zeigst du bis zu 6 zusätzliche Fotos deines Ortes in einer eigenen Bildergalerie."
                 : "Mit Partner-Pin Aktiv kannst du beliebig viele Nachhaltigkeits-Zertifikate und Siegel verknüpfen, nach denen Gäste filtern können."}

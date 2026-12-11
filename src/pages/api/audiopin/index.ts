@@ -127,10 +127,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         (partnerProfile?.country
           ? getCountryLabel(partnerProfile.country)
           : null),
-      Telefon: body.Telefon ?? null,
+      Telefon: isPremium ? (body.Telefon ?? null) : null,
       Vollbeschreibung: safeBeschreibung,
-      Link_URL: safeLinkUrl ?? null,
-      Link_Text: safeLinkUrl ? LINK_TEXT : null,
+      Link_URL: isPremium ? (safeLinkUrl ?? null) : null,
+      Link_Text: isPremium && safeLinkUrl ? LINK_TEXT : null,
       Kontaktperson:
         [profile.first_name, profile.last_name].filter(Boolean).join(" ") ||
         null,
@@ -197,14 +197,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     if (
+      isPremium &&
       Array.isArray(body.Zertifizierungen) &&
       body.Zertifizierungen.length > 0 &&
       pinId
     ) {
-      const zertIds = isPremium
-        ? body.Zertifizierungen
-        : body.Zertifizierungen.slice(0, 1);
-      for (const zertId of zertIds) {
+      for (const zertId of body.Zertifizierungen) {
         await fetch(`${directusUrl}/items/Orte_Zertifizierungen`, {
           method: "POST",
           headers: authHeaders,
