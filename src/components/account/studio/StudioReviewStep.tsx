@@ -1,7 +1,11 @@
 // src/components/account/studio/StudioReviewStep.tsx
+import { Check, ExternalLink, Phone } from "lucide-react";
+import { categoryColorFor } from "@/components/CategoryIcon";
 import ColumnAudioPlayer from "@/components/ColumnAudioPlayer";
+import { directusImageUrl } from "@/lib/media";
 import {
   CONTENT_STEPS,
+  isStepFilled,
   type KategorieOption,
   type StudioFormState,
   type StudioStepId,
@@ -26,15 +30,21 @@ export default function StudioReviewStep({
   submitError,
   onJumpToStep,
 }: StudioReviewStepProps) {
-  const katNames = state.kategorien
-    .map((id) => kategorienOptions.find((k) => k.id === id)?.name)
-    .filter(Boolean)
-    .join(", ");
+  const selectedKats = state.kategorien
+    .map((id) => kategorienOptions.find((k) => k.id === id))
+    .filter((k): k is KategorieOption => Boolean(k));
 
-  const zertNames = state.zertifizierungen
-    .map((id) => zertOptions.find((z) => z.id === id)?.name)
-    .filter(Boolean)
-    .join(", ");
+  const katNames = selectedKats.map((k) => k.name).join(", ");
+  const firstKat = selectedKats[0];
+  const headerColor = firstKat
+    ? categoryColorFor({ id: firstKat.id, color: firstKat.color })
+    : "#18222f";
+
+  const selectedZerts = state.zertifizierungen
+    .map((id) => zertOptions.find((z) => z.id === id))
+    .filter((z): z is ZertOption => Boolean(z));
+
+  const zertNames = selectedZerts.map((z) => z.name).join(", ");
 
   const summaryFor = (stepId: StudioStepId): string => {
     switch (stepId) {
@@ -47,9 +57,9 @@ export default function StudioReviewStep({
           ? [state.adresse, state.stadt, state.land].filter(Boolean).join(", ")
           : "Noch nicht ausgefüllt (erforderlich)";
       case "titelbild":
-        return state.titelbildId ? "Titelbild hochgeladen ✓" : "Optional — leer";
+        return state.titelbildId ? "Titelbild hochgeladen" : "Optional — leer";
       case "audio":
-        return state.audioId ? "Audiodatei hochgeladen ✓" : "Optional — leer";
+        return state.audioId ? "Audiodatei hochgeladen" : "Optional — leer";
       case "beschreibung":
         return state.vollbeschreibung.trim()
           ? `${state.vollbeschreibung.trim().slice(0, 85)}${state.vollbeschreibung.trim().length > 85 ? "…" : ""}`
@@ -66,7 +76,7 @@ export default function StudioReviewStep({
         return !isPremium
           ? "Pro-Funktion (übersprungen)"
           : state.galerieItems.length > 0
-            ? `${state.galerieItems.length} Bild(er) hochgeladen ✓`
+            ? `${state.galerieItems.length} Bild(er) hochgeladen`
             : "Optional — leer";
       case "zertifizierungen":
         return !isPremium
@@ -85,6 +95,7 @@ export default function StudioReviewStep({
         </p>
       )}
 
+      {/* Live-Podgląd panelu Audiopinu (wzorowany na PlaceInfoPanel) */}
       <div className={styles.reviewCard}>
         {state.titelbildPreview && (
           <img
@@ -93,57 +104,142 @@ export default function StudioReviewStep({
             className={styles.reviewHeroImg}
           />
         )}
-        <div className={styles.reviewBody}>
+
+        <div
+          className={styles.reviewPanelHeader}
+          style={{ backgroundColor: headerColor }}
+        >
+          {selectedKats.length > 0 && (
+            <div className={styles.reviewCatBadges}>
+              {selectedKats.map((kat) => (
+                <span key={kat.id} className={styles.reviewCatBadge}>
+                  {kat.name}
+                </span>
+              ))}
+            </div>
+          )}
+
           <h3 className={styles.reviewName}>
             {state.name.trim() || "Ohne Titel"}
           </h3>
-          <p className={styles.reviewMeta}>
-            {[state.adresse, state.stadt, state.land]
-              .filter(Boolean)
-              .join(", ") || "Adresse fehlt noch"}
-            {katNames ? ` · ${katNames}` : ""}
-          </p>
-          {state.audioPreview && (
-            <ColumnAudioPlayer
-              src={state.audioPreview}
-              title={state.name || "Audioguide"}
-            />
-          )}
-          {state.vollbeschreibung.trim() && (
-            <p
-              style={{
-                margin: 0,
-                fontSize: "0.94rem",
-                lineHeight: 1.55,
-                color: "#334155",
-                whiteSpace: "pre-line",
-              }}
-            >
-              {state.vollbeschreibung.trim().slice(0, 320)}
-              {state.vollbeschreibung.trim().length > 320 ? "…" : ""}
+
+          {(state.adresse.trim() || state.stadt.trim()) && (
+            <p className={styles.reviewAddress}>
+              {[state.adresse, state.stadt, state.land]
+                .filter(Boolean)
+                .join(", ")}
             </p>
           )}
+
+          {isPremium && (state.telefon.trim() || state.linkUrl.trim()) && (
+            <div className={styles.reviewContactPills}>
+              {state.telefon.trim() && (
+                <span className={styles.reviewContactPill}>
+                  <Phone size={13} aria-hidden="true" />
+                  {state.telefon.trim()}
+                </span>
+              )}
+              {state.linkUrl.trim() && (
+                <span className={styles.reviewContactPill}>
+                  <ExternalLink size={13} aria-hidden="true" />
+                  Website besuchen
+                </span>
+              )}
+            </div>
+          )}
+
+          {state.audioPreview && (
+            <div className={styles.reviewAudioWrap}>
+              <ColumnAudioPlayer
+                src={state.audioPreview}
+                title={state.name || "Audioguide"}
+              />
+            </div>
+          )}
         </div>
+
+        {(state.vollbeschreibung.trim() ||
+          (isPremium && selectedZerts.length > 0) ||
+          (isPremium && state.galerieItems.length > 0)) && (
+          <div className={styles.reviewBody}>
+            {state.vollbeschreibung.trim() && (
+              <p className={styles.reviewDesc}>
+                {state.vollbeschreibung.trim().slice(0, 320)}
+                {state.vollbeschreibung.trim().length > 320 ? "…" : ""}
+              </p>
+            )}
+
+            {isPremium && selectedZerts.length > 0 && (
+              <div className={styles.reviewMiniZerts}>
+                {selectedZerts.map((z) => {
+                  const logoUrl = z.imageUuid
+                    ? directusImageUrl(z.imageUuid, { width: 100 })
+                    : null;
+                  return (
+                    <span key={z.id} className={styles.reviewMiniZertChip}>
+                      {logoUrl && (
+                        <img
+                          src={logoUrl}
+                          alt=""
+                          className={styles.reviewMiniZertLogo}
+                        />
+                      )}
+                      {z.name}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+
+            {isPremium && state.galerieItems.length > 0 && (
+              <div className={styles.reviewMiniGallery}>
+                {state.galerieItems.map((item) => (
+                  <img
+                    key={item.junctionId}
+                    src={item.preview}
+                    alt="Galeriebild"
+                    className={styles.reviewMiniGalleryImg}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
+      {/* Lista kontrolna wszystkich pól z ikoną Lucide <Check /> dla każdego wypełnionego */}
       <div className={styles.reviewChecklist}>
-        {CONTENT_STEPS.map((step) => (
-          <div key={step.id} className={styles.reviewRow}>
-            <div className={styles.reviewRowLeft}>
-              <span className={styles.reviewRowLabel}>{step.shortLabel}</span>
-              <span className={styles.reviewRowValue}>
-                {summaryFor(step.id)}
-              </span>
+        {CONTENT_STEPS.map((step) => {
+          const isLocked = Boolean(step.proOnly && !isPremium);
+          const filled = !isLocked && isStepFilled(step.sectionKey, state);
+          return (
+            <div key={step.id} className={styles.reviewRow}>
+              <div className={styles.reviewRowLeft}>
+                <span className={styles.reviewRowLabel}>
+                  {step.shortLabel}
+                  {filled && (
+                    <span
+                      className={styles.reviewCheckBadge}
+                      aria-label="Ausgefüllt"
+                    >
+                      <Check size={13} strokeWidth={2.75} aria-hidden="true" />
+                    </span>
+                  )}
+                </span>
+                <span className={styles.reviewRowValue}>
+                  {summaryFor(step.id)}
+                </span>
+              </div>
+              <button
+                type="button"
+                className={styles.reviewEditBtn}
+                onClick={() => onJumpToStep(step.id)}
+              >
+                Bearbeiten
+              </button>
             </div>
-            <button
-              type="button"
-              className={styles.reviewEditBtn}
-              onClick={() => onJumpToStep(step.id)}
-            >
-              Bearbeiten
-            </button>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

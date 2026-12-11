@@ -265,30 +265,29 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
       patchData.Link_Text = safeUrl ? LINK_TEXT : null;
     }
 
-    let junctionsUpdated = false;
-    if (Array.isArray(body.Kategorie)) {
-      const changed = await syncJunctionCollection(
-        directusUrl,
-        directusToken,
-        "Orte_Kategorie",
-        pinId,
-        "Kategorie_id",
-        body.Kategorie.map((id: number) => Number(id)),
-      );
-      if (changed) junctionsUpdated = true;
-    }
-
-    if (isPremium && Array.isArray(body.Zertifizierungen)) {
-      const changed = await syncJunctionCollection(
-        directusUrl,
-        directusToken,
-        "Orte_Zertifizierungen",
-        pinId,
-        "Zertifizierungen_id",
-        body.Zertifizierungen.map((id: string) => String(id)),
-      );
-      if (changed) junctionsUpdated = true;
-    }
+    const [katChanged, zertChanged] = await Promise.all([
+      Array.isArray(body.Kategorie)
+        ? syncJunctionCollection(
+            directusUrl,
+            directusToken,
+            "Orte_Kategorie",
+            pinId,
+            "Kategorie_id",
+            body.Kategorie.map((id: number) => Number(id)),
+          )
+        : Promise.resolve(false),
+      isPremium && Array.isArray(body.Zertifizierungen)
+        ? syncJunctionCollection(
+            directusUrl,
+            directusToken,
+            "Orte_Zertifizierungen",
+            pinId,
+            "Zertifizierungen_id",
+            body.Zertifizierungen.map((id: string) => String(id)),
+          )
+        : Promise.resolve(false),
+    ]);
+    const junctionsUpdated = katChanged || zertChanged;
 
     if (isPremium && Array.isArray(body.Galerie_add) && body.Galerie_add.length > 0) {
       patchData.Galerie = {

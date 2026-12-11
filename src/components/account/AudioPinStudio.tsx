@@ -131,6 +131,7 @@ export default function AudioPinStudio({
 
   // Śledzenie usuniętych zdjęć z galerii (do wysłania w PATCH Galerie_delete)
   const deletedGalleryIdsRef = useRef<number[]>([]);
+  const dirtyRef = useRef(false);
 
   const loadPinById = useCallback(async (pinId: number | string) => {
     const res = await fetch(`/api/audiopin/${pinId}`, { cache: "no-store" });
@@ -205,6 +206,7 @@ export default function AudioPinStudio({
   }, [user.id, user.partnerProfile?.pin_id, loadPinById]);
 
   const handleFieldChange = useCallback((patch: Partial<StudioFormState>) => {
+    dirtyRef.current = true;
     setFormState((prev) => ({ ...prev, ...patch }));
     setDraftSavedAt(null);
     setUploadError(null);
@@ -216,6 +218,7 @@ export default function AudioPinStudio({
     setUploading((u) => ({ ...u, titelbild: true }));
     try {
       const fileId = await uploadToDirectus(file);
+      dirtyRef.current = true;
       setFormState((prev) => ({
         ...prev,
         titelbildId: fileId,
@@ -232,6 +235,7 @@ export default function AudioPinStudio({
   }, []);
 
   const handleRemoveTitelbild = useCallback(() => {
+    dirtyRef.current = true;
     setFormState((prev) => ({
       ...prev,
       titelbildId: null,
@@ -245,6 +249,7 @@ export default function AudioPinStudio({
     setUploading((u) => ({ ...u, audio: true }));
     try {
       const fileId = await uploadToDirectus(file);
+      dirtyRef.current = true;
       setFormState((prev) => ({
         ...prev,
         audioId: fileId,
@@ -261,6 +266,7 @@ export default function AudioPinStudio({
   }, []);
 
   const handleRemoveAudio = useCallback(() => {
+    dirtyRef.current = true;
     setFormState((prev) => ({
       ...prev,
       audioId: null,
@@ -288,6 +294,7 @@ export default function AudioPinStudio({
             isNew: true,
           });
         }
+        dirtyRef.current = true;
         setFormState((prev) => ({
           ...prev,
           galerieItems: [...prev.galerieItems, ...uploaded],
@@ -308,6 +315,7 @@ export default function AudioPinStudio({
 
   const handleRemoveGalerieItem = useCallback(
     (junctionId: number | string) => {
+      dirtyRef.current = true;
       if (typeof junctionId === "number") {
         deletedGalleryIdsRef.current = [
           ...deletedGalleryIdsRef.current,
@@ -434,7 +442,10 @@ export default function AudioPinStudio({
         return false;
       }
 
-      await loadPinById(pin.id);
+      dirtyRef.current = false;
+      deletedGalleryIdsRef.current = [];
+      // Odświeżenie z serwera w tle — nie blokuje zamknięcia modala po zapisie.
+      void loadPinById(pin.id);
       return true;
     },
     [formState, pin, isPremium, loadPinById],
@@ -442,10 +453,16 @@ export default function AudioPinStudio({
 
   const handleSaveDraft = useCallback(
     async (closeAfter = false): Promise<boolean> => {
+      // Jeśli pin już istnieje i użytkownik niczego nie zmienił, zamykamy natychmiast bez PATCH.
+      if (closeAfter && pin && !dirtyRef.current) {
+        setWizardOpen(false);
+        return true;
+      }
       setSavingDraft(true);
       try {
         const ok = await persistPin("draft");
         if (ok) {
+          dirtyRef.current = false;
           setDraftSavedAt(Date.now());
           if (closeAfter) {
             setWizardOpen(false);
@@ -458,7 +475,7 @@ export default function AudioPinStudio({
         setSavingDraft(false);
       }
     },
-    [persistPin],
+    [persistPin, pin],
   );
 
   const handlePublish = useCallback(async (): Promise<boolean> => {

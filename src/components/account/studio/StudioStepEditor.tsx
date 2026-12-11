@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
+  CheckCircle2,
   ImageUp,
   Lightbulb,
   MapPin,
@@ -370,7 +371,26 @@ export default function StudioStepEditor({
               />
               {state.audioPreview ? (
                 <div className={styles.previewImageWrap}>
-                  <div style={{ padding: "1.1rem" }}>
+                  <div className={styles.audioSuccessBar}>
+                    <CheckCircle2 size={18} aria-hidden="true" />
+                    <span>Audiodatei erfolgreich hochgeladen</span>
+                  </div>
+                  <div
+                    className={styles.audioPlayerStage}
+                    style={{
+                      backgroundColor: (() => {
+                        const firstKat = kategorienOptions.find(
+                          (k) => k.id === state.kategorien[0],
+                        );
+                        return firstKat
+                          ? categoryColorFor({
+                              id: firstKat.id,
+                              color: firstKat.color,
+                            })
+                          : "#18222f";
+                      })(),
+                    }}
+                  >
                     <ColumnAudioPlayer
                       src={state.audioPreview}
                       title={state.name || "Audioguide"}
