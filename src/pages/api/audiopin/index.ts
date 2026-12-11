@@ -111,14 +111,13 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       Authorization: `Bearer ${directusToken}`,
     };
 
-    const generatedSlug = await resolveUniquePlaceSlug(
-      directusUrl,
-      directusToken,
-      String(body.Name).trim(),
-    );
+    const trimmedName = String(body.Name ?? "").trim();
+    const generatedSlug = trimmedName
+      ? await resolveUniquePlaceSlug(directusUrl, directusToken, trimmedName)
+      : null;
 
     const pinData: Record<string, unknown> = {
-      Name: String(body.Name).trim(),
+      Name: trimmedName,
       slug: generatedSlug,
       Adresse: String(body.Adresse).trim(),
       Stadt: String(body.Stadt).trim(),

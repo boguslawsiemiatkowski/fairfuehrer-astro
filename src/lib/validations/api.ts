@@ -25,7 +25,6 @@ export const createAudiopinSchema = z
     Name: z
       .string({ error: "Name, Adresse und Stadt sind erforderlich." })
       .trim()
-      .min(1, "Name, Adresse und Stadt sind erforderlich.")
       .max(200, "Der Name darf höchstens 200 Zeichen lang sein."),
     Adresse: z
       .string({ error: "Name, Adresse und Stadt sind erforderlich." })
@@ -59,7 +58,7 @@ export const createAudiopinSchema = z
   .superRefine((data, ctx) => {
     if (data.entwurf) return;
 
-    for (const field of ["Adresse", "Stadt"] as const) {
+    for (const field of ["Name", "Adresse", "Stadt"] as const) {
       if (!data[field]) {
         ctx.addIssue({
           code: "custom",
@@ -71,7 +70,7 @@ export const createAudiopinSchema = z
   });
 
 export const patchAudiopinSchema = z.object({
-  Name: z.string().trim().min(1).max(200).optional(),
+  Name: z.string().trim().max(200).optional(),
   Adresse: z.string().trim().max(300).optional(),
   Stadt: z.string().trim().max(120).optional(),
   Land: z.string().trim().max(120).nullish(),

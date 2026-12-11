@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Save, Send, X } from "lucide-react";
 import ErrorModal from "@/components/account/ErrorModal";
 import {
+  CONTENT_STEPS,
   isStepFilled,
   STUDIO_STEPS,
   type KategorieOption,
@@ -141,8 +142,11 @@ export default function StudioFullscreenWizard({
     await onPublish();
   };
 
+  const canSaveDraft =
+    Boolean(pin) || CONTENT_STEPS.some((s) => isStepFilled(s.sectionKey, state));
+
   const handleSaveAndClose = async () => {
-    if (state.name.trim()) {
+    if (canSaveDraft) {
       await onSaveDraft(true);
     } else {
       onClose();
@@ -224,7 +228,7 @@ export default function StudioFullscreenWizard({
         </nav>
 
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          {state.name.trim() && (
+          {canSaveDraft && (
             <button
               type="button"
               className={styles.closeBtn}
@@ -244,7 +248,7 @@ export default function StudioFullscreenWizard({
             title="Ohne Speichern schließen"
           >
             <X size={16} aria-hidden="true" />
-            {!state.name.trim() && "Schließen"}
+            {!canSaveDraft && "Schließen"}
           </button>
         </div>
       </header>
@@ -322,10 +326,10 @@ export default function StudioFullscreenWizard({
             <button
               type="button"
               className={styles.draftBtn}
-              disabled={anyBusy || !state.name.trim()}
+              disabled={anyBusy || !canSaveDraft}
               title={
-                !state.name.trim()
-                  ? "Bitte zuerst einen Namen eingeben"
+                !canSaveDraft
+                  ? "Bitte zuerst mindestens ein Feld ausfüllen"
                   : "Als Entwurf speichern"
               }
               onClick={() => void onSaveDraft(false)}

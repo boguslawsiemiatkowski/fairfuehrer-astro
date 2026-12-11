@@ -338,12 +338,11 @@ export default function AudioPinStudio({
       setSubmitError(null);
       setHubError(null);
 
-      if (!formState.name.trim()) {
-        setSubmitError("Bitte gib einen Namen für deinen Ort ein.");
-        return false;
-      }
-
       if (mode === "publish") {
+        if (!formState.name.trim()) {
+          setSubmitError("Bitte gib einen Namen für deinen Ort ein.");
+          return false;
+        }
         if (!formState.adresse.trim() || !formState.stadt.trim()) {
           setSubmitError("Name, Adresse und Stadt sind erforderlich.");
           return false;
@@ -358,13 +357,13 @@ export default function AudioPinStudio({
           Adresse: formState.adresse.trim(),
           Stadt: formState.stadt.trim(),
           Land: formState.land.trim() || null,
-          Telefon: formState.telefon.trim() || null,
+          Telefon: isPremium ? formState.telefon.trim() || null : null,
           Vollbeschreibung: formState.vollbeschreibung.trim() || null,
-          Link_URL: formState.linkUrl.trim() || null,
+          Link_URL: isPremium ? formState.linkUrl.trim() || null : null,
           Breite: formState.coordinates?.lat ?? null,
           Lange: formState.coordinates?.lng ?? null,
           Titelbild: formState.titelbildId,
-          Audio: isPremium ? formState.audioId : null,
+          Audio: formState.audioId,
           Galerie: isPremium
             ? formState.galerieItems.map((g) => g.fileId)
             : [],
@@ -400,10 +399,9 @@ export default function AudioPinStudio({
         Adresse: formState.adresse.trim(),
         Stadt: formState.stadt.trim(),
         Land: formState.land.trim() || null,
-        Telefon: formState.telefon.trim() || null,
         Vollbeschreibung: formState.vollbeschreibung.trim() || null,
-        Link_URL: formState.linkUrl.trim() || null,
         Titelbild: formState.titelbildId,
+        Audio: formState.audioId,
         Kategorie: formState.kategorien,
         location: formState.coordinates
           ? {
@@ -417,7 +415,8 @@ export default function AudioPinStudio({
       };
 
       if (isPremium) {
-        patchPayload.Audio = formState.audioId;
+        patchPayload.Telefon = formState.telefon.trim() || null;
+        patchPayload.Link_URL = formState.linkUrl.trim() || null;
         patchPayload.Zertifizierungen = formState.zertifizierungen;
         if (newGalleryIds.length > 0) {
           patchPayload.Galerie_add = newGalleryIds;
