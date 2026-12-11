@@ -13,6 +13,7 @@ import {
 import CategoryIcon, { categoryColorFor } from "@/components/CategoryIcon";
 import ColumnAudioPlayer from "@/components/ColumnAudioPlayer";
 import { STUDIO_TIPPS, type StudioSectionKey } from "@/utils/studioTipps";
+import { directusImageUrl } from "@/lib/media";
 import {
   fetchMapboxGeoSuggestions,
   MAX_BESCHREIBUNG,
@@ -523,6 +524,9 @@ export default function StudioStepEditor({
             <div className={styles.optionGrid}>
               {zertOptions.map((zert) => {
                 const selected = state.zertifizierungen.includes(zert.id);
+                const logoUrl = zert.imageUuid
+                  ? directusImageUrl(zert.imageUuid, { width: 120 })
+                  : null;
                 return (
                   <button
                     key={zert.id}
@@ -531,10 +535,23 @@ export default function StudioStepEditor({
                     onClick={() => toggleZert(zert.id)}
                     aria-pressed={selected}
                   >
-                    {selected && (
-                      <Check size={16} color="#166534" aria-hidden="true" />
+                    {logoUrl && (
+                      <img
+                        src={logoUrl}
+                        alt=""
+                        className={styles.zertLogo}
+                        loading="lazy"
+                      />
                     )}
                     <span>{zert.name}</span>
+                    {selected && (
+                      <Check
+                        size={16}
+                        color="#166534"
+                        className={styles.zertCheck}
+                        aria-hidden="true"
+                      />
+                    )}
                   </button>
                 );
               })}
