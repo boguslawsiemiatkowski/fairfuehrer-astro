@@ -2,46 +2,34 @@
 // Strzałka powrotu w lewej kolumnie strony Audiopinu (/liste/[stadt]/[slug]).
 // Przywraca ostatnio wybrane przez użytkownika filtry na /liste (miasto, kategoria, kraj, certyfikat).
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { navigate } from "astro:transitions/client";
 import { MoveLeft } from "lucide-react";
 
 export const LAST_LISTE_URL_KEY = "fairfuehrer:lastListeUrl";
 
-function subscribeToStorage(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener("focus", callback);
-  window.addEventListener("pageshow", callback);
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener("focus", callback);
-    window.removeEventListener("pageshow", callback);
-  };
-}
+/** Adres powrotny używany przez serwer i przez PIERWSZY render klienta. */
+const DEFAULT_LISTE_URL = "/liste";
 
 /**
  * Waliduje zapisany w sessionStorage adres powrotny do widoku `/liste`,
  * dopuszczając wyłącznie `/liste` oraz `/liste?...` (z filtrami miasta, kategorii, kraju, certyfikatu).
  */
 export function sanitizeSavedListeUrl(raw: string | null | undefined): string {
-  if (!raw || typeof raw !== "string") return "/liste";
+  if (!raw || typeof raw !== "string") return DEFAULT_LISTE_URL;
   const trimmed = raw.trim();
-  if (trimmed === "/liste" || trimmed.startsWith("/liste?")) {
+  if (trimmed === DEFAULT_LISTE_URL || trimmed.startsWith("/liste?")) {
     return trimmed;
   }
-  return "/liste";
+  return DEFAULT_LISTE_URL;
 }
 
-function getClientSnapshot(): string {
+function readSavedListeUrl(): string {
   try {
     return sanitizeSavedListeUrl(sessionStorage.getItem(LAST_LISTE_URL_KEY));
   } catch {
-    return "/liste";
+    return DEFAULT_LISTE_URL;
   }
-}
-
-function getServerSnapshot(): string {
-  return "/liste";
 }
 
 interface BackToListeLinkProps {
@@ -53,11 +41,24 @@ export default function BackToListeLink({
   className,
   labelClassName,
 }: BackToListeLinkProps) {
-  const backHref = useSyncExternalStore(
-    subscribeToStorage,
-    getClientSnapshot,
-    getServerSnapshot,
-  );
+  // ⚠ Adres z sessionStorage czytamy DOPIERO po hydracji. Odczyt w trakcie
+  // pierwszego renderu dawał inny `href` niż HTML z serwera (tam zawsze
+  // `/liste`), co React zgłaszał jako błąd #418 i porzucał cały serwerowy
+  // HTML strony, renderując ją od nowa po stronie klienta.
+  const [backHref, setBackHref] = useState(DEFAULT_LISTE_URL);
+
+  useEffect(() => {
+    const sync = () => setBackHref(readSavedListeUrl());
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("focus", sync);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("pageshow", sync);
+    };
+  }, []);
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (
@@ -70,16 +71,12 @@ export default function BackToListeLink({
     ) {
       return;
     }
-    try {
-      const latestUrl = sanitizeSavedListeUrl(
-        sessionStorage.getItem(LAST_LISTE_URL_KEY),
-      );
-      if (latestUrl !== backHref) {
-        e.preventDefault();
-        void navigate(latestUrl);
-      }
-    } catch {
-      // Ignorujemy brak dostępu do sessionStorage
+    // Zabezpieczenie na wypadek kliknięcia, zanim efekt ustawi `backHref`:
+    // czytamy najświeższy adres i w razie różnicy nawigujemy do niego.
+    const latestUrl = readSavedListeUrl();
+    if (latestUrl !== backHref) {
+      e.preventDefault();
+      void navigate(latestUrl);
     }
   };
 
