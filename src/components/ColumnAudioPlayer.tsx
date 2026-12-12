@@ -37,12 +37,34 @@ export default function ColumnAudioPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [speed, setSpeed] = useState<number>(1);
+  // ⚠ Plik audio może jeszcze nie istnieć (redakcja wgrywa go osobno) albo
+  // zostać usunięty. Bez tego `el.play()` rzucał nieobsłużony wyjątek
+  // („The element has no supported sources"), który wpadał do web_error_logs
+  // jako błąd aplikacji — a to normalny stan treści, nie awaria kodu.
+  const [failed, setFailed] = useState(false);
+  const [prevSrc, setPrevSrc] = useState(src);
+  if (src !== prevSrc) {
+    setPrevSrc(src);
+    setFailed(false);
+    setPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+  }
 
   const toggle = useCallback(() => {
     const el = audioRef.current;
     if (!el) return;
-    if (el.paused) void el.play();
-    else el.pause();
+    if (el.paused) {
+      // `play()` zwraca obietnicę — bez `catch` brak źródła kończył się
+      // nieobsłużonym odrzuceniem (`window:unhandledrejection`).
+      // Ignorujemy AbortError (np. szybkie przerwanie przy przełączeniu pina).
+      el.play().catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setFailed(true);
+      });
+    } else {
+      el.pause();
+    }
   }, []);
 
   const seekTo = useCallback((seconds: number) => {
@@ -135,6 +157,16 @@ export default function ColumnAudioPlayer({
 
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
 
+  // Brak nagrania to zwykły stan treści, nie błąd — zamiast martwych
+  // przycisków pokazujemy krótką informację.
+  if (failed) {
+    return (
+      <p className={styles.player} role="status">
+        Audioguide ist derzeit nicht verfügbar.
+      </p>
+    );
+  }
+
   return (
     <div className={styles.player}>
       <audio
@@ -144,6 +176,7 @@ export default function ColumnAudioPlayer({
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
+        onError={() => setFailed(true)}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
       />
